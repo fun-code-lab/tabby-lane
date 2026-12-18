@@ -109,20 +109,9 @@ export const layeringConfigs = [
       ...restrict(
         [
           ...ENGINE,
-          ...LAYERS(
-            'core',
-            'render',
-            'audio',
-            'ui',
-            'input',
-            'platform',
-            'i18n',
-            'app',
-            'preview',
-            'sprites',
-            'tiles',
-            'rigs',
-          ),
+          ...LAYERS('core', 'render', 'audio', 'ui', 'input', 'platform', 'i18n', 'app', 'preview'),
+          // The art content folders, anchored to art/ so that format/tiles.ts is not caught.
+          ...['sprites', 'tiles', 'rigs'].flatMap((n) => [`**/art/${n}`, `**/art/${n}/**`]),
           '../*',
         ],
         'src/art/format imports nothing outside itself (SPEC §6.2).',

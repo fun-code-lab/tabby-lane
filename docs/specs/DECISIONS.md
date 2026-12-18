@@ -150,3 +150,14 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - The workflows run `npm run build` before `check:release`, so `dist/` is current even though `npm run e2e` also builds it (#21).
 - **Alternatives:** a Vite plugin for the checks (would run in every build, including dev-only paths); reading the licence from `package-lock.json` (more brittle for nested packages).
 - **Affects:** P0.S3, NFR-3, NFR-8, NFR-9.
+
+### #24 — Palette contrast rules and the `format/tiles.ts` lint pattern (P1.S1)
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P1.S1 asks that outline vs fill and the cat's furs vs "every background range" keep a contrast ratio ≥ 3:1. A literal reading is impossible with one palette: a bright day sky cannot contrast 3:1 with an orange fur, and a dark fur shade cannot contrast with a dark wall. Also, the layering rule for `src/art/format` banned the pattern `**/tiles`, which matched the planned file `src/art/format/tiles.ts` itself, and `src/art` may not use `Math.pow` (NFR-1) which the WCAG formula needs.
+- **Decision:**
+  - Palette entries may carry `shade: true` (a darker shading tone) or `far: true` (a far-layer colour: day sky and haze). The test checks (a) every outline colour (`0`, `1`, `2`) against every non-shade fur, skin, clothes and highlight colour, and (b) every non-shade fur against every non-far colour of the warm and cool ranges, at ≥ 3:1. Consequence for art: near-layer backgrounds are deep and muted; light comes from highlights and characters; `s` and `t` appear only in the far layer, never behind the cat's play area (documented in `docs/art-style.md`).
+  - The contrast ratio is implemented in `src/art/format/contrast.ts` with arithmetic only (Newton fifth root for x^2.4), checked against WCAG reference values and `Math.pow`.
+  - `eslint.layering.js`: in the `src/art/format` block the content-folder patterns are now anchored (`**/art/sprites`, `**/art/tiles`, `**/art/rigs` and their subfolders) instead of `**/tiles` etc. The `../*` pattern in the same block still bans every parent-relative import. Nothing is relaxed: the same folders stay forbidden.
+  - Optional `Animation.frameCount` carries the "declared frame count" the validator checks. Problem positions are 0-based.
+- **Alternatives:** moving the fur/background test to a subset by hand in the test (hides the rule); a lookup table for the sRGB curve (larger, less clear); renaming `tiles.ts` (contradicts PLAN and SPEC §6.2 file names).
+- **Affects:** P1.S1, every art subtask (P1.S4–S6, P2+), the lint config.

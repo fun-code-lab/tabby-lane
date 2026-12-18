@@ -6,5 +6,7 @@ short minigame. TypeScript, Phaser 4 (drawing only), Vite. No backend.
 - `npm ci` — install
 - `npm run dev` — dev server
 - `npm test` — unit tests; `npm run lint`, `npm run typecheck`, `npm run build`
+- `npm run art:check` — validates the palette and every sprite, tileset and rig; art rules in
+  [`docs/art-style.md`](docs/art-style.md)
 
 Specification and plan: `docs/specs/`. Agent protocol: `AGENTS.md`. Code is MIT licensed.
