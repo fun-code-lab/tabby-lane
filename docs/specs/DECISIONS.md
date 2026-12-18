@@ -221,3 +221,8 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - `docs/art-review.md` (Spanish, addressed to the user) explains how to open the preview, what to judge, the screenshot list and how to approve (`### … Art spike approved` in this file) or ask for changes. Nothing in this subtask writes the approval.
 - **Alternatives:** typing every tile row by hand (large, easy to get inconsistent); windows in the middle layer (no parallax, but they would line up with the wall decoration for free); one Phaser image per tile (about 3,000 game objects for a static background).
 - **Affects:** P1.S6, P2.S1 (art approval gate), P2.S6–S10 (lobby geometry and props), every later place that reuses `Painter`.
+
+### #30 — Art spike approved
+- **Date:** 2026-12-18 · **Who:** user (written by Claude Code on the user's explicit instruction)
+- **Decision:** the P1 art is approved; P2 may start.
+- **Affects:** P2.S1.
