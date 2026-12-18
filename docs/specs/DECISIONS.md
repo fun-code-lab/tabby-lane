@@ -1,0 +1,127 @@
+# Tabby Lane — Decisions
+
+Append-only. Each entry records the date, the decision, why, the alternatives considered, who decided and the affected subtasks. Agents append new entries during execution (`Who: agent (<tool>/<model>)`). To change a decision, add a new entry that supersedes it.
+
+---
+
+### #1 — Name: Tabby Lane
+- **Date:** 2026-12-17 · **Who:** user
+- **Context:** "Whisker Street" was rejected: *Escape From Whisker Street* (browser game, 2026) is a cat stealth game with rooftops. A web search found no game called "Tabby Lane"; the nearest are *Tabby Town* (iOS puzzle) and *Tabby Garden* (itch.io). Trademark registers were **not** checked.
+- **Decision:** Tabby Lane. Product name only in `src/app/config.ts`; storage prefix `tabbylane.`.
+- **Alternatives:** Whisker Street, Tomcat Row, Rooftop Paws, Callejero, Bigotes.
+- **Affects:** all.
+
+### #2 — Phases: art spike, vertical slice, MVP, extras, den and finale
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** P0 scaffolding; P1 art spike (palette, art format, preview page, the cat, a base human, the lobby); P2 vertical slice (a short street with 3 places and one finished minigame, *The Travelling Box*); P3 the other five MVP minigames; P4 six extra minigames; P5 the den, the vet finale and final polish. Essentials first, accessories last.
+- **Why:** prove the look and the controls with little work before building many minigames.
+- **Alternatives:** six MVP minigames at once (higher risk: art and feel unproven).
+- **Affects:** all.
+
+### #3 — TypeScript, Phaser 4 and Vite; no UI framework
+- **Date:** 2026-12-17 · **Who:** user (Phaser 4), agent (versions, same as TankForge)
+- **Decision:** Phaser 4.3, Vite 8.4, Vitest 5.1, Playwright 1.66.0, TypeScript 6.0, ZzFX 1.4. Menus in plain HTML.
+- **Why:** Phaser's own guidance is to start new projects on Phaser 4. TypeScript stays on 6.0 because `typescript-eslint` 8.75 supports only versions below 6.1. Playwright 1.66.0 browsers are already installed on the user's machine.
+- **Alternatives:** Phaser 3 (more examples, no longer recommended for new projects).
+- **Affects:** P0.
+
+### #4 — Own deterministic simulation; Phaser only draws
+- **Date:** 2026-12-17 · **Who:** agent (assumption, confirmed by the user in the discovery summary)
+- **Decision:** `src/core` simulates at 60 fixed steps per second with seeded randomness and its own simple platform physics (rectangles, one-way and moving platforms). No Phaser physics.
+- **Why:** agents can play whole attempts in milliseconds with bots, measure difficulty, and pin behaviour with golden runs. It worked on TankForge.
+- **Alternatives:** Phaser Arcade Physics (quicker start, needs a browser to test, frame-rate dependent).
+- **Affects:** P2 onwards.
+
+### #5 — Menus, cards and HUD in HTML; input and audio outside Phaser
+- **Date:** 2026-12-17 · **Who:** agent (assumption, consistent with #4)
+- **Decision:** screens are HTML/CSS over the canvas; keyboard uses DOM events, gamepads the Gamepad API, touch DOM pointer events on HTML buttons; sound uses ZzFX.
+- **Why:** accessible, translatable, testable by role with Playwright.
+- **Affects:** P2.S4, P2.S11, P2.S12.
+
+### #6 — All art written by the agents as data
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** sprites, tiles and backgrounds are pixel art written as character grids in TypeScript (SPEC §7.1), turned into textures at start-up, animated by frames and part-based rigs. No external image tools, no paid services, no AI image APIs, no downloaded art packs.
+- **Why:** agents run unattended and cannot use the user's accounts; data is versionable, testable and consistent by construction. On TankForge the user preferred code-drawn art to a sprite pack (TankForge DECISIONS #53).
+- **Alternatives:** the user generating images with PixelLab or Retro Diffusion for the agents to clean up (better finish, needs manual work per sprite and stops the run); a mix (possible later through a new decision).
+- **Affects:** P1 and every subtask that adds art.
+
+### #7 — Pixel-art rules
+- **Date:** 2026-12-17 · **Who:** user (pixel art for everything), agent (numbers)
+- **Decision:** pixel art for characters **and** backgrounds; base resolution 480×270 with integer scaling; one closed palette of 32 original colours; cat 32×32, humans 32×48 from one base body, kittens 16×16, tiles 16×16.
+- **Why:** mixing pixel art with painted backgrounds looks pasted on ("mixels"); one pixel size and one palette keep the style coherent even with many authors.
+- **Affects:** P1, NFR-11.
+
+### #8 — Devices: keyboard, gamepad and touch
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** all three, from the vertical slice. Phones in landscape only. Every minigame uses only left, right, up/jump, down and action.
+- **Why:** many players will open the link on a phone; designing every minigame for five inputs from the start avoids redesign.
+- **Affects:** FR-2, P2.S4, every minigame.
+
+### #9 — Languages: English and Spanish
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** interface in `en` and `es`, first visit by browser language. Code and docs in English.
+- **Affects:** all screens.
+
+### #10 — Difficulty, stars and what counts
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** Relaxed / Normal / Challenge, changeable at any time. Clearing at any level counts for gates. Stars and bests are kept per level. Normal must be a real challenge (SPEC FR-7 targets, checked with bots).
+- **Why:** comfortable for everyone, but the game is not finished in one afternoon on Normal.
+- **Alternatives:** Relaxed not counting for gates; difficulty fixed per save.
+- **Affects:** FR-6, FR-7, every minigame.
+
+### #11 — Gates "N of M", never a chain
+- **Date:** 2026-12-17 · **Who:** user (rule), agent (thresholds in SPEC §7.4)
+- **Decision:** a place opens when the number of distinct cleared minigames reaches its threshold. No place depends on one specific minigame.
+- **Why:** a player stuck on one minigame can always try another.
+- **Affects:** P2.S10, P3.S1, P4.S1, P5.
+
+### #12 — One verb per minigame; the list
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** MVP: The Travelling Box (stealth by sight, the user's idea), Kitchen Chaos (jump), Kitten Daycare (herding), Biscuit Making (rhythm), Bottle-Cap Golf (physics aim), Rising Water (timed climb). Extras: Quiet, Please (stealth by noise), Strike a Pose (freeze), Cushion Tower (push and stack), Moth and Lamp (chase), Trolley Dash (auto-runner), The Hoist (climb with a ride). Finale: Vet Escape. **Dropped:** the rival-cat race and the tightrope (balance) minigames, and the rooftop zone.
+- **Why:** variety of verbs keeps the game fresh; the dropped ones needed route-finding AI or tend to frustrate.
+- **Affects:** P2–P5.
+
+### #13 — Audio: ZzFX effects and an in-house sequencer
+- **Date:** 2026-12-17 · **Who:** user (effects and synthesised music), agent (how)
+- **Decision:** effects with ZzFX; music with a small step sequencer written in this repository that plays ZzFX instruments.
+- **Why:** there is no ZzFXM package on npm (checked 2026-12-17: 404), and the runtime dependencies stay `phaser` and `zzfx`.
+- **Alternatives:** vendoring ZzFXM's source (licence and maintenance to check), no music.
+- **Affects:** P2.S12 and the music of later phases.
+
+### #14 — Cans early, den late
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** every minigame has cans from the vertical slice; the den (spending cans on cosmetics) comes in P5. Cans count per minigame and difficulty as the best of a cleared attempt.
+- **Affects:** FR-8, FR-23, P5.S1–S2.
+
+### #15 — The user's only stop is the art review
+- **Date:** 2026-12-17 · **Who:** user
+- **Decision:** the user reviews the art preview after P1. P2.S1 stops the run (writes `docs/specs/STOP.md`) unless this file contains an entry titled "Art spike approved". Requested art changes become new P1 subtasks. After that the orchestrator runs P2 to P5 without planned stops.
+- **Why:** the art route is the main risk of the project; everything else is checked by tests and bots.
+- **Affects:** P1, P2.S1.
+
+### #16 — Tools, models and reviews
+- **Date:** 2026-12-17 · **Who:** user (order), agent (models)
+- **Decision:** provider order Codex → Gemini → Claude Code; T1 subtasks are reviewed by a second tool. Model matrix in `PLAN.md`; every model was probed on 2026-12-17 with the user's accounts and answered (gemini-3.8-flash after a transient 503). Gemini Pro-class models are not used (free tier, limit 0).
+- **Affects:** all.
+
+### #17 — Identity: genre yes, copy no
+- **Date:** 2026-12-17 · **Who:** user (agent's recommendation)
+- **Decision:** the game belongs to the *Alley Cat* genre (a street hub and rooms with short challenges) but copies none of its name, cat, rooms, sounds or outdoor layout (SPEC §1).
+- **Affects:** all art and minigames.
+
+### #18 — Git
+- **Date:** 2026-12-17 · **Who:** skill default
+- **Decision:** agents never run git commands that change the repository. The orchestrator commits each verified subtask (Conventional Commits, no `Co-Authored-By`); it never pushes. Publishing to GitHub Pages is a manual `workflow_dispatch`.
+- **Affects:** all.
+
+### #19 — Fast travel and the street without hazards
+- **Date:** 2026-12-17 · **Who:** agent (assumption)
+- **Decision:** the street has no hazards; the pause menu lists unlocked places and moves the cat there; the cat reappears in front of the place it entered.
+- **Why:** with a street of 7 screens, walking back and forth would become dead time.
+- **Affects:** FR-3, P2.S10, P3.S1, P4.S1.
+
+### #20 — Mobile E2E only in Chromium
+- **Date:** 2026-12-17 · **Who:** agent (assumption)
+- **Decision:** touch and landscape tests run in Playwright's mobile Chromium emulation; Firefox runs desktop only; Safari/iOS best effort.
+- **Why:** Playwright's Firefox does not emulate mobile touch devices.
+- **Affects:** P0.S2, P2.S4, NFR-6.

@@ -1,0 +1,72 @@
+# Progress
+
+Last updated: 2026-12-17 by Claude Code (claude-opus-5-5), spec written
+
+## Phases
+| Phase | Status | Done / Total |
+|---|---|---|
+| P0 Scaffolding | TODO | 0/3 |
+| P1 Art spike | TODO | 0/6 |
+| P2 Vertical slice | TODO | 0/13 |
+| P3 MVP | TODO | 0/12 |
+| P4 Extras | TODO | 0/14 |
+| P5 Den and finale | TODO | 0/5 |
+
+## Subtasks
+| ID | Title | Status | Depends on | Tests (pass/total) | Notes |
+|---|---|---|---|---|---|
+| P0.S1 | Workspace, layering and unit-test harness | TODO | — | — | |
+| P0.S2 | Phaser canvas, pixel scaling, E2E harness and CSP | TODO | P0.S1 | — | |
+| P0.S3 | CI, publishing workflow and release checks | TODO | P0.S2 | — | |
+| P1.S1 | Palette, sprite format and validator | TODO | P0.S3 | — | |
+| P1.S2 | Textures from data and the rig player | TODO | P1.S1, P0.S2 | — | |
+| P1.S3 | Art preview page | TODO | P1.S2 | — | |
+| P1.S4 | The cat | TODO | P1.S3 | — | |
+| P1.S5 | The base human and its variants | TODO | P1.S3 | — | |
+| P1.S6 | The lobby and the review package | TODO | P1.S4, P1.S5 | — | |
+| P2.S1 | Art approval check, maths, random generator and fixed-step loop | TODO | P1.S6 | — | |
+| P2.S2 | Platform physics | TODO | P2.S1 | — | |
+| P2.S3 | Cat controller | TODO | P2.S2 | — | |
+| P2.S4 | Keyboard, gamepad and touch input | TODO | P2.S1, P0.S2 | — | |
+| P2.S5 | Minigame framework: attempts, stars, difficulty and cans | TODO | P2.S1 | — | |
+| P2.S6 | Stealth: vision cones, detection and hiding spots | TODO | P2.S2 | — | |
+| P2.S7 | The Travelling Box: rules, balance and bot | TODO | P2.S3, P2.S5, P2.S6 | — | |
+| P2.S8 | Renderer and The Travelling Box view | TODO | P2.S7 | — | |
+| P2.S9 | Storage, save, settings, progress and gates | TODO | P2.S5 | — | |
+| P2.S10 | The street | TODO | P2.S8, P2.S9 | — | |
+| P2.S11 | Screens, flow, HUD, languages and the E2E hook | TODO | P2.S4, P2.S10 | — | |
+| P2.S12 | Sound effects and music | TODO | P2.S11 | — | |
+| P2.S13 | Slice polish and regression baseline | TODO | P2.S12 | — | |
+| P3.S1 | Longer street and new places | TODO | P2.S13 | — | |
+| P3.S2 | Kitchen Chaos: core | TODO | P2.S13 | — | |
+| P3.S3 | Kitchen Chaos: view and art | TODO | P3.S2, P3.S1 | — | |
+| P3.S4 | Kitten Daycare: core | TODO | P2.S13 | — | |
+| P3.S5 | Kitten Daycare: view and art | TODO | P3.S4, P3.S1 | — | |
+| P3.S6 | Biscuit Making: core | TODO | P2.S13 | — | |
+| P3.S7 | Biscuit Making: view, art and beat | TODO | P3.S6, P3.S1 | — | |
+| P3.S8 | Bottle-Cap Golf: core | TODO | P2.S13 | — | |
+| P3.S9 | Bottle-Cap Golf: view and art | TODO | P3.S8, P3.S1 | — | |
+| P3.S10 | Rising Water: core | TODO | P2.S13 | — | |
+| P3.S11 | Rising Water: view and art | TODO | P3.S10, P3.S1 | — | |
+| P3.S12 | MVP baseline | TODO | P3.S3, P3.S5, P3.S7, P3.S9, P3.S11 | — | |
+| P4.S1 | The full street and night | TODO | P3.S12 | — | |
+| P4.S2 | Quiet, Please: core | TODO | P3.S12 | — | |
+| P4.S3 | Quiet, Please: view and art | TODO | P4.S2, P4.S1 | — | |
+| P4.S4 | Strike a Pose: core | TODO | P3.S12 | — | |
+| P4.S5 | Strike a Pose: view and art | TODO | P4.S4, P4.S1 | — | |
+| P4.S6 | Cushion Tower: core | TODO | P3.S12 | — | |
+| P4.S7 | Cushion Tower: view and art | TODO | P4.S6, P4.S1 | — | |
+| P4.S8 | Moth and Lamp: core | TODO | P3.S12 | — | |
+| P4.S9 | Moth and Lamp: view and art | TODO | P4.S8, P4.S1 | — | |
+| P4.S10 | Trolley Dash: core | TODO | P3.S12 | — | |
+| P4.S11 | Trolley Dash: view and art | TODO | P4.S10, P4.S1 | — | |
+| P4.S12 | The Hoist: core | TODO | P3.S12 | — | |
+| P4.S13 | The Hoist: view and art | TODO | P4.S12, P4.S1 | — | |
+| P4.S14 | Extras baseline | TODO | P4.S3, P4.S5, P4.S7, P4.S9, P4.S11, P4.S13 | — | |
+| P5.S1 | Den: catalogue, wallet and purchases | TODO | P4.S14 | — | |
+| P5.S2 | Den: place, screen and art | TODO | P5.S1 | — | |
+| P5.S3 | Vet Escape: core | TODO | P4.S14 | — | |
+| P5.S4 | Vet Escape: view, art, ending and credits | TODO | P5.S3 | — | |
+| P5.S5 | Final polish, documentation and regression | TODO | P5.S2, P5.S4 | — | |
+
+Status legend: TODO · IN_PROGRESS · VERIFY_E2E (E2E pending host verification) · DONE · BLOCKED
