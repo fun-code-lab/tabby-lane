@@ -119,3 +119,17 @@ Using the roles:
 - The outline stays `0` in every variant. Swapped colours must keep the 3:1 outline contrast, which
   is why every skin, fur and clothes entry that is not a shade passes that test.
 - Do not redraw the body for a new character; add a swap, an overlay or a new accessory part.
+
+## Props and backgrounds written as code
+
+- Props and background pieces may be drawn as code with the `Painter` of `src/art/format/paint.ts`
+  (`rect`, `box`, `hline`, `vline`, `ellipse`, `stamp`) instead of typed rows. The result is an
+  ordinary frame, so the validator and every rule above apply unchanged. Use integer arithmetic only.
+- A prop is a sheet whose size is a multiple of 8 and whose anchor is the middle of its bottom row.
+  Props that stand in front of a background get the 1 px outline (`outlineFrame`); wall pieces
+  (windows, door, wainscot, columns, pictures) are tiles and have none.
+- Backgrounds are cut from larger pieces into 16×16 tiles (`src/art/tiles/lobby.ts`); identical
+  tiles are shared. Tiles of a layer in front may be transparent; a middle-layer tile that replaces
+  a floor tile must include the floor under it.
+- A hiding spot (cardboard box, plant, laundry basket, pram) has a clear dark opening, at least
+  20 px wide and 10 px high, so that it reads as a place the cat fits in.

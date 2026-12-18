@@ -154,6 +154,41 @@ export function packTileset(tileset: TileSet): PackedAtlas {
   return { width, height, data, cells };
 }
 
+/** One image, `width × height` RGBA bytes. */
+export interface PackedImage {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8ClampedArray;
+}
+
+/** Key of the texture made from one layer of a tilemap: `lobby/layer0`. */
+export function tilemapLayerKey(mapId: string, layer: number): string {
+  return `${mapId}/layer${String(layer)}`;
+}
+
+/**
+ * One layer of a tilemap drawn into a single image, so a whole background layer is one Phaser
+ * image instead of one per tile. `NO_TILE` cells stay transparent.
+ */
+export function packTilemapLayer(map: TileMap, tileset: TileSet, layer: number): PackedImage {
+  const ids = map.layers[layer];
+  if (ids === undefined) throw new Error(`Tilemap ${map.id}: no layer ${String(layer)}`);
+  const width = map.width * TILE_SIZE;
+  const height = map.height * TILE_SIZE;
+  const data = emptyImage(width, height);
+  ids.forEach((id, index) => {
+    if (id === NO_TILE) return;
+    const tile = tileset.tiles[id];
+    if (tile === undefined) {
+      throw new Error(`Tilemap ${map.id}: layer ${String(layer)} uses unknown tile ${String(id)}`);
+    }
+    const x = (index % map.width) * TILE_SIZE;
+    const y = Math.floor(index / map.width) * TILE_SIZE;
+    blit(data, width, tile, TILE_SIZE, TILE_SIZE, x, y, `tilemap ${map.id} › tile ${String(id)}`);
+  });
+  return { width, height, data };
+}
+
 export interface TilePlacement {
   readonly layer: number;
   /** Position in tiles. */
@@ -243,6 +278,36 @@ export function buildTextures(
   }
 
   return { textures: built, frames, animations, ms: performance.now() - start };
+}
+
+/**
+ * Adds one texture per layer of every tilemap (key `tilemapLayerKey`), if it does not exist yet.
+ * Returns the number of textures built.
+ */
+export function buildTilemapTextures(
+  textures: Phaser.Textures.TextureManager,
+  registry: Pick<ArtRegistry, 'tilesets' | 'tilemaps'>,
+): number {
+  let built = 0;
+  for (const map of registry.tilemaps) {
+    const tileset = registry.tilesets.find((candidate) => candidate.id === map.tileset);
+    if (tileset === undefined)
+      throw new Error(`Tilemap ${map.id}: unknown tileset "${map.tileset}"`);
+    map.layers.forEach((_ids, layer) => {
+      const key = tilemapLayerKey(map.id, layer);
+      if (textures.exists(key)) return;
+      const image = packTilemapLayer(map, tileset, layer);
+      const texture = textures.addUint8Array(
+        key,
+        new Uint8Array(image.data.buffer, image.data.byteOffset, image.data.byteLength),
+        image.width,
+        image.height,
+      );
+      if (!texture) throw new Error(`Texture "${key}" could not be created`);
+      built++;
+    });
+  }
+  return built;
 }
 
 /**

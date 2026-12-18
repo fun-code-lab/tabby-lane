@@ -5,3 +5,4 @@ export * from './tiles';
 export * from './rig';
 export * from './validate';
 export * from './contrast';
+export * from './paint';

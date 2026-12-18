@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { artRegistry } from '../src/art';
 import { cat } from '../src/art/sprites/cat';
 import { humanSheets } from '../src/art/sprites/human';
+import { lobbyProps } from '../src/art/sprites/props';
 import { testRegistry } from '../src/preview/test-registry';
 import { decodePng, pixelAt } from './support/png';
 import { expect, test } from './support/page';
@@ -242,6 +243,128 @@ test('shows every human variant', async ({ page }, testInfo) => {
             .screenshot({ path: target(`human-${sheet.id}-idle-x1.png`), animations: 'disabled' });
         }
       }
+    }
+  }
+});
+
+// The lobby demo scene (P1.S6): the background with parallax, the cat walking across, the neighbour
+// crossing and the concierge turning. Review screenshots go to docs/art-review/ (desktop Chromium).
+test('the lobby demo scene renders and animates', async ({ page }, testInfo) => {
+  test.slow();
+  const saveForReview = testInfo.project.name === 'chromium';
+  if (saveForReview) mkdirSync(REVIEW_DIR, { recursive: true });
+  const target = (file: string): string =>
+    saveForReview ? REVIEW_DIR + file : testInfo.outputPath(file);
+
+  await page.goto('./art.html?scene=lobby');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  await expect(page.locator('#validator-report')).toHaveAttribute('data-state', 'clean');
+  const canvas = page.locator('#app canvas');
+  await canvas.waitFor();
+  const lobby = (): Promise<NonNullable<Window['__artPreview']>['lobby']> =>
+    page.evaluate(() => {
+      const state = window.__artPreview?.lobby;
+      return state ? { ...state } : undefined;
+    });
+
+  // Let the demo run a few steps, then take a picture; 30 steps later take another.
+  await page.waitForFunction(() => (window.__artPreview?.lobby?.steps ?? 0) >= 10);
+  const first = await lobby();
+  const shotA = await canvas.screenshot({ path: target('lobby-demo-1.png') });
+  const stepsA = (await lobby())?.steps ?? 0;
+  await page.waitForFunction(
+    (steps) => (window.__artPreview?.lobby?.steps ?? 0) >= steps + 30,
+    stepsA,
+  );
+  const second = await lobby();
+  const shotB = await canvas.screenshot({ path: target('lobby-demo-2.png') });
+
+  // The scene moved: the pictures differ and the cat and the neighbour are elsewhere.
+  expect(Buffer.compare(shotA, shotB)).not.toBe(0);
+  expect(second?.catX).not.toBe(first?.catX);
+  expect(second?.neighbourX).not.toBe(first?.neighbourX);
+  const a = decodePng(shotA);
+  const b = decodePng(shotB);
+  let differing = 0;
+  for (let y = 0; y < a.height; y += 2) {
+    for (let x = 0; x < a.width; x += 2) {
+      const p = pixelAt(a, x, y);
+      const q = pixelAt(b, x, y);
+      if (p[0] !== q[0] || p[1] !== q[1] || p[2] !== q[2]) differing++;
+    }
+  }
+  expect(differing).toBeGreaterThan(20);
+
+  // It is a lobby, not a blank canvas: many distinct colours, none of them the black page.
+  const colours = new Set<string>();
+  for (let y = 0; y < a.height; y += 4) {
+    for (let x = 0; x < a.width; x += 4) colours.add(pixelAt(a, x, y).join(','));
+  }
+  expect(colours.size).toBeGreaterThan(8);
+  expect(colours.has('0,0,0')).toBe(false);
+
+  // The cat passes behind the column (x 288–303) and reaches the lift: the demo is held still at
+  // those moments, so that the pictures for the review show them.
+  const holdWhen = (from: number, to: number): Promise<unknown> =>
+    page.waitForFunction(
+      ([low, high]) => {
+        const x = window.__artPreview?.lobby?.catX ?? 0;
+        if (x < (low ?? 0) || x > (high ?? 0)) return false;
+        window.__artPreview?.lobbyControl?.pause();
+        return true;
+      },
+      [from, to],
+    );
+  await holdWhen(284, 296);
+  await canvas.screenshot({ path: target('lobby-demo-column.png') });
+  await page.evaluate(() => {
+    window.__artPreview?.lobbyControl?.resume();
+  });
+  await holdWhen(840, 860);
+  await canvas.screenshot({ path: target('lobby-demo-lift.png') });
+});
+
+// Review screenshots of the lobby background (all layers at ×1) and of every prop at ×4.
+test('shows the lobby background and every prop', async ({ page }, testInfo) => {
+  test.slow();
+  const saveForReview = testInfo.project.name === 'chromium';
+  if (saveForReview) mkdirSync(REVIEW_DIR, { recursive: true });
+  const target = (file: string): string =>
+    saveForReview ? REVIEW_DIR + file : testInfo.outputPath(file);
+
+  await page.goto('./art.html?only=lobby');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  await expect(page.locator('#validator-report')).toHaveAttribute('data-state', 'clean');
+  const background = page.locator('[data-art="tilemap/lobby"] canvas');
+  await expect(background).toHaveCount(1);
+  expect(await background.evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([
+    960, 272,
+  ]);
+  await background.screenshot({ path: target('lobby-background.png'), animations: 'disabled' });
+  await expect(page.locator('[data-art="tileset/lobby"]')).toHaveCount(1);
+
+  for (const sheet of lobbyProps) {
+    await page.goto(`./art.html?only=${sheet.id}&frame=0`);
+    await page.waitForFunction(() => window.__artPreview?.ready === true);
+    for (const name of Object.keys(sheet.animations)) {
+      const tile = page.locator(`[data-art="${sheet.id}/${name}"]`);
+      await expect(tile).toHaveCount(1);
+      const x4 = tile.locator('canvas').nth(1);
+      expect(
+        await x4.evaluate((canvas: HTMLCanvasElement) => {
+          const data = canvas
+            .getContext('2d')
+            ?.getImageData(0, 0, canvas.width, canvas.height).data;
+          let count = 0;
+          for (let i = 3; i < (data?.length ?? 0); i += 4) if ((data?.[i] ?? 0) > 0) count++;
+          return count;
+        }),
+        `${sheet.id}/${name}`,
+      ).toBeGreaterThan(30);
+      await x4.screenshot({
+        path: target(`prop-${sheet.id}-${name}.png`),
+        animations: 'disabled',
+      });
     }
   }
 });

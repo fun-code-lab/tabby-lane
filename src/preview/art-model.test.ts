@@ -17,6 +17,7 @@ describe('art preview model', () => {
     expect(parseQuery('?only=cat&frame=2')).toEqual({ only: 'cat', frame: 2 });
     expect(parseQuery('?frame=x')).toEqual({});
     expect(parseQuery('')).toEqual({});
+    expect(parseQuery('?scene=lobby&only=cat')).toEqual({ scene: 'lobby', only: 'cat' });
   });
 
   it('lists one tile per animation with a stable key', () => {

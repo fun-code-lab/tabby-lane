@@ -5,7 +5,9 @@ import {
   frameName,
   frameToRgba,
   packSheet,
+  packTilemapLayer,
   packTileset,
+  tilemapLayerKey,
   tilemapPlacements,
 } from './textures';
 
@@ -86,5 +88,26 @@ describe('textures from data', () => {
       { layer: 0, col: 1, row: 1, tile: 1 },
       { layer: 1, col: 1, row: 0, tile: 2 },
     ]);
+  });
+
+  it('packs a tilemap layer into one image, leaving empty cells transparent', () => {
+    const tileset = {
+      id: 'ts',
+      tiles: [
+        frameFromRows(Array.from({ length: 16 }, () => '4'.repeat(16))),
+        frameFromRows(Array.from({ length: 16 }, () => 'v'.repeat(16))),
+      ],
+    };
+    const map = { id: 'm', tileset: 'ts', width: 2, height: 2, layers: [[0, NO_TILE, NO_TILE, 1]] };
+    const image = packTilemapLayer(map, tileset, 0);
+    expect([image.width, image.height]).toEqual([32, 32]);
+    expect(pixel(image.data, 32, 0, 0)).toEqual([...hexToRgb('#e07b2a'), 255]);
+    expect(pixel(image.data, 32, 16, 0)).toEqual([0, 0, 0, 0]);
+    expect(pixel(image.data, 32, 16, 16)).toEqual([...hexToRgb('#ffd75a'), 255]);
+    expect(tilemapLayerKey('m', 2)).toBe('m/layer2');
+    expect(() => packTilemapLayer(map, tileset, 3)).toThrow(/no layer 3/);
+    expect(() => packTilemapLayer({ ...map, layers: [[7, 0, 0, 0]] }, tileset, 0)).toThrow(
+      /unknown tile 7/,
+    );
   });
 });

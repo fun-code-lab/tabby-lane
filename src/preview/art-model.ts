@@ -25,6 +25,8 @@ export interface PreviewQuery {
   readonly only?: string;
   /** Freeze every animation on this frame. */
   readonly frame?: number;
+  /** Show a moving demo scene instead of the pixel check (`lobby`). */
+  readonly scene?: string;
 }
 
 /** Milliseconds a rig advances per "frame" when frozen or stepped. */
@@ -35,8 +37,10 @@ export function parseQuery(search: string): PreviewQuery {
   const only = params.get('only')?.trim();
   const rawFrame = params.get('frame');
   const frame = rawFrame !== null && /^\d+$/.test(rawFrame) ? Number(rawFrame) : undefined;
+  const scene = params.get('scene')?.trim();
   return {
     ...(only ? { only } : {}),
+    ...(scene ? { scene } : {}),
     ...(frame !== undefined ? { frame } : {}),
   };
 }

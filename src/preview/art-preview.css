@@ -132,7 +132,13 @@ h2 {
 .tile canvas {
   image-rendering: pixelated;
   display: block;
+}
+
+/* The scene background: the lobby standing behind the sprite, floor at the bottom. */
+body[data-bg='scene'] .tile canvas {
   background-image: var(--stage-image, none);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
 }
 
 .tile .info {

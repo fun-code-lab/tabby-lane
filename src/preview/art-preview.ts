@@ -21,9 +21,11 @@ import {
 } from '../art/format';
 import { createGame } from '../render/game';
 import { sampleRig } from '../render/rig-player';
+import { BASE_WIDTH } from '../render/scaling';
 import {
   animationKey,
   buildTextures,
+  buildTilemapTextures,
   frameName,
   frameToRgba,
   type TextureReport,
@@ -38,6 +40,7 @@ import {
   RIG_STEP_MS,
   type TileSpec,
 } from './art-model';
+import { startLobbyDemo, type LobbyDemo, type LobbyDemoState } from './lobby-demo';
 import { testRegistry, testSheet } from './test-registry';
 
 /** What the E2E tests read from the page. */
@@ -48,6 +51,10 @@ export interface ArtPreviewState {
   animations?: number;
   /** Problems the validator found in the shown registry. */
   problems?: string[];
+  /** The moving state of the demo scene (`?scene=lobby`), updated every step. */
+  lobby?: LobbyDemoState;
+  /** Holds the demo still (for screenshots) and lets it run again. */
+  lobbyControl?: Pick<LobbyDemo, 'pause' | 'resume'>;
 }
 
 declare global {
@@ -68,19 +75,14 @@ const shown: ArtRegistry = {
 };
 
 class PreviewScene extends Phaser.Scene {
+  private lobby: LobbyDemo | undefined;
+
   constructor() {
     super('art-preview');
   }
 
-  create(): void {
-    const report = buildTextures(this.textures, this.anims, {
-      sheets: shown.sheets,
-      tilesets: shown.tilesets,
-    });
-    console.info(
-      `textures: ${String(report.textures)} built, ${String(report.frames)} frames, ${report.ms.toFixed(1)} ms`,
-    );
-
+  /** The test sheet frozen at ×4 (the E2E pixel check reads it) and playing at ×1 and ×4. */
+  private addPixelCheck(): void {
     // Frozen on the first frame, at ×4: the pixel check reads this one.
     this.add
       .image(SHOWN_AT.x, SHOWN_AT.y, testSheet.id, frameName('swatch', 0))
@@ -99,6 +101,24 @@ class PreviewScene extends Phaser.Scene {
     // A tileset frame.
     this.add.image(40, 120, 'testtiles', 0).setOrigin(0, 0);
     this.add.image(56, 120, 'testtiles', 1).setOrigin(0, 0);
+  }
+
+  create(): void {
+    const report = buildTextures(this.textures, this.anims, {
+      sheets: shown.sheets,
+      tilesets: shown.tilesets,
+    });
+    console.info(
+      `textures: ${String(report.textures)} built, ${String(report.frames)} frames, ${report.ms.toFixed(1)} ms`,
+    );
+
+    const demo = parseQuery(window.location.search).scene === 'lobby';
+    if (demo) {
+      buildTilemapTextures(this.textures, shown);
+      this.lobby = startLobbyDemo(this);
+    } else {
+      this.addPixelCheck();
+    }
 
     const problems = validateRegistry(shown).map(formatProblem);
     window.__artPreview = {
@@ -106,6 +126,12 @@ class PreviewScene extends Phaser.Scene {
       report,
       animations: countAnimations(shown),
       problems,
+      ...(this.lobby
+        ? {
+            lobby: this.lobby.state,
+            lobbyControl: { pause: this.lobby.pause, resume: this.lobby.resume },
+          }
+        : {}),
     };
     buildPage(problems);
   }
@@ -220,12 +246,24 @@ function drawTilemap(canvas: HTMLCanvasElement, map: TileMap, tileset: TileSet):
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // `putImageData` replaces pixels, transparent ones included; a layer in front must blend over
+  // the layers behind it, so each tile is drawn through a small canvas with `drawImage`.
+  const drawn = new Map<number, HTMLCanvasElement>();
+  const tileCanvas = (id: number, tile: Frame): HTMLCanvasElement => {
+    let source = drawn.get(id);
+    if (!source) {
+      source = newCanvas(TILE_SIZE, TILE_SIZE, 1);
+      source.getContext('2d')?.putImageData(imageOf(tile, TILE_SIZE, TILE_SIZE), 0, 0);
+      drawn.set(id, source);
+    }
+    return source;
+  };
   for (const layer of map.layers) {
     layer.forEach((id, index) => {
       const tile = tileset.tiles[id];
       if (!tile) return;
-      ctx.putImageData(
-        imageOf(tile, TILE_SIZE, TILE_SIZE),
+      ctx.drawImage(
+        tileCanvas(id, tile),
         (index % map.width) * TILE_SIZE,
         Math.floor(index / map.width) * TILE_SIZE,
       );
@@ -502,4 +540,10 @@ function buildPage(problems: readonly string[]): void {
 
 const app = document.getElementById('app');
 if (!app) throw new Error('Missing #app element');
-createGame(app, [PreviewScene], 1);
+// The lobby demo is shown at ×2 so that it can be judged on the page.
+const demoZoom = parseQuery(window.location.search).scene === 'lobby' ? 2 : 1;
+if (demoZoom > 1) {
+  app.style.width = `${String(BASE_WIDTH * demoZoom)}px`;
+  app.style.maxWidth = 'none';
+}
+createGame(app, [PreviewScene], demoZoom);
