@@ -3,11 +3,12 @@
 import type { ArtRegistry } from './format';
 import { catIdle } from './rigs/cat-idle';
 import { cat, catParts } from './sprites/cat';
+import { humanSheets } from './sprites/human';
 
 export * from './format';
 
 export const artRegistry: ArtRegistry = {
-  sheets: [cat, catParts],
+  sheets: [cat, catParts, ...humanSheets],
   tilesets: [],
   tilemaps: [],
   rigs: [catIdle],

@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P1.S4 done
+Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P1.S5 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
 | P0 Scaffolding | DONE | 3/3 |
-| P1 Art spike | IN_PROGRESS | 4/6 |
+| P1 Art spike | IN_PROGRESS | 5/6 |
 | P2 Vertical slice | TODO | 0/13 |
 | P3 MVP | TODO | 0/12 |
 | P4 Extras | TODO | 0/14 |
@@ -22,7 +22,7 @@ Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P1.S4 done
 | P1.S2 | Textures from data and the rig player | DONE | P1.S1, P0.S2 | 10/10 | New: unit 7 (textures 4, rig-player 3; whole suite 40/40) + E2E 3 (art-preview.spec.ts × chromium, firefox, mobile-chromium; whole E2E 15/15). Verified: lint, typecheck, test, test:coverage, test:slow (none), build, check:release, art:check, npm run e2e. Texture generation of the test registry: 20 ms Chromium, 5 ms Firefox (limit 100). Screenshot of the preview viewed: swatch row, swatch, tiles crisp at x1/x4. Choices in DECISIONS #25 (minimal art.html page, ahead of P1.S3). |
 | P1.S3 | Art preview page | DONE | P1.S2 | 7/7 | New: unit 4 (src/preview/art-model.test.ts; whole suite 44/44) + E2E 3 × 3 browsers (whole E2E 24/24). Verified: lint, typecheck, test, build (dist/ has no art.html), check:release, art:check, npm run e2e. Screenshot viewed: Phaser pixel-check canvas, toolbar, green validator, testpat/swatch at x1/x4, tileset. Choices in DECISIONS #26. |
 | P1.S4 | The cat | DONE | P1.S3 | 12/12 | New: unit 9 (cat.test.ts 4, rigs/cat-idle.test.ts 4, sheet.test.ts outline 1; registry.test.ts passes with the cat; whole suite 53/53) + E2E `shows every cat animation` × 3 browsers (whole E2E 27/27). Verified: lint, typecheck, test, test:coverage (art/format 97.6 % lines), test:slow (none), build, check:release, art:check, npm run e2e. Screenshots in docs/art-review/ (cat-<anim>.png, cat-walk-0..5.png) and scratch renders (light, dark, flipped) viewed: same cat in every frame, closed outline, clear facing both ways, notched front ear visible. The feet-line test caught crouch/land/cheer frames 1 px above the ground (fixed). The P1.S2 E2E count assertions are now derived from the registry (DECISIONS #27). Texture build was 92 ms in mobile-chromium (limit 100): a risk for P1.S5/S6. |
-| P1.S5 | The base human and its variants | TODO | P1.S3 | — | |
+| P1.S5 | The base human and its variants | DONE | P1.S3 | 9/9 | New: unit 6 (human.test.ts: animations and counts, variants keep the base animations, variants differ only in swaps and overlays, silhouettes differ, feet line, closed outline; whole suite 59/59) + E2E `shows every human variant` × 3 browsers (whole E2E 30/30). Verified: lint, typecheck, test, test:coverage (art/format 97.6 % lines), test:slow (none), build, check:release, art:check, npm run e2e. Screenshots in docs/art-review/ (human-<sheet>-<anim>.png, -idle-x1.png, human-human-walk-0..3.png) and a contact sheet of all 48 frames viewed: concierge (tall peaked cap, braid), neighbour (grey bun), courier (low cap, parcel) differ by silhouette. Texture build in mobile-chromium rose to 104-125 ms with the human sheets (limit 100); fixed by building atlases as Phaser data textures instead of canvases (now 17-38 ms, DECISIONS #28). Test and limit unchanged. |
 | P1.S6 | The lobby and the review package | TODO | P1.S4, P1.S5 | — | |
 | P2.S1 | Art approval check, maths, random generator and fixed-step loop | TODO | P1.S6 | — | |
 | P2.S2 | Platform physics | TODO | P2.S1 | — | |

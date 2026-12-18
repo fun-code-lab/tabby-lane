@@ -1,0 +1,611 @@
+// The base human and its variants (P1.S5, FR-10, FR-29): one 32×48 body facing right (the renderer
+// flips it to face left) and the three watchers of the lobby made from it: the concierge, the
+// neighbour and the courier. Follows docs/art-style.md ("Humans: palette swaps and overlays").
+//
+// The base is drawn once with one canonical colour per material:
+//   skin  `d` light, `c` base, `b` shade      hair  `3` base, `2` shade (also the eyebrow)
+//   coat  `e` base, `k` shade                 legs  `h` base, `p` shade
+// Fixed colours never swapped: ink `0`, shoes `m`/`l`, the notice mark `v`, an open mouth `l`.
+// A variant is `swapColours` of those ranges over every base frame plus overlay parts (a cap, a
+// bun, a parcel) drawn with their own outline, so the three watchers differ by silhouette and not
+// only by colour. No frame of a variant is drawn by hand.
+//
+// Proportions are slightly comic: a big head (14 px of 43) and short legs, so the 32×32 cat reads
+// at a good scale beside them.
+
+import {
+  blankFrame,
+  flipFrame,
+  frameFromRows,
+  outlineFrame,
+  overlay,
+  swapColours,
+  type Animation,
+  type Frame,
+  type SpriteSheet,
+} from '../format';
+
+export const HUMAN_WIDTH = 32;
+export const HUMAN_HEIGHT = 48;
+/** Between the feet, on the bottom row: the ground position. */
+export const HUMAN_ANCHOR = { x: 16, y: 47 } as const;
+
+/** Every animation of the base human, with its frame count (PLAN P1.S5). */
+export const HUMAN_ANIMATION_FRAMES = {
+  idle: 2,
+  walk: 4,
+  turn: 2,
+  notice: 2,
+  carry: 2,
+} as const;
+
+const INK = '0';
+
+// ---------------------------------------------------------------------------------------------
+// Painting helpers
+
+/** x, y, width, height, character. */
+type Rect = readonly [number, number, number, number, string];
+
+/** A frame painted from rectangles, drawn in order. */
+function paint(width: number, height: number, rects: readonly Rect[]): Frame {
+  const grid = Array.from({ length: height }, () => Array.from({ length: width }, () => '.'));
+  for (const [x, y, w, h, char] of rects) {
+    for (let py = y; py < y + h; py++) {
+      for (let px = x; px < x + w; px++) {
+        const row = grid[py];
+        if (row === undefined || px < 0 || px >= width) throw new Error('rect outside the part');
+        row[px] = char;
+      }
+    }
+  }
+  return frameFromRows(grid.map((row) => row.join('')));
+}
+
+const rows = (...lines: string[]): Frame => frameFromRows(lines);
+
+const flipVertical = (frame: Frame): Frame => frameFromRows([...frame].reverse());
+
+/** An outline in ink around the fills of a part (for overlays, which carry their own). */
+const outlined = (part: Frame): Frame => outlineFrame(padded(part, 1), INK);
+
+/** A part with `margin` transparent pixels on every side (room for the outline). */
+function padded(part: Frame, margin: number): Frame {
+  const width = (part[0]?.length ?? 0) + margin * 2;
+  const side = '.'.repeat(margin);
+  const blank = '.'.repeat(width);
+  return frameFromRows([
+    ...Array.from({ length: margin }, () => blank),
+    ...part.map((row) => side + row + side),
+    ...Array.from({ length: margin }, () => blank),
+  ]);
+}
+
+/**
+ * Lean a part: row `y` is shifted by an amount that goes linearly from `from` (top row) to `to`
+ * (bottom row). Returns the wider part and the x offset to add to its position.
+ */
+function lean(part: Frame, from: number, to: number): { part: Frame; dx: number } {
+  const height = part.length;
+  const shifts = part.map((_row, y) =>
+    height < 2 ? from : Math.round(from + ((to - from) * y) / (height - 1)),
+  );
+  const low = Math.min(...shifts);
+  const width = (part[0]?.length ?? 0) + Math.max(...shifts) - low;
+  return {
+    dx: low,
+    part: frameFromRows(
+      part.map((row, y) => {
+        const left = (shifts[y] ?? 0) - low;
+        return '.'.repeat(left) + row + '.'.repeat(width - left - row.length);
+      }),
+    ),
+  };
+}
+
+interface Placed {
+  readonly part: Frame;
+  readonly x: number;
+  readonly y: number;
+}
+
+const at = (part: Frame, x: number, y: number): Placed => ({ part, x, y });
+
+/** The parts drawn in order on a blank frame, without outline. */
+function fill(places: readonly Placed[]): Frame {
+  let frame = blankFrame(HUMAN_WIDTH, HUMAN_HEIGHT);
+  for (const place of places) frame = overlay(frame, place.part, place.x, place.y);
+  return frame;
+}
+
+/** The parts drawn in order and outlined as one silhouette. */
+const silhouette = (places: readonly Placed[]): Frame => outlineFrame(fill(places), INK);
+
+// ---------------------------------------------------------------------------------------------
+// Parts of the base body. Light from the top-left; shade on the right and at the bottom.
+
+/** Head 14×14 facing right: hair at the back and on top, ear, brow, one eye, nose, mouth. */
+const HEAD = rows(
+  '...33333333...',
+  '..3333333333..',
+  '.3333333333333',
+  '.22333333dccc.',
+  '.2233333ccccc.',
+  '.223333cccccc.',
+  '.3333bbcc22cc.',
+  '.3333bbccc0cc.',
+  '.3333bbccccccc',
+  '.3333bbcccccb.',
+  '..3333cccccbb.',
+  '...33cccccccc.',
+  '....3ccccccc..',
+  '.....cccbbb...',
+);
+
+/** Mouth open (surprise): two dark rows in the middle of the face. */
+const HEAD_OPEN = rows(...HEAD.slice(0, 10), '..3333cccccll.', '...33cccccllc.', ...HEAD.slice(12));
+
+const HEAD_AT = { x: 9, y: 4 } as const;
+const TORSO_AT = { x: 10, y: 18 } as const;
+
+/** Jacket with a shaded edge and hem, then the hips in trousers. 12×16. */
+const TORSO = paint(12, 16, [
+  [1, 0, 10, 1, 'e'],
+  [0, 1, 12, 11, 'e'],
+  [11, 1, 1, 11, 'k'],
+  [0, 12, 12, 1, 'k'],
+  [0, 13, 12, 3, 'h'],
+  [11, 13, 1, 3, 'p'],
+  [5, 0, 4, 1, 'b'],
+]);
+
+const NECK = paint(4, 4, [[0, 0, 4, 4, 'b']]);
+
+/** A sleeve with dark edges and a fist. 4×10. */
+const ARM_DOWN = paint(4, 10, [
+  [0, 0, 4, 8, 'e'],
+  [0, 0, 1, 8, 'k'],
+  [3, 0, 1, 8, 'k'],
+  [1, 8, 3, 2, 'c'],
+  [3, 9, 1, 1, 'b'],
+]);
+
+/** The arm seen from behind the body, darker. */
+const farArm = (arm: Frame): Frame => swapColours(arm, { e: 'k', c: 'b' });
+
+/** Upper arm down, forearm forward at chest height. 11×4. */
+const ARM_CARRY = paint(11, 4, [
+  [0, 0, 4, 2, 'e'],
+  [0, 2, 8, 2, 'e'],
+  [0, 0, 1, 4, 'k'],
+  [0, 3, 8, 1, 'k'],
+  [8, 1, 3, 3, 'c'],
+  [10, 3, 1, 1, 'b'],
+]);
+
+/** A leg seen from the side: trousers and a shoe pointing right. 8×13. */
+const LEG = paint(8, 13, [
+  [0, 0, 5, 10, 'h'],
+  [4, 0, 1, 10, 'p'],
+  [0, 10, 5, 1, 'm'],
+  [0, 11, 7, 1, 'm'],
+  [0, 12, 7, 1, 'l'],
+]);
+
+/** A leg seen from the front. 5×13. */
+const LEG_FRONT = paint(5, 13, [
+  [0, 0, 5, 10, 'h'],
+  [4, 0, 1, 10, 'p'],
+  [0, 10, 5, 2, 'm'],
+  [0, 12, 5, 1, 'l'],
+]);
+
+const farLeg = (leg: Frame): Frame => swapColours(leg, { h: 'p', m: 'l' });
+
+/** The "!" of the notice frames: lamp yellow with its own outline. 6×12. */
+const MARK = outlined(
+  paint(4, 10, [
+    [0, 0, 4, 6, 'v'],
+    [0, 7, 4, 3, 'v'],
+  ]),
+);
+
+// ---------------------------------------------------------------------------------------------
+// Poses
+
+type ArmPose = 'down' | 'forward' | 'back' | 'up' | 'carry';
+type Stance = 'side' | 'front';
+
+interface Pose {
+  readonly stance: Stance;
+  /** Torso, arms and head sink by this many pixels (breathing, walk bob). */
+  readonly sink: number;
+  /** Extra offset of the head only. */
+  readonly head: readonly [number, number];
+  readonly open?: true;
+  readonly near: ArmPose;
+  readonly far: ArmPose;
+  /** Horizontal offset and lift of each foot. */
+  readonly nearLeg: readonly [number, number];
+  readonly farLeg: readonly [number, number];
+  /** The "!" and its y. */
+  readonly mark?: number;
+}
+
+/** Where the parts that overlays attach to ended up in a frame. */
+interface Anchors {
+  readonly head: { readonly x: number; readonly y: number };
+  readonly torso: { readonly x: number; readonly y: number };
+}
+
+interface Drawn {
+  readonly frame: Frame;
+  readonly anchors: Anchors;
+}
+
+function armPart(arm: ArmPose, far: boolean, sink: number): Placed {
+  const shoulder = { x: 14, y: 19 + sink };
+  let placed: Placed;
+  switch (arm) {
+    case 'down':
+      placed = at(ARM_DOWN, shoulder.x, shoulder.y);
+      break;
+    case 'forward': {
+      const leaned = lean(ARM_DOWN, 0, 3);
+      placed = at(leaned.part, shoulder.x + leaned.dx, shoulder.y);
+      break;
+    }
+    case 'back': {
+      const leaned = lean(ARM_DOWN, 0, -3);
+      placed = at(leaned.part, shoulder.x + leaned.dx, shoulder.y);
+      break;
+    }
+    case 'up': {
+      // Raised in alarm: the fist is up beside the face, the sleeve starts at the shoulder.
+      const leaned = lean(flipVertical(ARM_DOWN), 4, 0);
+      placed = at(leaned.part, shoulder.x + 3 + leaned.dx, shoulder.y - 3);
+      break;
+    }
+    case 'carry':
+      placed = at(ARM_CARRY, shoulder.x - 2, shoulder.y + 2);
+      break;
+  }
+  return far ? at(farArm(placed.part), placed.x, placed.y) : placed;
+}
+
+function drawPose(pose: Pose): Drawn {
+  const head = {
+    x: HEAD_AT.x + pose.head[0],
+    y: HEAD_AT.y + pose.head[1] + pose.sink,
+  };
+  const torso = { x: TORSO_AT.x, y: TORSO_AT.y + pose.sink };
+  // The soles end on row 46; the outline under them is the anchor row.
+  const groundY = HUMAN_HEIGHT - 14;
+  const headPart = pose.open === true ? HEAD_OPEN : HEAD;
+
+  let behind: Frame;
+  let front: Frame;
+  if (pose.stance === 'front') {
+    // Both arms hang at the sides, the legs side by side; the head stays in three quarters.
+    behind = blankFrame(HUMAN_WIDTH, HUMAN_HEIGHT);
+    front = silhouette([
+      at(LEG_FRONT, 10, groundY),
+      at(LEG_FRONT, 16, groundY),
+      at(NECK, 15, 16 + pose.sink),
+      at(TORSO, torso.x, torso.y),
+      at(ARM_DOWN, 6, 19 + pose.sink),
+      at(ARM_DOWN, 22, 19 + pose.sink),
+      at(headPart, head.x, head.y),
+    ]);
+  } else {
+    const [nearDx, nearLift] = pose.nearLeg;
+    const [farDx, farLift] = pose.farLeg;
+    behind = silhouette([
+      armPart(pose.far, true, pose.sink),
+      at(farLeg(LEG), 12 + farDx, groundY - farLift),
+    ]);
+    front = silhouette([
+      at(LEG, 14 + nearDx, groundY - nearLift),
+      at(NECK, 15, 16 + pose.sink),
+      at(TORSO, torso.x, torso.y),
+      armPart(pose.near, false, pose.sink),
+      at(headPart, head.x, head.y),
+    ]);
+  }
+  let frame = overlay(behind, front);
+  if (pose.mark !== undefined) frame = overlay(frame, MARK, 23, pose.mark);
+  return { frame, anchors: { head, torso } };
+}
+
+const STAND = { nearLeg: [0, 0], farLeg: [0, 0] } as const;
+
+const POSES: Readonly<Record<string, readonly Pose[]>> = {
+  // Breathing: the upper body sinks one pixel.
+  idle: [
+    { stance: 'side', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'side', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // Contact, passing, contact, passing: the body is lowest on the contact poses.
+  walk: [
+    {
+      stance: 'side',
+      sink: 1,
+      head: [0, 0],
+      near: 'back',
+      far: 'forward',
+      nearLeg: [3, 0],
+      farLeg: [-3, 1],
+    },
+    {
+      stance: 'side',
+      sink: 0,
+      head: [0, 0],
+      near: 'down',
+      far: 'down',
+      nearLeg: [1, 2],
+      farLeg: [0, 0],
+    },
+    {
+      stance: 'side',
+      sink: 1,
+      head: [0, 0],
+      near: 'forward',
+      far: 'back',
+      nearLeg: [-3, 1],
+      farLeg: [3, 0],
+    },
+    {
+      stance: 'side',
+      sink: 0,
+      head: [0, 0],
+      near: 'down',
+      far: 'down',
+      nearLeg: [0, 0],
+      farLeg: [1, 2],
+    },
+  ],
+  // Turning: square to the camera, then facing left (see `buildBase`).
+  turn: [{ stance: 'front', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND }],
+  // Alarm: the head jerks up, an arm flies up and the "!" pops above.
+  notice: [
+    { stance: 'side', sink: 0, head: [0, -1], near: 'up', far: 'down', mark: 2, ...STAND },
+    {
+      stance: 'side',
+      sink: 0,
+      head: [0, -1],
+      near: 'up',
+      far: 'up',
+      open: true,
+      mark: 1,
+      ...STAND,
+    },
+  ],
+  // Both forearms out in front at chest height, holding something (variants add the object).
+  carry: [
+    { stance: 'side', sink: 0, head: [0, 0], near: 'carry', far: 'carry', ...STAND },
+    { stance: 'side', sink: 1, head: [0, 0], near: 'carry', far: 'carry', ...STAND },
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------
+// The base sheet and the variants
+
+interface BaseFrame extends Drawn {
+  /** Mirrored left to right: overlays are placed mirrored too. */
+  readonly mirrored: boolean;
+}
+
+function buildBase(): Record<string, readonly BaseFrame[]> {
+  const out: Record<string, BaseFrame[]> = {};
+  for (const [name, poses] of Object.entries(POSES)) {
+    out[name] = poses.map((pose) => ({ ...drawPose(pose), mirrored: false }));
+  }
+  // The second frame of the turn is the standing human facing left.
+  const idle = out.idle?.[0];
+  if (idle === undefined) throw new Error('no idle pose');
+  out.turn?.push({
+    frame: flipFrame(idle.frame),
+    anchors: idle.anchors,
+    mirrored: true,
+  });
+  return out;
+}
+
+const BASE = buildBase();
+
+const anim = (
+  fps: number,
+  loop: boolean,
+  frames: readonly Frame[],
+  transform = false,
+): Animation => ({
+  fps,
+  loop,
+  frames,
+  frameCount: frames.length,
+  ...(transform ? { transform: true as const } : {}),
+});
+
+function sheetOf(
+  id: string,
+  frames: (name: string, index: number, base: BaseFrame) => Frame,
+): SpriteSheet {
+  const of = (name: keyof typeof HUMAN_ANIMATION_FRAMES): readonly Frame[] =>
+    (BASE[name] ?? []).map((base, index) => frames(name, index, base));
+  return {
+    id,
+    frameW: HUMAN_WIDTH,
+    frameH: HUMAN_HEIGHT,
+    anchor: HUMAN_ANCHOR,
+    animations: {
+      idle: anim(3, true, of('idle')),
+      walk: anim(8, true, of('walk')),
+      // Square on, then facing the other way: a deliberate shape change.
+      turn: anim(6, false, of('turn'), true),
+      notice: anim(4, true, of('notice')),
+      carry: anim(4, true, of('carry')),
+    },
+  };
+}
+
+/** The base human: every animation, in the canonical colours. */
+export const human: SpriteSheet = sheetOf('human', (_name, _index, base) => base.frame);
+
+// --- Variants ---------------------------------------------------------------------------------
+
+/** What an overlay part is attached to. */
+type Attach = 'head' | 'torso';
+
+interface OverlaySpec {
+  readonly name: string;
+  readonly attach: Attach;
+  /** Fills only: the outline is added. In the colours of the finished variant. */
+  readonly part: Frame;
+  /** Position of the part's top-left corner relative to its attachment, per animation. */
+  readonly place: (animation: string, index: number) => readonly [number, number] | undefined;
+}
+
+export interface HumanVariant {
+  readonly id: string;
+  /** Palette swap of the skin, hair and clothes ranges applied to every base frame. */
+  readonly swap: Readonly<Record<string, string>>;
+  readonly overlays: readonly OverlaySpec[];
+}
+
+const everywhere = (dx: number, dy: number) => (): readonly [number, number] => [dx, dy];
+
+// Skin tones: the canonical one is tan.
+const FAIR = { d: 'u', c: 'd', b: 'c' } as const;
+const DEEP = { d: 'c', c: 'b', b: 'a' } as const;
+
+/** Concierge: tall peaked cap with a gold band, gold buttons and shoulder braid. */
+const CONCIERGE_CAP = paint(19, 8, [
+  [1, 0, 14, 4, 'e'],
+  [14, 0, 1, 4, 'k'],
+  [1, 4, 14, 2, 'f'],
+  [10, 1, 2, 2, 'v'],
+  [10, 6, 9, 2, 'k'],
+  [3, 6, 7, 1, 'e'],
+]);
+const CONCIERGE_BRAID = paint(12, 14, [
+  [0, 0, 3, 2, 'f'],
+  [9, 0, 3, 2, 'f'],
+  [5, 3, 2, 2, 'f'],
+  [5, 7, 2, 2, 'f'],
+  [5, 11, 2, 2, 'f'],
+]);
+
+/** Neighbour: a bun at the back of the head, grey; and a cardigan edge. */
+const bun = (hair: string, shade: string): Frame =>
+  paint(9, 8, [
+    [2, 0, 5, 1, hair],
+    [1, 1, 7, 6, hair],
+    [2, 7, 5, 1, hair],
+    [6, 2, 2, 5, shade],
+  ]);
+
+/** Courier: a low rounded cap with a short bill, and a parcel held against the body. */
+const COURIER_CAP = paint(17, 5, [
+  [2, 0, 9, 1, 'e'],
+  [1, 1, 11, 3, 'e'],
+  [11, 1, 1, 3, 'k'],
+  [2, 3, 10, 1, 'k'],
+  [12, 3, 5, 2, 'k'],
+  [5, 1, 3, 1, 'u'],
+]);
+const PARCEL = paint(11, 9, [
+  [0, 0, 11, 9, '5'],
+  [0, 8, 11, 1, '3'],
+  [10, 0, 1, 9, '3'],
+  [4, 0, 2, 9, '6'],
+  [0, 4, 11, 1, '6'],
+  [7, 5, 3, 2, 'u'],
+]);
+
+const parcelAt = (animation: string, index: number): readonly [number, number] =>
+  animation === 'carry' ? [3, 3 + (index === 1 ? 1 : 0)] : [5, 8];
+
+const CONCIERGE: HumanVariant = {
+  id: 'concierge',
+  // Dark brown hair, the canonical tan skin and the red coat.
+  swap: { '3': 'm' },
+  overlays: [
+    { name: 'cap', attach: 'head', part: CONCIERGE_CAP, place: everywhere(-2, -2) },
+    { name: 'braid', attach: 'torso', part: CONCIERGE_BRAID, place: everywhere(0, 3) },
+  ],
+};
+
+const NEIGHBOUR: HumanVariant = {
+  id: 'neighbour',
+  // Fair skin, grey hair, an orchid cardigan over a teal skirt.
+  swap: { ...FAIR, '3': '8', '2': '7', e: 'i', k: 'l', h: 'g', p: 'r' },
+  overlays: [{ name: 'bun', attach: 'head', part: bun('8', '7'), place: everywhere(-3, -2) }],
+};
+
+const COURIER: HumanVariant = {
+  id: 'courier',
+  // Deep skin, fair hair, a teal jacket.
+  swap: { ...DEEP, '3': 'f', '2': '3', e: 'g', k: 'r' },
+  overlays: [
+    { name: 'cap', attach: 'head', part: COURIER_CAP, place: everywhere(-1, -2) },
+    { name: 'parcel', attach: 'torso', part: PARCEL, place: parcelAt },
+  ],
+};
+
+export const HUMAN_VARIANTS: readonly HumanVariant[] = [CONCIERGE, NEIGHBOUR, COURIER];
+
+/** The pixels a variant frame may differ from the swapped base: the boxes of its overlays. */
+export interface PlacedBox {
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+const placements = new Map<string, PlacedBox[]>();
+
+function placeOverlays(
+  variant: HumanVariant,
+  animation: string,
+  index: number,
+  base: BaseFrame,
+): Frame {
+  const boxes: PlacedBox[] = [];
+  let frame = swapColours(base.frame, variant.swap);
+  for (const spec of variant.overlays) {
+    const offset = spec.place(animation, index);
+    if (offset === undefined) continue;
+    const part = outlined(spec.part);
+    const anchor = spec.attach === 'head' ? base.anchors.head : base.anchors.torso;
+    // `padded` added a 1 px margin for the outline.
+    let x = anchor.x + offset[0] - 1;
+    const y = anchor.y + offset[1] - 1;
+    const w = part[0]?.length ?? 0;
+    let drawn = part;
+    if (base.mirrored) {
+      drawn = flipFrame(part);
+      x = HUMAN_WIDTH - (anchor.x + offset[0] - 1) - w;
+    }
+    frame = overlay(frame, drawn, x, y);
+    boxes.push({ name: spec.name, x, y, w, h: part.length });
+  }
+  placements.set(`${variant.id}/${animation}/${String(index)}`, boxes);
+  return frame;
+}
+
+function variantSheet(variant: HumanVariant): SpriteSheet {
+  return sheetOf(variant.id, (name, index, base) => placeOverlays(variant, name, index, base));
+}
+
+/** The overlay boxes of one frame of a variant (empty for the base human). */
+export function overlayBoxes(id: string, animation: string, index: number): readonly PlacedBox[] {
+  return placements.get(`${id}/${animation}/${String(index)}`) ?? [];
+}
+
+export const concierge: SpriteSheet = variantSheet(CONCIERGE);
+export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);
+export const courier: SpriteSheet = variantSheet(COURIER);
+
+/** The base human followed by the three watchers of the lobby. */
+export const humanSheets: readonly SpriteSheet[] = [human, concierge, neighbour, courier];

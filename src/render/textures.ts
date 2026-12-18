@@ -188,17 +188,14 @@ function addAtlas(
   key: string,
   atlas: PackedAtlas,
 ): number {
-  const canvas = document.createElement('canvas');
-  canvas.width = atlas.width;
-  canvas.height = atlas.height;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('A 2D canvas is needed to build textures');
-  context.putImageData(
-    new ImageData(new Uint8ClampedArray(atlas.data), atlas.width, atlas.height),
-    0,
-    0,
+  // The RGBA bytes go straight to a data texture: a 2D canvas first would make the GPU upload
+  // wait for a read-back (about 70 ms for the first texture in software GL, DECISIONS #28).
+  const texture = textures.addUint8Array(
+    key,
+    new Uint8Array(atlas.data.buffer, atlas.data.byteOffset, atlas.data.byteLength),
+    atlas.width,
+    atlas.height,
   );
-  const texture = textures.addCanvas(key, canvas);
   if (!texture) throw new Error(`Texture "${key}" could not be created`);
   for (const cell of atlas.cells) texture.add(cell.name, 0, cell.x, cell.y, cell.w, cell.h);
   return atlas.cells.length;

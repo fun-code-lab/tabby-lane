@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { artRegistry } from '../src/art';
 import { cat } from '../src/art/sprites/cat';
+import { humanSheets } from '../src/art/sprites/human';
 import { testRegistry } from '../src/preview/test-registry';
 import { decodePng, pixelAt } from './support/png';
 import { expect, test } from './support/page';
@@ -181,6 +182,66 @@ test('shows every cat animation', async ({ page }, testInfo) => {
         path: saveForReview ? REVIEW_DIR + file : testInfo.outputPath(file),
         animations: 'disabled',
       });
+    }
+  }
+});
+
+// Review screenshots of the base human and the three watchers of the lobby (P1.S5): frame 0 of
+// every animation at ×4, the idle frame at ×1 (to judge the silhouette) and the walk cycle of the
+// base.
+test('shows every human variant', async ({ page }, testInfo) => {
+  // Seven page loads and some thirty screenshots.
+  test.slow();
+  const saveForReview = testInfo.project.name === 'chromium';
+  if (saveForReview) mkdirSync(REVIEW_DIR, { recursive: true });
+  const target = (file: string): string =>
+    saveForReview ? REVIEW_DIR + file : testInfo.outputPath(file);
+  const opaquePixels = (canvas: HTMLCanvasElement): number => {
+    const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < (data?.length ?? 0); i += 4) if ((data?.[i] ?? 0) > 0) count++;
+    return count;
+  };
+
+  for (const sheet of humanSheets) {
+    const animations = Object.entries(sheet.animations).map(([name, a]) => ({
+      name,
+      frames: a.frames.length,
+    }));
+    const frameCount = sheet.id === 'human' ? 4 : 1;
+    for (let frame = 0; frame < frameCount; frame++) {
+      await page.goto(`./art.html?only=${sheet.id}&frame=${String(frame)}`);
+      await page.waitForFunction(() => window.__artPreview?.ready === true);
+      await expect(page.locator('#validator-report')).toHaveAttribute('data-state', 'clean');
+      await expect(
+        page.locator(`.tile[data-kind="animation"][data-art^="${sheet.id}/"]`),
+      ).toHaveCount(animations.length);
+
+      for (const { name, frames } of animations) {
+        // Frame 0 of every animation, and the whole walk cycle of the base.
+        if (frame >= frames || (frame > 0 && name !== 'walk')) continue;
+        const tile = page.locator(`[data-art="${sheet.id}/${name}"]`);
+        await expect(tile.locator('.info')).toContainText(
+          `frame ${String(frame + 1)}/${String(frames)}`,
+        );
+        const x4 = tile.locator('canvas').nth(1);
+        // The ×4 view is drawn: some pixels are opaque.
+        expect(
+          await x4.evaluate(opaquePixels),
+          `${sheet.id}/${name} frame ${String(frame)}`,
+        ).toBeGreaterThan(100);
+        const file =
+          name === 'walk'
+            ? `human-${sheet.id}-walk-${String(frame)}.png`
+            : `human-${sheet.id}-${name}.png`;
+        await x4.screenshot({ path: target(file), animations: 'disabled' });
+        if (name === 'idle' && frame === 0) {
+          await tile
+            .locator('canvas')
+            .nth(0)
+            .screenshot({ path: target(`human-${sheet.id}-idle-x1.png`), animations: 'disabled' });
+        }
+      }
     }
   }
 });
