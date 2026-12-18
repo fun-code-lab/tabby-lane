@@ -1,11 +1,11 @@
 # Progress
 
-Last updated: 2026-12-17 by Claude Code (claude-opus-5-5), spec written
+Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P0.S1 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
-| P0 Scaffolding | TODO | 0/3 |
+| P0 Scaffolding | IN_PROGRESS | 1/3 |
 | P1 Art spike | TODO | 0/6 |
 | P2 Vertical slice | TODO | 0/13 |
 | P3 MVP | TODO | 0/12 |
@@ -15,7 +15,7 @@ Last updated: 2026-12-17 by Claude Code (claude-opus-5-5), spec written
 ## Subtasks
 | ID | Title | Status | Depends on | Tests (pass/total) | Notes |
 |---|---|---|---|---|---|
-| P0.S1 | Workspace, layering and unit-test harness | TODO | — | — | |
+| P0.S1 | Workspace, layering and unit-test harness | DONE | — | 4/4 | Verified: npm ci, lint, typecheck, test, test:coverage, test:slow (passes with none), build; `document` in src/core fails typecheck (checked, removed). Layering rules live in eslint.layering.js (shared with tests/layering.test.ts). Phaser/zzfx not installed yet (out of scope). |
 | P0.S2 | Phaser canvas, pixel scaling, E2E harness and CSP | TODO | P0.S1 | — | |
 | P0.S3 | CI, publishing workflow and release checks | TODO | P0.S2 | — | |
 | P1.S1 | Palette, sprite format and validator | TODO | P0.S3 | — | |

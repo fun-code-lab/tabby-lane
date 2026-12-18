@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-e2e
+coverage
+test-results
+playwright-report
+.orchestrator
+docs
+tools
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+orchestrator.json
+package-lock.json
+LICENSE

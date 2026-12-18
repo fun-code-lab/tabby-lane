@@ -1,0 +1,10 @@
+# Tabby Lane
+
+A static browser game: a street cat walks a side-scrolling street and enters places, each holding a
+short minigame. TypeScript, Phaser 4 (drawing only), Vite. No backend.
+
+- `npm ci` — install
+- `npm run dev` — dev server
+- `npm test` — unit tests; `npm run lint`, `npm run typecheck`, `npm run build`
+
+Specification and plan: `docs/specs/`. Agent protocol: `AGENTS.md`. Code is MIT licensed.
