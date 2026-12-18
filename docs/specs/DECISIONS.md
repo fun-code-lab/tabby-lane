@@ -161,3 +161,14 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - Optional `Animation.frameCount` carries the "declared frame count" the validator checks. Problem positions are 0-based.
 - **Alternatives:** moving the fur/background test to a subset by hand in the test (hides the rule); a lookup table for the sRGB curve (larger, less clear); renaming `tiles.ts` (contradicts PLAN and SPEC §6.2 file names).
 - **Affects:** P1.S1, every art subtask (P1.S4–S6, P2+), the lint config.
+
+### #25 — Textures, rig player and the minimal preview page (P1.S2)
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P1.S2 asks for an E2E test on "the preview page", but the page itself is P1.S3. Rigs also allow `sx`/`sy` squash/stretch, while NFR-11 forbids non-integer sprite scaling. `src/render/scene-base.ts` listed as "likely touched" does not exist and nothing needed it.
+- **Decision:**
+  - `art.html` now loads `src/preview/art-preview.ts`, a minimal page (a Phaser scene that builds the registry plus `src/preview/test-registry.ts` and draws the test sheet at ×1 and ×4, plus a tileset). P1.S3 replaces it with the full review page. The test registry lives under `src/preview/`, so it is never in the production bundle (`check:release` passes).
+  - `createGame(parent, scenes = [BootScene])` takes the scenes so the preview reuses the same Phaser configuration.
+  - Texture layout: one texture per sheet (key = sheet id; one row per animation, frame names `anim/index`) and one per tileset (16 tiles per row, frame name = tile id); Phaser animations are keyed `sheet/animation`. `textures.ts` and `rig-player.ts` import Phaser only as types, so their pure functions run in Node tests.
+  - Rig sampling: offsets are linearly interpolated and rounded to whole pixels; flips and frame swaps are steps; before the first key a part is at rest and after the last it holds the last key. Squash/stretch is applied by the player as a display size rounded to whole pixels (`round(frameSize × scale)`), never a fractional scale.
+  - The ×4 pixel E2E check asserts block edges only when device pixels per block are whole (same caveat as #22).
+- **Affects:** P1.S2, P1.S3, P1.S4.

@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { artRegistry } from '../art';
+import { buildTextures } from './textures';
 import { BASE_HEIGHT, BASE_WIDTH } from './scaling';
 
 /** Placeholder colours until the 32-colour palette exists (P1.S1). */
@@ -17,6 +19,14 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Every sheet and tileset becomes a texture once, at boot (FR-29, NFR-3).
+    const report = buildTextures(this.textures, this.anims, artRegistry);
+    if (import.meta.env.MODE !== 'production') {
+      console.info(
+        `textures: ${String(report.textures)} built, ${String(report.frames)} frames, ${report.ms.toFixed(1)} ms`,
+      );
+    }
+
     const g = this.add.graphics();
     g.fillStyle(SKY, 1).fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
 

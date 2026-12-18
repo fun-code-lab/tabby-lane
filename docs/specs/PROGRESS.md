@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P1.S1 done
+Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P1.S2 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
 | P0 Scaffolding | DONE | 3/3 |
-| P1 Art spike | IN_PROGRESS | 1/6 |
+| P1 Art spike | IN_PROGRESS | 2/6 |
 | P2 Vertical slice | TODO | 0/13 |
 | P3 MVP | TODO | 0/12 |
 | P4 Extras | TODO | 0/14 |
@@ -19,7 +19,7 @@ Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P1.S1 done
 | P0.S2 | Phaser canvas, pixel scaling, E2E harness and CSP | DONE | P0.S1 | 22/22 | Unit 10/10 (scaling 4, csp 2, P0.S1 4) + E2E 12/12 (4 specs × chromium, firefox, mobile-chromium). Verified: lint, typecheck, test, test:coverage, test:slow, build, npm run e2e (also builds dist/, DECISIONS #21). Inline <script> in dist-e2e/index.html made the CSP test fail (reverted). Screenshot at 1366x768 viewed: x2, crisp, not black. CSP needed no extra sources. DPR caveat: DECISIONS #22. |
 | P0.S3 | CI, publishing workflow and release checks | DONE | P0.S2 | 7/7 | Unit 7/7 (scripts/check-release.test.ts: 3 required + 4 extra for the pure helpers). Verified: lint, typecheck, test (17/17 total), test:coverage, test:slow (none), build, check:release (passes on the built dist/). Workflows (ci.yml, pages.yml) are written but not run on GitHub; pages.yml is workflow_dispatch only. E2E not re-run: no E2E or browser code changed. Choices logged in DECISIONS #23. |
 | P1.S1 | Palette, sprite format and validator | DONE | P0.S3 | 16/16 | Unit 16/16 new (33/33 whole suite): palette 2, contrast 1, sheet 3, validate 7, registry 1, scripts/art-check 2. Verified: lint, typecheck, test, test:coverage (art/format 92 % lines), test:slow (none), build, check:release, art:check (a broken sheet printed `sheet broken › idle › frame 0 › row 0, col 1: illegal character "?"` and failed; reverted). E2E not run: no browser code changed. Choices in DECISIONS #24 (contrast subsets, anchored layering patterns for art/format, pure contrast maths). Palette has 32 colours; near backgrounds are deliberately dark. |
-| P1.S2 | Textures from data and the rig player | TODO | P1.S1, P0.S2 | — | |
+| P1.S2 | Textures from data and the rig player | DONE | P1.S1, P0.S2 | 10/10 | New: unit 7 (textures 4, rig-player 3; whole suite 40/40) + E2E 3 (art-preview.spec.ts × chromium, firefox, mobile-chromium; whole E2E 15/15). Verified: lint, typecheck, test, test:coverage, test:slow (none), build, check:release, art:check, npm run e2e. Texture generation of the test registry: 20 ms Chromium, 5 ms Firefox (limit 100). Screenshot of the preview viewed: swatch row, swatch, tiles crisp at x1/x4. Choices in DECISIONS #25 (minimal art.html page, ahead of P1.S3). |
 | P1.S3 | Art preview page | TODO | P1.S2 | — | |
 | P1.S4 | The cat | TODO | P1.S3 | — | |
 | P1.S5 | The base human and its variants | TODO | P1.S3 | — | |

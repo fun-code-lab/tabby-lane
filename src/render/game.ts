@@ -10,8 +10,12 @@ function viewportLayout() {
 /**
  * Creates the Phaser game: drawing only (DECISIONS #4, #5). Physics, Phaser input and Phaser
  * audio are off. The canvas is 480×270 and is zoomed by a whole number to fit the window.
+ * `scenes` is the boot scene unless the art preview page passes its own.
  */
-export function createGame(parent: HTMLElement): Phaser.Game {
+export function createGame(
+  parent: HTMLElement,
+  scenes: Phaser.Types.Scenes.SceneType[] = [BootScene],
+): Phaser.Game {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -30,7 +34,7 @@ export function createGame(parent: HTMLElement): Phaser.Game {
       height: BASE_HEIGHT,
       zoom: viewportLayout().scale,
     },
-    scene: [BootScene],
+    scene: scenes,
   });
 
   window.addEventListener('resize', () => {
