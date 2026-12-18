@@ -70,3 +70,58 @@ test('boots textures from data without errors', async ({ page, browserName }, te
     expect(pixelAt(shot, cx - block / 2 - 1, cy)).toEqual(ROW0[2]);
   }
 });
+
+test('lists every registered animation', async ({ page }) => {
+  await page.goto('./art.html');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  const expected = await page.evaluate(() => window.__artPreview?.animations);
+  expect(expected).toBeGreaterThan(0);
+  // One tile per sheet or rig animation; tilesets and tilemaps are other kinds.
+  await expect(page.locator('.tile[data-kind="animation"], .tile[data-kind="rig"]')).toHaveCount(
+    expected ?? -1,
+  );
+  const swatch = page.locator('[data-art="testpat/swatch"]');
+  await expect(swatch).toHaveCount(1);
+  // ×1 and ×4 views.
+  const sizes = await swatch
+    .locator('canvas')
+    .evaluateAll((all) =>
+      all.map((c) => [c.getBoundingClientRect().width, c.getBoundingClientRect().height]),
+    );
+  expect(sizes).toEqual([
+    [8, 8],
+    [32, 32],
+  ]);
+});
+
+test('filters and freezes frames by query', async ({ page }) => {
+  await page.goto('./art.html?only=testpat&frame=1');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  await expect(page.locator('.tile')).toHaveCount(1);
+  await expect(page.locator('[data-art="testpat/swatch"]')).toHaveCount(1);
+  await expect(page.locator('[data-art="tileset/testtiles"]')).toHaveCount(0);
+  const info = page.locator('[data-art="testpat/swatch"] .info');
+  await expect(info).toContainText('frame 2/2');
+  // Frozen: still frame 2 after the animation would have advanced (2 fps).
+  await page.waitForTimeout(1200);
+  await expect(info).toContainText('frame 2/2');
+
+  // Unfrozen: pause, then step wraps around the two frames.
+  await page.goto('./art.html?only=testpat');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  await page.locator('#play').click();
+  const before = await info.textContent();
+  await page.locator('#step').click();
+  await expect(info).not.toHaveText(before ?? '');
+  await page.locator('#step-back').click();
+  await expect(info).toHaveText(before ?? '');
+});
+
+test('shows a clean validator report', async ({ page }) => {
+  await page.goto('./art.html');
+  await page.waitForFunction(() => window.__artPreview?.ready === true);
+  const report = page.locator('#validator-report');
+  await expect(report).toHaveAttribute('data-state', 'clean');
+  await expect(report).toContainText('no problems');
+  expect(await page.evaluate(() => window.__artPreview?.problems)).toEqual([]);
+});

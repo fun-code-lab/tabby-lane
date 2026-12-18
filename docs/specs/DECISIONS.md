@@ -172,3 +172,13 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - Rig sampling: offsets are linearly interpolated and rounded to whole pixels; flips and frame swaps are steps; before the first key a part is at rest and after the last it holds the last key. Squash/stretch is applied by the player as a display size rounded to whole pixels (`round(frameSize × scale)`), never a fractional scale.
   - The ×4 pixel E2E check asserts block edges only when device pixels per block are whole (same caveat as #22).
 - **Affects:** P1.S2, P1.S3, P1.S4.
+
+### #26 — Art preview page layout (P1.S3)
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** the P1.S2 E2E test (kept unchanged) reads pixels from the Phaser canvas of `art.html`, while SPEC §7.3 asks for a scrolling grid with controls.
+- **Decision:**
+  - `art.html` keeps the Phaser canvas at the top (fixed zoom ×1 via a new optional `createGame(parent, scenes, fixedZoom)` argument) as the "real textures" pixel check. Below it a DOM page draws every sheet animation, tileset, tilemap and rig on 2D canvases (×1 and ×4, CSS integer scale; tilesets and rigs ×1 and ×2) using the same `frameToRgba` and `sampleRig` functions.
+  - Tiles carry `data-art` = `sheet/animation`, `tileset/<id>`, `tilemap/<id>` or `rig/<id>/<animation>`. `?only=<asset or key prefix>` filters; `?frame=n` freezes animations on frame n (rigs at n × 100 ms). Keys: Space play/pause, `,` `.` step, 1/2/3 backgrounds. The scene background is the first tilemap when one exists, else a flat blue.
+  - The page always includes the test registry (`testpat`), so it is never empty; the E2E count compares tiles with `window.__artPreview.animations`.
+- **Alternatives:** a pure-Phaser grid (needs scrolling and DOM controls Phaser does not give); changing the P1.S2 test (forbidden).
+- **Affects:** P1.S3, P1.S4–S6.
