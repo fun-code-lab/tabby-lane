@@ -1,13 +1,13 @@
 # Progress
 
-Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P2.S2 done
+Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P2.S3 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
 | P0 Scaffolding | DONE | 3/3 |
 | P1 Art spike | DONE | 6/6 |
-| P2 Vertical slice | IN_PROGRESS | 2/13 |
+| P2 Vertical slice | IN_PROGRESS | 3/13 |
 | P3 MVP | TODO | 0/12 |
 | P4 Extras | TODO | 0/14 |
 | P5 Den and finale | TODO | 0/5 |
@@ -26,7 +26,7 @@ Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P2.S2 done
 | P1.S6 | The lobby and the review package | DONE | P1.S4, P1.S5 | 13/13 | New: unit 11 (lobby.test.ts 7: layers cover 960×270 and use only tileset tiles, no unused tile, no hole in back+middle, foreground items, props placed with registered sheets, every prop and the lift's states, hiding-spot openings, box colours; paint.test.ts 3; textures.test.ts layer packing 1; whole suite 70/70) + E2E `the lobby demo scene renders and animates` and `shows the lobby background and every prop` × 3 browsers (whole E2E 36/36). Verified: lint, typecheck, test, test:slow (none), build, check:release, art:check (16 sheets, 1 tileset, 1 tilemap), npm run e2e. Screenshots in docs/art-review/ (lobby-background, lobby-demo-1/2/column/lift, prop-*) viewed: cat and humans read against the lobby, the column passes in front of the cat, hiding spots have clear openings. Texture build 19–22 ms. Choices in DECISIONS #29. Fixed on the way: preview tilemap drawing used putImageData (erased what a transparent front layer should leave). `docs/art-review.md` (Spanish) written; the art spike is NOT approved: the user reviews it before P2 (AGENTS.md: stop at the end of P1). |
 | P2.S1 | Art approval check, maths, random generator and fixed-step loop | DONE | P1.S6 | 12/12 | New: art-approval (scripts), src/core/math (vec, rect, rng, fixed-step, hash, tables) and tests/support/script.ts, each with tests; whole suite 82/82. Verified: lint, typecheck, test; coverage of src/core/math 100 % lines. Art approval found (DECISIONS #30). |
 | P2.S2 | Platform physics | DONE | P2.S1 | 7/7 | New: src/core/physics (solids, body, collide, index), tests/support/world.ts (world builder + simulate), collide.test.ts 4, physics.int.test.ts 2 (50,000 seeded random moves never inside a solid; same seed same run), tests/performance.int.test.ts 1 (100,000 body steps ≈ 75 ms, limit 200); whole suite 89/89. Verified: lint, typecheck, test, test:coverage (core/physics 100 % lines; timing test left out of coverage runs, DECISIONS #31), test:slow (none), build, check:release. Mutations checked: a non-swept wall check fails the int test; a one-way plank blocking from below fails the unit test (that case was added after it first passed). E2E not run: no browser code changed. Choices in DECISIONS #31. |
-| P2.S3 | Cat controller | TODO | P2.S2 | — | |
+| P2.S3 | Cat controller | DONE | P2.S2 | 8/8 | New: src/core/cat (controller, modes), src/core/balance/cat.ts, src/core/game-input.ts (`GameInput`, SPEC §6.3), tests/support/game-input.ts and cat.ts; controller.test.ts 7 (the 4 listed + facing, drop-through, action/air animations), controller.int.test.ts 1 (course of two gaps, two ledges up and two drops; the same run without jumps ends in the pit; same inputs same hash); whole suite 97/97. Verified: lint, typecheck, test, test:coverage (core/cat 100 % lines), test:slow (none), build. Mutations checked: no coyote limit, no buffer, no jump cut, no crouch, standing up under a low ceiling each fail a test. Every number in balance/cat.ts (apex 39.2 px, 28 air steps). E2E not run: no browser code changed. Choices in DECISIONS #32 (`input.ts` would break the layering lint, so `game-input.ts`). |
 | P2.S4 | Keyboard, gamepad and touch input | TODO | P2.S1, P0.S2 | — | |
 | P2.S5 | Minigame framework: attempts, stars, difficulty and cans | TODO | P2.S1 | — | |
 | P2.S6 | Stealth: vision cones, detection and hiding spots | TODO | P2.S2 | — | |
