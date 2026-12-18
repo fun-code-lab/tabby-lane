@@ -125,3 +125,16 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** touch and landscape tests run in Playwright's mobile Chromium emulation; Firefox runs desktop only; Safari/iOS best effort.
 - **Why:** Playwright's Firefox does not emulate mobile touch devices.
 - **Affects:** P0.S2, P2.S4, NFR-6.
+
+### #21 — `npm run e2e` also builds the production `dist/`
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P0.S2 defines `npm run e2e` as `vite build --mode e2e --outDir dist-e2e` + `playwright test`, and also requires the test `the production build has no art.html`, which reads `dist/` "after `npm run build`". Run alone, `npm run e2e` would fail on a clean checkout, and skipping the test is forbidden.
+- **Decision:** the script is `vite build --mode e2e --outDir dist-e2e && vite build && playwright test`. It uses `vite build` rather than `npm run build` so the type check is not repeated (`npm run typecheck` covers it).
+- **Alternatives:** a test that skips when `dist/` is missing (hides a real check); building `dist/` inside the test (slow, side effects in a test).
+- **Affects:** P0.S2, P0.S3 (CI order).
+
+### #22 — The integer scale is computed in CSS pixels, not device pixels
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** `computeFieldLayout` (PLAN: 1920×1080 → 4, 1366×768 → 2, 800×400 → 1) takes the viewport in CSS pixels. On a phone with a fractional `devicePixelRatio` (Pixel 7: 2.625) one world pixel at CSS scale 1 covers 2.625 device pixels, which `image-rendering: pixelated` draws as 2 or 3 device pixels unevenly. NFR-11 speaks of "screen pixels".
+- **Decision:** keep the PLAN behaviour for P0.S2 (it is what the listed tests and acceptance criteria pin). The E2E crispness check runs only when the device scale is an integer. If the phone screenshots of a later phase show uneven pixels, a new subtask can add a `pixelRatio` parameter to `computeFieldLayout` (scale in device pixels, CSS size = base × scale / ratio).
+- **Affects:** P0.S2, P2.S4, P2.S13, NFR-11.

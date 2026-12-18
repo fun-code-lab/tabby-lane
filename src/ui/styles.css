@@ -1,0 +1,27 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* The canvas is sized by Phaser to an integer multiple of 480x270 (NFR-11). */
+#app canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* HTML screens live here, over the canvas (DECISIONS #5). */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}

@@ -1,11 +1,11 @@
 # Progress
 
-Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P0.S1 done
+Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P0.S2 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
-| P0 Scaffolding | IN_PROGRESS | 1/3 |
+| P0 Scaffolding | IN_PROGRESS | 2/3 |
 | P1 Art spike | TODO | 0/6 |
 | P2 Vertical slice | TODO | 0/13 |
 | P3 MVP | TODO | 0/12 |
@@ -16,7 +16,7 @@ Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P0.S1 done
 | ID | Title | Status | Depends on | Tests (pass/total) | Notes |
 |---|---|---|---|---|---|
 | P0.S1 | Workspace, layering and unit-test harness | DONE | — | 4/4 | Verified: npm ci, lint, typecheck, test, test:coverage, test:slow (passes with none), build; `document` in src/core fails typecheck (checked, removed). Layering rules live in eslint.layering.js (shared with tests/layering.test.ts). Phaser/zzfx not installed yet (out of scope). |
-| P0.S2 | Phaser canvas, pixel scaling, E2E harness and CSP | TODO | P0.S1 | — | |
+| P0.S2 | Phaser canvas, pixel scaling, E2E harness and CSP | DONE | P0.S1 | 22/22 | Unit 10/10 (scaling 4, csp 2, P0.S1 4) + E2E 12/12 (4 specs × chromium, firefox, mobile-chromium). Verified: lint, typecheck, test, test:coverage, test:slow, build, npm run e2e (also builds dist/, DECISIONS #21). Inline <script> in dist-e2e/index.html made the CSP test fail (reverted). Screenshot at 1366x768 viewed: x2, crisp, not black. CSP needed no extra sources. DPR caveat: DECISIONS #22. |
 | P0.S3 | CI, publishing workflow and release checks | TODO | P0.S2 | — | |
 | P1.S1 | Palette, sprite format and validator | TODO | P0.S3 | — | |
 | P1.S2 | Textures from data and the rig player | TODO | P1.S1, P0.S2 | — | |

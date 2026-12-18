@@ -1,0 +1,54 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = Number(process.env.E2E_PORT ?? 4173);
+const BASE_URL = `http://127.0.0.1:${String(PORT)}/tabby-lane/`;
+
+// Headless browsers have no GPU: ask for a software WebGL so Phaser gets a real context.
+const chromiumArgs = [
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+];
+
+export default defineConfig({
+  testDir: 'e2e',
+  testMatch: '**/*.spec.ts',
+  outputDir: 'test-results',
+  retries: 0,
+  workers: 1,
+  fullyParallel: false,
+  reporter: [['list']],
+  use: {
+    baseURL: BASE_URL,
+    trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: 'npx tsx e2e/serve.ts',
+    url: BASE_URL,
+    reuseExistingServer: false,
+    timeout: 30_000,
+    env: { E2E_PORT: String(PORT) },
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: chromiumArgs } },
+    },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
+    },
+    {
+      // DECISIONS #20: mobile emulation only in Chromium.
+      name: 'mobile-chromium',
+      use: {
+        ...devices['Pixel 7 landscape'],
+        hasTouch: true,
+        launchOptions: { args: chromiumArgs },
+      },
+    },
+  ],
+});
