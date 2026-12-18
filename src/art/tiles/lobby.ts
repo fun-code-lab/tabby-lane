@@ -299,12 +299,15 @@ function buildMiddle(): number[] {
 
 /** Columns (tile column of each) and the plant the cat passes behind. */
 export const COLUMN_COLS = [18, 44] as const;
-const FOREGROUND_PLANT_COL = 35;
+export const FOREGROUND_PLANT_COL = 35;
+/** The potted plant of the foreground layer covers 3 × 4 tiles from here (48 × 64 px). */
+export const FOREGROUND_PLANT_ROW = 13;
+export const FOREGROUND_PLANT_TILES = { cols: 3, rows: 4 } as const;
 
 function buildForeground(): number[] {
   const layer = empty();
   for (const col of COLUMN_COLS) place(layer, COLUMN, col, 0);
-  place(layer, FOREGROUND_PLANT, FOREGROUND_PLANT_COL, 13);
+  place(layer, FOREGROUND_PLANT, FOREGROUND_PLANT_COL, FOREGROUND_PLANT_ROW);
   return layer;
 }
 

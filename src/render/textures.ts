@@ -280,6 +280,21 @@ export function buildTextures(
   return { textures: built, frames, animations, ms: performance.now() - start };
 }
 
+/** Adds one RGBA image as a data texture with the given key (no 2D canvas, DECISIONS #28). */
+export function addImageTexture(
+  textures: Phaser.Textures.TextureManager,
+  key: string,
+  image: PackedImage,
+): void {
+  const texture = textures.addUint8Array(
+    key,
+    new Uint8Array(image.data.buffer, image.data.byteOffset, image.data.byteLength),
+    image.width,
+    image.height,
+  );
+  if (!texture) throw new Error(`Texture "${key}" could not be created`);
+}
+
 /**
  * Adds one texture per layer of every tilemap (key `tilemapLayerKey`), if it does not exist yet.
  * Returns the number of textures built.
@@ -296,14 +311,7 @@ export function buildTilemapTextures(
     map.layers.forEach((_ids, layer) => {
       const key = tilemapLayerKey(map.id, layer);
       if (textures.exists(key)) return;
-      const image = packTilemapLayer(map, tileset, layer);
-      const texture = textures.addUint8Array(
-        key,
-        new Uint8Array(image.data.buffer, image.data.byteOffset, image.data.byteLength),
-        image.width,
-        image.height,
-      );
-      if (!texture) throw new Error(`Texture "${key}" could not be created`);
+      addImageTexture(textures, key, packTilemapLayer(map, tileset, layer));
       built++;
     });
   }

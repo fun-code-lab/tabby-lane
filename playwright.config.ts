@@ -37,7 +37,7 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      testIgnore: /touch\.spec\.ts/,
+      testIgnore: /touch\.spec\.ts|box-trip-fps\.spec\.ts/,
       use: {
         ...devices['Desktop Firefox'],
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
@@ -46,6 +46,7 @@ export default defineConfig({
     {
       // DECISIONS #20: mobile emulation only in Chromium.
       name: 'mobile-chromium',
+      testIgnore: /box-trip-fps\.spec\.ts/, // the frame rate is measured in desktop Chromium only
       use: {
         ...devices['Pixel 7 landscape'],
         hasTouch: true,
