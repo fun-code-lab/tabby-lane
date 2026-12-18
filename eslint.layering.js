@@ -75,18 +75,40 @@ export const layeringConfigs = [
     },
   },
   {
-    // one minigame never imports another one.
+    // one minigame never imports another one. `../<name>` (a sibling minigame) is banned by a
+    // regex: the gitignore-style pattern `../*` also matched `../../math/rng`, so no minigame
+    // could import core at all (DECISIONS #36).
     files: ['src/core/minigames/*/**/*.ts'],
     rules: {
-      ...restrict(
-        [
-          ...ENGINE,
-          ...LAYERS('art', 'render', 'audio', 'ui', 'input', 'platform', 'i18n', 'app', 'preview'),
-          '**/minigames/**',
-          '../*',
-        ],
-        'A minigame imports core, never another minigame (SPEC §6.2).',
-      ),
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                ...ENGINE,
+                ...LAYERS(
+                  'art',
+                  'render',
+                  'audio',
+                  'ui',
+                  'input',
+                  'platform',
+                  'i18n',
+                  'app',
+                  'preview',
+                ),
+                '**/minigames/**',
+              ],
+              message: 'A minigame imports core, never another minigame (SPEC §6.2).',
+            },
+            {
+              regex: '^\\.\\./(?!\\.\\.(?:/|$))',
+              message: 'A minigame imports core, never another minigame (SPEC §6.2).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

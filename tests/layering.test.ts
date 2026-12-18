@@ -47,6 +47,11 @@ describe('layering', () => {
     expect(await lint("import '../render/x';", 'src/core/x.ts')).not.toEqual([]);
     expect(await lint("import '../../core/x';", 'src/art/format/x.ts')).not.toEqual([]);
     expect(await lint("import '../other/world';", 'src/core/minigames/a/step.ts')).not.toEqual([]);
+    expect(await lint("import '../other';", 'src/core/minigames/a/step.ts')).not.toEqual([]);
+    expect(
+      await lint("import '../../minigames/other/world';", 'src/core/minigames/a/step.ts'),
+    ).not.toEqual([]);
+    expect(await lint("import '../../../art/x';", 'src/core/minigames/a/step.ts')).not.toEqual([]);
     expect(await lint("import '../../ui/x';", 'src/render/views/a.ts')).not.toEqual([]);
     expect(await lint('localStorage.getItem("k");', 'src/ui/x.ts')).not.toEqual([]);
     expect(await lint('localStorage.getItem("k");', 'src/platform/storage.ts')).toEqual([]);
@@ -63,5 +68,15 @@ describe('layering', () => {
     for (const file of PURE_FILES) {
       expect(await lint(code, file)).toEqual([]);
     }
+  });
+
+  it('lets a minigame import core and its own files', async () => {
+    const code = [
+      "import { createRng } from '../../math/rng';",
+      "import { WORLD } from './world';",
+      'export const a = createRng(WORLD).next();',
+      '',
+    ].join('\n');
+    expect(await lint(code, 'src/core/minigames/a/step.ts')).toEqual([]);
   });
 });
