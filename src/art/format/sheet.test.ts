@@ -5,6 +5,7 @@ import {
   frameBounds,
   frameFromRows,
   opaqueCount,
+  outlineFrame,
   overlay,
   swapColours,
 } from './index';
@@ -34,6 +35,13 @@ describe('sheet helpers', () => {
     expect(overlay(base, part, -1, -1)).toEqual(['2...', '.11.', '.11.', '....']);
     expect(overlay(base, part, 10, 10)).toEqual(base);
     expect(overlay(blankFrame(4, 4), blankFrame(2, 2))).toEqual(blankFrame(4, 4));
+  });
+
+  it('outlines the opaque pixels with a closed 4-connected line', () => {
+    const shape = frameFromRows(['.....', '.....', '..4..', '...4.', '.....']);
+    expect(outlineFrame(shape, '0')).toEqual(['.....', '.000.', '.0400', '.0040', '..000']);
+    // Opaque pixels are kept, the size is kept, and an empty frame stays empty.
+    expect(outlineFrame(blankFrame(3, 2), '0')).toEqual(blankFrame(3, 2));
   });
 
   it('copies rows, measures bounds and swaps colours', () => {

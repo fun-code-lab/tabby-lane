@@ -14,8 +14,9 @@ character grid per frame, in `src/art/`, registered in `src/art/index.ts`.
 - The anchor is the point that is placed on the ground position (for characters: between the feet).
   It must be inside the frame.
 - Build with the helpers in `src/art/format/sheet.ts` instead of redrawing: `frameFromRows`,
-  `flipFrame` (mirror), `overlay(base, part, dx, dy)` (draw a part over a body) and `swapColours`
-  (palette swap).
+  `flipFrame` (mirror), `overlay(base, part, dx, dy)` (draw a part over a body), `swapColours`
+  (palette swap) and `outlineFrame(frame, ink)` (a closed 1 px outline around the opaque pixels,
+  so parts can be drawn as fills and outlined once as one silhouette; see `src/art/sprites/cat.ts`).
 - The validator reports problems with the sheet, animation, frame, row and column (all 0-based).
 
 ## Palette

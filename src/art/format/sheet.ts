@@ -75,6 +75,31 @@ export function swapColours(frame: Frame, map: Readonly<Record<string, string>>)
   return frameFromRows(frame.map((row) => mapChars(row, (char) => map[char] ?? char)));
 }
 
+/**
+ * Draw a 1 px outline in `ink` around the opaque pixels: every transparent pixel that touches an
+ * opaque one, also diagonally, becomes `ink`. Counting diagonal neighbours keeps the outline
+ * 4-connected (no diagonal gaps, docs/art-style.md). The size is kept, so leave a 1 px margin.
+ */
+export function outlineFrame(frame: Frame, ink: string): Frame {
+  const opaque = (x: number, y: number): boolean => {
+    const char = frame[y]?.charAt(x) ?? '';
+    return char !== '' && char !== TRANSPARENT;
+  };
+  return frameFromRows(
+    frame.map((row, y) =>
+      mapChars(row, (char, x) => {
+        if (char !== TRANSPARENT) return char;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            if ((ox !== 0 || oy !== 0) && opaque(x + ox, y + oy)) return ink;
+          }
+        }
+        return char;
+      }),
+    ),
+  );
+}
+
 /** Number of opaque (non-transparent) pixels. */
 export function opaqueCount(frame: Frame): number {
   let count = 0;

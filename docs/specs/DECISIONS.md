@@ -182,3 +182,17 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - The page always includes the test registry (`testpat`), so it is never empty; the E2E count compares tiles with `window.__artPreview.animations`.
 - **Alternatives:** a pure-Phaser grid (needs scrolling and DOM controls Phaser does not give); changing the P1.S2 test (forbidden).
 - **Affects:** P1.S3, P1.S4–S6.
+
+### #27 — The cat: parts, outline helper, rig parts and the preview counts (P1.S4)
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-opus-5-5)
+- **Context:** PLAN P1.S4 asks for the cat built from parts with the format helpers, rigs for tail sway, ear twitch and breathing, and an E2E test that saves screenshots. Drawing parts with their own outlines leaves ink lines inside the body; a rig needs separately drawn parts; and the P1.S2 E2E test pinned the texture and animation counts of an empty real registry (`2` and `1`).
+- **Decision:**
+  - New format helper `outlineFrame(frame, ink)` (8-neighbour rule, so the outline is 4-connected), tested in `sheet.test.ts` and listed in `docs/art-style.md`. Cat parts (tail, torso, head, legs from per-row strokes) are drawn as fills; a frame is two outlined layers: the tail, then the body (legs, torso, head) as one silhouette. An `n` marker in the head is the ear notch (ink, with the outline pixel above cleared).
+  - Identity: orange-brown coat (`3` `4` `5`), thin fur-shade stripes, cream chest and muzzle (`6`), lamp-yellow eye with a slit pupil, and a notched front ear (two prongs with a V) as the distinctive feature.
+  - The rig `cat` (`src/art/rigs/cat-idle.ts`; animations `tailSway`, `earTwitch`, `breathe`) plays the parts of a second sheet `cat-parts` (`tail`, `legs`, `upper`), all 32×32 at the cat's anchor. The `upper` part leaves its outline out where the legs cover it, so at rest the rig draws exactly `cat/idle` frame 0 (unit-tested); breathing lifts the upper body and tail by 1 px and never moves the legs. Ear twitch and blink are frame swaps of `upper`.
+  - `hideBox` uses the tan skin range (`b` `c` `d`) for cardboard with `k` inside the box; the lobby's `cardboardBox` prop (P1.S6) should match it.
+  - The P1.S2 test `boots textures from data without errors` keeps exact counts, now derived from the registry the page shows (real registry plus test registry) instead of the literals `2` and `1`, which were only true while the real registry was empty. Not weakened: the check stays an exact equality.
+  - Review screenshots: `docs/art-review/cat-<animation>.png` (frame 0, ×4) and `cat-walk-<n>.png` for every walk frame, written by desktop Chromium only.
+  - Risk for P1.S5/S6: texture build time in mobile-chromium was 92 ms (limit 100, also asserted there because its `browserName` is `chromium`); desktop Chromium was 37.5 ms, Firefox 16 ms.
+- **Alternatives:** an outline per part (ink lines across the neck and belly); hand-writing all 41 frames (inconsistent by construction); breathing by squash (duplicates a row through the eye).
+- **Affects:** P1.S4, P1.S5 (may reuse `outlineFrame`), P1.S6 (box colours, review document), the P1.S2 E2E test.

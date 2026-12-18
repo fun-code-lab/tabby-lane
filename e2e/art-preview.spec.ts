@@ -1,3 +1,8 @@
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { artRegistry } from '../src/art';
+import { cat } from '../src/art/sprites/cat';
+import { testRegistry } from '../src/preview/test-registry';
 import { decodePng, pixelAt } from './support/png';
 import { expect, test } from './support/page';
 
@@ -35,8 +40,15 @@ test('boots textures from data without errors', async ({ page, browserName }, te
 
   // Building the textures of the test registry takes < 100 ms in Chromium (logged).
   const report = await page.evaluate(() => window.__artPreview?.report);
-  expect(report?.textures).toBe(2);
-  expect(report?.animations).toBe(1);
+  // One texture per sheet and tileset and one Phaser animation per sheet animation, for the
+  // real registry plus the test registry the page always shows (DECISIONS #27).
+  const sheets = [...artRegistry.sheets, ...testRegistry.sheets];
+  expect(report?.textures).toBe(
+    sheets.length + artRegistry.tilesets.length + testRegistry.tilesets.length,
+  );
+  expect(report?.animations).toBe(
+    sheets.reduce((sum, sheet) => sum + Object.keys(sheet.animations).length, 0),
+  );
   console.log(`[${browserName}] texture generation: ${(report?.ms ?? NaN).toFixed(1)} ms`);
   testInfo.annotations.push({ type: 'textures-ms', description: String(report?.ms) });
   if (browserName === 'chromium') expect(report?.ms).toBeLessThan(100);
@@ -124,4 +136,51 @@ test('shows a clean validator report', async ({ page }) => {
   await expect(report).toHaveAttribute('data-state', 'clean');
   await expect(report).toContainText('no problems');
   expect(await page.evaluate(() => window.__artPreview?.problems)).toEqual([]);
+});
+
+// Review screenshots of the cat (P1.S4) go to docs/art-review/ (desktop Chromium only; the other
+// projects keep theirs in the test output).
+const REVIEW_DIR = fileURLToPath(new URL('../docs/art-review/', import.meta.url));
+
+test('shows every cat animation', async ({ page }, testInfo) => {
+  const saveForReview = testInfo.project.name === 'chromium';
+  if (saveForReview) mkdirSync(REVIEW_DIR, { recursive: true });
+  const animations = Object.entries(cat.animations).map(([name, a]) => ({
+    name,
+    frames: a.frames.length,
+  }));
+  const maxFrames = Math.max(...animations.map((a) => a.frames));
+
+  for (let frame = 0; frame < maxFrames; frame++) {
+    await page.goto(`./art.html?only=cat&frame=${String(frame)}`);
+    await page.waitForFunction(() => window.__artPreview?.ready === true);
+    await expect(page.locator('#validator-report')).toHaveAttribute('data-state', 'clean');
+    // Every cat animation is listed, once.
+    await expect(page.locator('.tile[data-kind="animation"][data-art^="cat/"]')).toHaveCount(
+      animations.length,
+    );
+
+    for (const { name, frames } of animations) {
+      // Frame 0 of every animation, and every frame of the walk cycle.
+      if (frame >= frames || (frame > 0 && name !== 'walk')) continue;
+      const tile = page.locator(`[data-art="cat/${name}"]`);
+      await expect(tile.locator('.info')).toContainText(
+        `frame ${String(frame + 1)}/${String(frames)}`,
+      );
+      // The ×4 view is drawn: some pixels are opaque.
+      const x4 = tile.locator('canvas').nth(1);
+      const opaque = await x4.evaluate((canvas: HTMLCanvasElement) => {
+        const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+        let count = 0;
+        for (let i = 3; i < (data?.length ?? 0); i += 4) if ((data?.[i] ?? 0) > 0) count++;
+        return count;
+      });
+      expect(opaque, `cat/${name} frame ${String(frame)}`).toBeGreaterThan(100);
+      const file = name === 'walk' ? `cat-walk-${String(frame)}.png` : `cat-${name}.png`;
+      await x4.screenshot({
+        path: saveForReview ? REVIEW_DIR + file : testInfo.outputPath(file),
+        animations: 'disabled',
+      });
+    }
+  }
 });
