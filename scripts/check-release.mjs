@@ -23,7 +23,7 @@ export const ALLOWED_LICENCES = [
 
 /** Strings that must never reach a production bundle (E2E hook, art preview). */
 export const FORBIDDEN_STRINGS = ['__tabbylane'];
-export const FORBIDDEN_FILES = ['art.html'];
+export const FORBIDDEN_FILES = ['art.html', 'touch.html'];
 
 const IMAGE_OR_AUDIO =
   /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg|mp3|ogg|oga|wav|m4a|aac|flac|opus|webm)$/i;

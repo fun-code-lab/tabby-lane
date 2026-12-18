@@ -32,10 +32,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: /touch\.spec\.ts/, // DECISIONS #20: touch runs in mobile Chromium only
       use: { ...devices['Desktop Chrome'], launchOptions: { args: chromiumArgs } },
     },
     {
       name: 'firefox',
+      testIgnore: /touch\.spec\.ts/,
       use: {
         ...devices['Desktop Firefox'],
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },

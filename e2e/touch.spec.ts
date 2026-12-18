@@ -1,0 +1,196 @@
+import type { CDPSession, Page } from '@playwright/test';
+import { expect, test } from './support/page';
+
+// Mobile Chromium only (DECISIONS #20; playwright.config.ts keeps this file out of the other
+// projects). The page is touch.html: the real cat controller driven by the real touch buttons.
+// P2.S11 moves this test to the street.
+
+const BUTTON_IDS = ['left', 'right', 'up', 'down', 'action', 'pause', 'restart'] as const;
+type ButtonId = (typeof BUTTON_IDS)[number];
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+async function openTouchPage(page: Page): Promise<void> {
+  await page.goto('./touch.html');
+  await page.waitForFunction(() => window.__touchTest?.ready === true);
+  await page.locator('.touch-controls:not([hidden])').waitFor();
+}
+
+async function box(page: Page, selector: string): Promise<Box> {
+  const found = await page.locator(selector).boundingBox();
+  if (!found) throw new Error(`no box for ${selector}`);
+  return found;
+}
+
+const centreOf = (b: Box): { x: number; y: number } => ({
+  x: b.x + b.width / 2,
+  y: b.y + b.height / 2,
+});
+
+const buttonBox = (page: Page, id: ButtonId): Promise<Box> => box(page, `[data-button="${id}"]`);
+
+/** Real touch events (pointerType "touch") through the DevTools protocol. */
+class Finger {
+  constructor(
+    private readonly cdp: CDPSession,
+    private readonly id: number,
+  ) {}
+  async down(at: { x: number; y: number }): Promise<void> {
+    await this.send('touchStart', at);
+  }
+  async move(at: { x: number; y: number }): Promise<void> {
+    await this.send('touchMove', at);
+  }
+  async up(): Promise<void> {
+    await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  private async send(
+    type: 'touchStart' | 'touchMove',
+    at: { x: number; y: number },
+  ): Promise<void> {
+    await this.cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: [{ x: at.x, y: at.y, id: this.id }],
+    });
+  }
+}
+
+const catX = (page: Page): Promise<number> =>
+  page.evaluate(() => window.__touchTest?.cat().x ?? NaN);
+const steps = (page: Page): Promise<number> =>
+  page.evaluate(() => window.__touchTest?.steps() ?? 0);
+
+/** Waits for the simulation to run `n` more steps (no sleeps: it counts steps). */
+async function waitSteps(page: Page, n: number): Promise<void> {
+  const start = await steps(page);
+  await page.waitForFunction(
+    ([from, count]) => (window.__touchTest?.steps() ?? 0) >= (from ?? 0) + (count ?? 0),
+    [start, n],
+  );
+}
+
+test('on-screen buttons move the cat and are 44 px or larger', async ({ page, context }) => {
+  await openTouchPage(page);
+
+  // Every button is a real target of at least 44×44 CSS px.
+  for (const id of BUTTON_IDS) {
+    const b = await buttonBox(page, id);
+    expect(b.width, `${id} width`).toBeGreaterThanOrEqual(44);
+    expect(b.height, `${id} height`).toBeGreaterThanOrEqual(44);
+  }
+
+  // None of them covers the middle 60 % of the field width.
+  const field = await box(page, '#field');
+  const from = field.x + field.width * 0.2;
+  const to = field.x + field.width * 0.8;
+  for (const id of BUTTON_IDS) {
+    const b = await buttonBox(page, id);
+    const overlaps = b.x < to && b.x + b.width > from;
+    expect(overlaps, `${id} covers the middle of the field`).toBe(false);
+  }
+
+  // The layout of FR-2: move bottom-left (down under left and right), jump and action
+  // bottom-right, pause and restart top-right.
+  const [left, right, down, jump, action, pause, restart] = await Promise.all(
+    (['left', 'right', 'down', 'up', 'action', 'pause', 'restart'] as const).map((id) =>
+      buttonBox(page, id),
+    ),
+  );
+  if (!left || !right || !down || !jump || !action || !pause || !restart) throw new Error('boxes');
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('No viewport');
+  expect(left.x).toBeLessThan(right.x);
+  expect(down.y).toBeGreaterThan(left.y);
+  expect(jump.x).toBeGreaterThan(viewport.width / 2);
+  expect(action.x).toBeGreaterThan(viewport.width / 2);
+  expect(jump.y).toBeGreaterThan(viewport.height / 2);
+  expect(pause.y).toBeLessThan(viewport.height / 2);
+  expect(restart.y).toBeLessThan(viewport.height / 2);
+
+  const cdp = await context.newCDPSession(page);
+  const finger = new Finger(cdp, 1);
+
+  // Right moves the cat right; lifting stops it.
+  const x0 = await catX(page);
+  await finger.down(centreOf(right));
+  await waitSteps(page, 20);
+  const x1 = await catX(page);
+  expect(x1).toBeGreaterThan(x0 + 10);
+  await finger.up();
+  await waitSteps(page, 30);
+  const stopped = await catX(page);
+  await waitSteps(page, 10);
+  expect(await catX(page)).toBe(stopped);
+
+  // Left moves it back.
+  await finger.down(centreOf(left));
+  await waitSteps(page, 20);
+  expect(await catX(page)).toBeLessThan(stopped - 10);
+  await finger.up();
+  await waitSteps(page, 30);
+
+  // Sliding from left to right without lifting turns the cat around.
+  await finger.down(centreOf(left));
+  await waitSteps(page, 15);
+  const beforeSlide = await catX(page);
+  await finger.move(centreOf(right));
+  await waitSteps(page, 40);
+  expect(await catX(page)).toBeGreaterThan(beforeSlide + 10);
+  await finger.up();
+  await waitSteps(page, 30);
+
+  // Jump leaves the floor; down crouches.
+  const floorY = await page.evaluate(() => window.__touchTest?.cat().y ?? NaN);
+  await finger.down(centreOf(jump));
+  await waitSteps(page, 8);
+  expect(await page.evaluate(() => window.__touchTest?.cat().y ?? NaN)).toBeLessThan(floorY - 10);
+  await finger.up();
+  await page.waitForFunction(() => window.__touchTest?.cat().grounded === true);
+  await finger.down(centreOf(down));
+  await waitSteps(page, 6);
+  expect(await page.evaluate(() => window.__touchTest?.cat().h ?? NaN)).toBeLessThan(16);
+  await finger.up();
+
+  // Two fingers: run right and jump at the same time (multi-touch). The cat first stands up:
+  // a crouched cat cannot jump (DECISIONS #32).
+  await page.waitForFunction(() => (window.__touchTest?.cat().h ?? 0) >= 16);
+  const runStart = await catX(page);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [
+      { ...centreOf(right), id: 1 },
+      { ...centreOf(jump), id: 2 },
+    ],
+  });
+  await waitSteps(page, 8);
+  const both = await page.evaluate(() => {
+    const c = window.__touchTest?.cat();
+    return { y: c?.y ?? NaN, x: c?.x ?? NaN };
+  });
+  expect(both.x).toBeGreaterThan(runStart + 5);
+  expect(both.y).toBeLessThan(floorY - 10);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+
+test('in auto mode the buttons appear at the first touch and give way to the keyboard', async ({
+  page,
+}) => {
+  await page.goto('./touch.html?touch=auto');
+  await page.waitForFunction(() => window.__touchTest?.ready === true);
+  // The first device is the keyboard: no buttons yet.
+  await expect(page.locator('.touch-controls')).toBeHidden();
+
+  // A touch anywhere on the page shows them…
+  await page.touchscreen.tap(20, 200);
+  await expect(page.locator('.touch-controls')).toBeVisible();
+  await expect(page.locator('[data-button="up"]')).toBeVisible();
+
+  // …and a key press hides them again.
+  await page.keyboard.press('KeyD');
+  await expect(page.locator('.touch-controls')).toBeHidden();
+});

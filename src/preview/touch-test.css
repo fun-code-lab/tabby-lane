@@ -1,0 +1,21 @@
+/* Test page for the input devices (touch.html): a field of 480x270 world pixels with a cat box. */
+#field {
+  position: absolute;
+  overflow: hidden;
+  background: #2b3a67;
+  outline: 1px solid #f2d49b;
+}
+
+#field .floor {
+  position: absolute;
+  background: #5b4a3b;
+}
+
+#field .cat {
+  position: absolute;
+  background: #e07b2a;
+}
+
+#field .cat.crouched {
+  background: #8a4a22;
+}

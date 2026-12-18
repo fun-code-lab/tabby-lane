@@ -25,3 +25,91 @@ body {
   inset: 0;
   pointer-events: none;
 }
+
+/* On-screen touch buttons (FR-2, NFR-7): at the edges of the screen, never over the middle of
+   the field, every target at least 44x44 CSS px. The jump button is the largest. */
+.touch-controls {
+  --touch-size: 52px;
+  --touch-jump: 64px;
+  --touch-margin: 8px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-cluster {
+  position: absolute;
+  display: grid;
+  gap: 0;
+}
+
+.touch-move {
+  left: max(var(--touch-margin), env(safe-area-inset-left));
+  bottom: max(var(--touch-margin), env(safe-area-inset-bottom));
+  grid-template-columns: repeat(2, var(--touch-size));
+}
+
+.touch-move .touch-down {
+  grid-column: 1 / span 2;
+}
+
+.touch-act {
+  right: max(var(--touch-margin), env(safe-area-inset-right));
+  bottom: max(var(--touch-margin), env(safe-area-inset-bottom));
+  grid-auto-flow: column;
+  align-items: end;
+  gap: var(--touch-margin);
+}
+
+.touch-system {
+  right: max(var(--touch-margin), env(safe-area-inset-right));
+  top: max(var(--touch-margin), env(safe-area-inset-top));
+  grid-auto-flow: column;
+  gap: var(--touch-margin);
+}
+
+.touch-button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  padding: 0;
+  border: 2px solid #f4f1ea;
+  border-radius: 8px;
+  background: rgb(27 20 32 / 0.62);
+  color: #f4f1ea;
+  font:
+    700 20px/1 system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: none; /* on the controls only: the rest of the page keeps its gestures */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-button.touch-up {
+  width: var(--touch-jump);
+  height: var(--touch-jump);
+}
+
+.touch-button.touch-pause,
+.touch-button.touch-restart {
+  border-style: dashed;
+}
+
+.touch-button.is-down {
+  background: #f4f1ea;
+  color: #1b1420;
+}
+
+.touch-button:focus-visible {
+  outline: 3px solid #ffd75a;
+  outline-offset: 2px;
+}
