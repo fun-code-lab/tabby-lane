@@ -138,3 +138,15 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Context:** `computeFieldLayout` (PLAN: 1920×1080 → 4, 1366×768 → 2, 800×400 → 1) takes the viewport in CSS pixels. On a phone with a fractional `devicePixelRatio` (Pixel 7: 2.625) one world pixel at CSS scale 1 covers 2.625 device pixels, which `image-rendering: pixelated` draws as 2 or 3 device pixels unevenly. NFR-11 speaks of "screen pixels".
 - **Decision:** keep the PLAN behaviour for P0.S2 (it is what the listed tests and acceptance criteria pin). The E2E crispness check runs only when the device scale is an integer. If the phone screenshots of a later phase show uneven pixels, a new subtask can add a `pixelRatio` parameter to `computeFieldLayout` (scale in device pixels, CSS size = base × scale / ratio).
 - **Affects:** P0.S2, P2.S4, P2.S13, NFR-11.
+
+### #23 — Release check and workflows (P0.S3)
+- **Date:** 2026-12-18 · **Who:** agent (claude-code/claude-haiku-5-5)
+- **Context:** PLAN P0.S3 asks for `check-release.mjs` (bundle budget, no E2E hook or art preview, licences, no images or audio) and two workflows. Some rules needed a concrete reading.
+- **Decision:**
+  - "Initial JavaScript" = the `.js` files that `dist/index.html` loads with `<script src>` or `modulepreload`, summed as gzip (level 9) against 650 × 1024 bytes. Lazy chunks are not counted.
+  - "Not produced by the build" for images and audio: the only binary file allowed in `dist/` is a root `favicon.*`. The build has no other source of binaries, so any other image or audio file fails.
+  - Licences: runtime dependencies are read from `node_modules/<name>/package.json`; an `A OR B` expression passes if one part is allowed, `A AND B` needs all parts. A missing dependency fails, so the check cannot pass on a clean checkout without `npm ci`.
+  - `ci.yml` runs on push and pull request and never deploys. `pages.yml` is `workflow_dispatch` only, runs the same checks, then uploads `dist/` and deploys with the official Pages actions. Actions are pinned to major versions.
+  - The workflows run `npm run build` before `check:release`, so `dist/` is current even though `npm run e2e` also builds it (#21).
+- **Alternatives:** a Vite plugin for the checks (would run in every build, including dev-only paths); reading the licence from `package-lock.json` (more brittle for nested packages).
+- **Affects:** P0.S3, NFR-3, NFR-8, NFR-9.
