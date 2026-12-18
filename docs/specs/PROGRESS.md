@@ -1,13 +1,13 @@
 # Progress
 
-Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P2.S4 done
+Last updated: 2026-12-18 by Claude Code (claude-opus-5-5), P2.S5 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
 | P0 Scaffolding | DONE | 3/3 |
 | P1 Art spike | DONE | 6/6 |
-| P2 Vertical slice | IN_PROGRESS | 4/13 |
+| P2 Vertical slice | IN_PROGRESS | 5/13 |
 | P3 MVP | TODO | 0/12 |
 | P4 Extras | TODO | 0/14 |
 | P5 Den and finale | TODO | 0/5 |
@@ -28,7 +28,7 @@ Last updated: 2026-12-18 by Claude Code (claude-sonnet-5-5), P2.S4 done
 | P2.S2 | Platform physics | DONE | P2.S1 | 7/7 | New: src/core/physics (solids, body, collide, index), tests/support/world.ts (world builder + simulate), collide.test.ts 4, physics.int.test.ts 2 (50,000 seeded random moves never inside a solid; same seed same run), tests/performance.int.test.ts 1 (100,000 body steps ≈ 75 ms, limit 200); whole suite 89/89. Verified: lint, typecheck, test, test:coverage (core/physics 100 % lines; timing test left out of coverage runs, DECISIONS #31), test:slow (none), build, check:release. Mutations checked: a non-swept wall check fails the int test; a one-way plank blocking from below fails the unit test (that case was added after it first passed). E2E not run: no browser code changed. Choices in DECISIONS #31. |
 | P2.S3 | Cat controller | DONE | P2.S2 | 8/8 | New: src/core/cat (controller, modes), src/core/balance/cat.ts, src/core/game-input.ts (`GameInput`, SPEC §6.3), tests/support/game-input.ts and cat.ts; controller.test.ts 7 (the 4 listed + facing, drop-through, action/air animations), controller.int.test.ts 1 (course of two gaps, two ledges up and two drops; the same run without jumps ends in the pit; same inputs same hash); whole suite 97/97. Verified: lint, typecheck, test, test:coverage (core/cat 100 % lines), test:slow (none), build. Mutations checked: no coyote limit, no buffer, no jump cut, no crouch, standing up under a low ceiling each fail a test. Every number in balance/cat.ts (apex 39.2 px, 28 air steps). E2E not run: no browser code changed. Choices in DECISIONS #32 (`input.ts` would break the layering lint, so `game-input.ts`). |
 | P2.S4 | Keyboard, gamepad and touch input | DONE | P2.S1, P0.S2 | 27/27 | New: src/input (buttons, keyboard, gamepad, touch, devices), touch styles in src/ui/styles.css, test page touch.html + src/preview/touch-test.ts. Unit 25 (keyboard 6, gamepad 5, devices 6, touch 8 incl. the 4 listed; whole suite 122/122) + E2E 2 in mobile Chromium (touch.spec.ts: buttons move, slide, jump, crouch, two fingers, all >= 44 px, none over the middle 60 % of the field; auto mode shows them at the first touch). Verified: lint, typecheck, test, test:slow (none), build, check:release, npm run e2e (37/38 first run: art-preview `shows every cat animation` timed out at 30 s under load, passes alone in 22 s; no change there). Screenshot at 640x360 viewed: clusters at the edges, field clear. Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect). Choices in DECISIONS #33. |
-| P2.S5 | Minigame framework: attempts, stars, difficulty and cans | TODO | P2.S1 | — | |
+| P2.S5 | Minigame framework: attempts, stars, difficulty and cans | DONE | P2.S1 | 20/20 | New: src/core/framework (minigame, attempt, stars, events, registry, index), src/core/balance/difficulty.ts, tests/support/test-minigame.ts (test-only, never registered) and run-attempt.ts (`runAttempt`, `playAttempt`, `allEvents`). Unit 20: stars 1, attempt 10 (incl. the 2 listed: time out/clear/fail/restart with the same seed, survival clears on time out; plus time lost, clear on the last step, difficulty change on restart, quit, running result, hash, bad time limit), difficulty 5 (incl. `every registered minigame has the three tables`, which also checks the check on broken copies: the registry is empty until P2.S7), registry 4; whole suite 142/142. Verified: lint, typecheck, test, test:coverage (141/141, timing test excluded by design; src/core/framework 100 % lines and branches), test:slow (none), build. E2E not run: no browser code changed. Choices in DECISIONS #34. |
 | P2.S6 | Stealth: vision cones, detection and hiding spots | TODO | P2.S2 | — | |
 | P2.S7 | The Travelling Box: rules, balance and bot | TODO | P2.S3, P2.S5, P2.S6 | — | |
 | P2.S8 | Renderer and The Travelling Box view | TODO | P2.S7 | — | |
