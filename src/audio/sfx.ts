@@ -1,13 +1,17 @@
 // Sound effects (SPEC §6.7, FR-28): a typed table from event type to a ZzFX sound, with at most
 // eight sounding at once. Short and soft: it is a cosy game. Nothing here reads or changes the
 // simulation; it only hears what happened.
+import type { HazardKind } from '../core/balance/kitchen';
 import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framework/events';
 import type { BoxTripEvent } from '../core/minigames/box-trip';
+import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { zz, type ZzfxParams } from './params';
 
 export const MAX_VOICES = 8;
+/** A hazard farther than this (px) from the player makes no sound: it is off the screen. */
+export const HEARING_PX = 260;
 
 /** Every sound of the game. The names match the cue names of the views (DECISIONS #41). */
 export const SOUNDS = {
@@ -165,6 +169,84 @@ export const SOUNDS = {
     repeatTime: 0.05,
     filter: 800,
   }),
+  // The kitchen. Every hazard warns in its own voice before it strikes.
+  // A pot: a falling whistle, then the crash.
+  whistle: zz({ volume: 0.3, frequency: 900, attack: 0.05, sustain: 0.2, release: 0.1, slide: -3 }),
+  smash: zz({
+    volume: 0.45,
+    frequency: 320,
+    sustain: 0.03,
+    release: 0.18,
+    shape: 4,
+    noise: 1,
+    filter: 500,
+  }),
+  // A pan: the air it moves, then a dull ring.
+  whoosh: zz({
+    volume: 0.3,
+    frequency: 250,
+    attack: 0.12,
+    sustain: 0.05,
+    release: 0.12,
+    shape: 4,
+    noise: 1,
+    slide: 4,
+    filter: -900,
+  }),
+  clang: zz({ volume: 0.3, frequency: 620, release: 0.25, shape: 1, modulation: 40 }),
+  // Steam: a hiss, then the jet; a last fizzle.
+  hiss: zz({
+    volume: 0.3,
+    frequency: 1800,
+    attack: 0.1,
+    sustain: 0.25,
+    release: 0.1,
+    shape: 4,
+    noise: 2,
+    filter: 2400,
+  }),
+  steam: zz({
+    volume: 0.4,
+    frequency: 700,
+    attack: 0.02,
+    sustain: 0.3,
+    release: 0.2,
+    shape: 4,
+    noise: 2,
+    filter: 1200,
+  }),
+  fizzle: zz({
+    volume: 0.12,
+    frequency: 1400,
+    release: 0.12,
+    shape: 4,
+    noise: 2,
+    filter: 2400,
+  }),
+  // The cook's broom: a rising "hup", the swish, and it knocks back into place.
+  windup: zz({ volume: 0.4, frequency: 150, attack: 0.05, sustain: 0.1, release: 0.1, slide: 3 }),
+  sweep: zz({
+    volume: 0.45,
+    frequency: 180,
+    attack: 0.03,
+    sustain: 0.1,
+    release: 0.15,
+    shape: 4,
+    noise: 1,
+    filter: 700,
+  }),
+  settle: zz({ volume: 0.15, frequency: 140, release: 0.05, shape: 1, slide: -2 }),
+  bonk: zz({ volume: 0.6, frequency: 210, sustain: 0.04, release: 0.15, shape: 2, slide: -6 }),
+  munch: zz({
+    volume: 0.45,
+    frequency: 440,
+    sustain: 0.12,
+    release: 0.2,
+    shape: 1,
+    pitchJump: 220,
+    pitchJumpTime: 0.08,
+    repeatTime: 0.1,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -181,7 +263,20 @@ export const SOUNDS = {
 export type SoundName = keyof typeof SOUNDS;
 
 /** Event types with a single sound; how an attempt ended picks its own (`soundFor`). */
-export type SoundedEventType = BoxTripEvent['type'] | StreetEvent['type'] | TimeLostEvent['type'];
+export type SoundedEventType =
+  | BoxTripEvent['type']
+  | Exclude<KitchenEvent['type'], HazardEvent['type']>
+  | StreetEvent['type']
+  | TimeLostEvent['type'];
+
+/** The kitchen's hazard events sound by the kind of hazard. */
+export const HAZARD_SOUNDS: Readonly<
+  Record<HazardEvent['type'], Readonly<Record<HazardKind, SoundName>>>
+> = {
+  hazardWarn: { pot: 'whistle', pan: 'whoosh', steam: 'hiss', broom: 'windup' },
+  hazardStrike: { pot: 'smash', pan: 'clang', steam: 'steam', broom: 'sweep' },
+  hazardCalm: { pot: 'settle', pan: 'creak', steam: 'fizzle', broom: 'settle' },
+};
 
 /** The compiler refuses this table while any event type of the game has no sound. */
 export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
@@ -204,6 +299,8 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   catDropped: 'thud',
   checkpoint: 'checkpoint',
   liftReached: 'lift',
+  hit: 'bonk',
+  fishReached: 'munch',
   timeLost: 'setback',
   enterPlace: 'enter',
   pigeonFlew: 'flutter',
@@ -221,6 +318,11 @@ export function soundFor(event: SimEvent): SoundName | null {
     const { status } = event as AttemptEndedEvent;
     return Object.hasOwn(ENDED_SOUNDS, status) ? ENDED_SOUNDS[status] : null;
   }
+  if (Object.hasOwn(HAZARD_SOUNDS, event.type)) {
+    const byKind = HAZARD_SOUNDS[event.type as HazardEvent['type']];
+    const { kind } = event as Partial<HazardEvent>;
+    return kind !== undefined && Object.hasOwn(byKind, kind) ? byKind[kind] : null;
+  }
   return Object.hasOwn(EVENT_SOUNDS, event.type)
     ? EVENT_SOUNDS[event.type as SoundedEventType]
     : null;
@@ -229,8 +331,11 @@ export function soundFor(event: SimEvent): SoundName | null {
 export interface SfxPlayer {
   /** Plays `name` now, or `delay` seconds from now. False when it was dropped. */
   play(name: SoundName, delay?: number): boolean;
-  /** The sounds of the events of one step, each name once. */
-  events(events: readonly SimEvent[]): void;
+  /**
+   * The sounds of the events of one step, each name once. With `focusX`, hazards farther than
+   * `HEARING_PX` from it are silent.
+   */
+  events(events: readonly SimEvent[], focusX?: number): void;
 }
 
 export function createSfxPlayer(output: AudioOutput): SfxPlayer {
@@ -250,9 +355,13 @@ export function createSfxPlayer(output: AudioOutput): SfxPlayer {
 
   return {
     play,
-    events(events) {
+    events(events, focusX) {
       const names = new Set<SoundName>();
       for (const event of events) {
+        if (focusX !== undefined && Object.hasOwn(HAZARD_SOUNDS, event.type)) {
+          const { x } = event as Partial<HazardEvent>;
+          if (x !== undefined && Math.abs(x - focusX) > HEARING_PX) continue;
+        }
         const name = soundFor(event);
         if (name !== null) names.add(name);
       }

@@ -619,7 +619,7 @@ export class Session {
       source: this.source,
       motion: this.motion,
       onEvents: (events: readonly SimEvent[]) => {
-        this.audio.events(events);
+        this.audio.events(events, attempt.def.focusX?.(attempt.state));
       },
     });
     if (intro) {

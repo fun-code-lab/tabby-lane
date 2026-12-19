@@ -3,7 +3,7 @@ import { KITCHEN_BALANCE } from '../../balance/kitchen';
 import type { MinigameDef } from '../../framework/minigame';
 import { hashData } from '../../math/hash';
 import type { KitchenState } from './step';
-import { createKitchen, kitchenProgress, kitchenResult, stepKitchen } from './step';
+import { catCentreX, createKitchen, kitchenProgress, kitchenResult, stepKitchen } from './step';
 
 export const kitchen: MinigameDef<KitchenState> = {
   id: 'kitchen',
@@ -15,6 +15,7 @@ export const kitchen: MinigameDef<KitchenState> = {
   status: (s) => (s.phase === 'cleared' ? 'cleared' : 'running'),
   result: kitchenResult,
   progress: kitchenProgress,
+  focusX: catCentreX,
   hash: (s) => hashData(s),
 };
 

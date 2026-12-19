@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-19 by Claude Code (claude-opus-5-5), P3.S2 done
+Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P3.S3 done
 
 ## Phases
 | Phase | Status | Done / Total |
@@ -8,7 +8,7 @@ Last updated: 2026-12-19 by Claude Code (claude-opus-5-5), P3.S2 done
 | P0 Scaffolding | DONE | 3/3 |
 | P1 Art spike | DONE | 6/6 |
 | P2 Vertical slice | DONE | 13/13 |
-| P3 MVP | IN_PROGRESS | 2/12 |
+| P3 MVP | IN_PROGRESS | 3/12 |
 | P4 Extras | TODO | 0/14 |
 | P5 Den and finale | TODO | 0/5 |
 
@@ -39,7 +39,7 @@ Last updated: 2026-12-19 by Claude Code (claude-opus-5-5), P3.S2 done
 | P2.S13 | Slice polish and regression baseline | DONE | P2.S12 | 5/5 | New: tests/golden (format, recipes, 4 runs: box-trip × 3 difficulties, street), scripts/golden-update.ts + `golden:update`, tests/determinism.int.test.ts, box-trip step budget in tests/performance.int.test.ts, e2e determinism and save specs, README "How to play". Unit 5 new (golden 2, golden-update 1, determinism 1, performance 1; whole suite 280/280). E2E 3 new tests × 3 browsers (determinism, save, centred lone menu button; whole E2E 105/105). Screenshot polish: a lone last button in two-column menus is now centred (test in menus.spec, failed before the fix). Coverage runs get a 30 s timeout (DECISIONS #43); golden design in #42. Phase gate run on a clean copy of the working tree with Node 22.24.0: npm ci, lint, typecheck, test, test:coverage (99.3 % lines), test:slow, art:check, build, e2e (lobby 59.8 fps), check:release. HOST: run `npm ci` with Node >=22.12; under 20.9 it skips the bundler binary and tests do not start. |
 | P3.S1 | Longer street and new places | DONE | P2.S13 | 2/2 | 4-screen street (1920 px): courtyard gate, bedroom window, hallway cat flap, evening music, hook `writeSave`. New: places test, e2e `clearing minigames opens places by count`, game-audio.test.ts; whole suite 282/282, e2e 108/108 (then `street.spec.ts` 15/15 after moving one bins prop), lint, typecheck, test:slow, art:check, build, check:release. Screenshots of the new places looked at. Choices and updated 2-screen expectations in DECISIONS #44. Not checked: how the evening song sounds. |
 | P3.S2 | Kitchen Chaos: core | DONE | P2.S13 | 23/23 | New: src/core/minigames/kitchen (world, hazards, step, index; registered), src/core/balance/kitchen.ts, tests/support/bots/kitchen.ts, golden runs kitchen × 3 difficulties, `isPlayable` in render/views (street keeps "Coming soon" until P3.S3). Tests: kitchen.test 17 (incl. `every hazard warns for its warning time before it can hit`, `a hit knocks the cat back and costs 2 s`), kitchen.int 4, kitchen.slow 1 (ladder), render/views/index.test 1; whole suite 304/304, test:slow 2/2. sim:difficulty (40 seeds): perfect 100/100/100 %; reasonable relaxed 100 %, normal 73 %, challenge 13 %; ladder: pass. Verified: lint, typecheck, test, test:slow, art:check, build, check:release. determinism.int.test got a 30 s timeout (5.25 s in the parallel suite). Not run: e2e (none listed); `e2e/determinism.spec.ts` needs the kitchen view from P3.S3 to replay the kitchen golden runs. Choices in DECISIONS #45. |
-| P3.S3 | Kitchen Chaos: view and art | TODO | P3.S2, P3.S1 | — | |
+| P3.S3 | Kitchen Chaos: view and art | DONE | P3.S2, P3.S1 | 18/18 | New: render/views/{kitchen,cue}.ts, art/tiles/kitchen.ts, art/sprites/kitchen.ts, the cook (art/sprites/human.ts), audio/songs/platform.ts, kitchen sounds; the kitchen window is wired (no more "Coming soon"). Unit 15 new (scripts/vitest-config 1, views/kitchen 8 incl. `maps every event to an effect or sound`, scene-base 2, tests/kitchen-geometry 2, audio 2; whole suite 319/319) + E2E `kitchen.spec.ts` 3 × 3 browsers (incl. the 2 listed; whole E2E 117/117, then kitchen + determinism 12/12 again after removing a dead field). Verified: lint, typecheck, test, test:slow, test:coverage (99.4 % lines), art:check, build, e2e, check:release. Screenshots looked at: every warning (pot shadow, pan arc, steam glow and hiss, broom wind-up and floor marks) shows before its strike; a hit, the whole route and the results card. Fixed `Actor.play` leaving the old animation running (test fails without the fix). Updated no-kitchen expectations and choices in DECISIONS #46. Not checked: how the new song and sounds sound. New review images docs/art-review/human-cook-*.png (written by the existing preview spec). After the orchestrator run failed the 200 ms body-step budget under parallel load, timing tests now run after the other files (DECISIONS #47); lint, typecheck, test (twice) and test:coverage rerun green, e2e not rerun (test config only). |
 | P3.S4 | Kitten Daycare: core | TODO | P2.S13 | — | |
 | P3.S5 | Kitten Daycare: view and art | TODO | P3.S4, P3.S1 | — | |
 | P3.S6 | Biscuit Making: core | TODO | P2.S13 | — | |

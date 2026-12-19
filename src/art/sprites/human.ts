@@ -603,9 +603,68 @@ export function overlayBoxes(id: string, animation: string, index: number): read
   return placements.get(`${id}/${animation}/${String(index)}`) ?? [];
 }
 
+// --- The cook of Kitchen Chaos ----------------------------------------------------------------
+
+/** Cook: a tall white chef hat and a white apron over a blue shirt. */
+const CHEF_HAT = paint(14, 6, [
+  [1, 0, 4, 1, 'u'],
+  [8, 0, 4, 1, 'u'],
+  [0, 1, 14, 3, 'u'],
+  [12, 1, 2, 3, '9'],
+  [2, 4, 10, 2, '9'],
+  [2, 4, 8, 1, 'u'],
+]);
+const APRON = paint(8, 17, [
+  [3, 0, 4, 7, 'u'],
+  [6, 0, 1, 7, '9'],
+  [0, 7, 8, 1, '8'],
+  [1, 8, 7, 9, 'u'],
+  [6, 8, 2, 9, '9'],
+  [3, 10, 3, 3, '9'],
+]);
+
+const COOK: HumanVariant = {
+  id: 'cook',
+  swap: { e: 'h', k: 'p', h: '7', p: 'r' },
+  overlays: [
+    { name: 'hat', attach: 'head', part: CHEF_HAT, place: everywhere(0, -3) },
+    { name: 'apron', attach: 'torso', part: APRON, place: everywhere(5, 3) },
+  ],
+};
+
+/**
+ * The broom sweep, three frames: the wind-up with both arms back, the swing through, and the
+ * follow-through bent forward. The broom itself is a sprite of its own (`./kitchen.ts`).
+ */
+const SWEEP_POSES: readonly Pose[] = [
+  { stance: 'side', sink: 0, head: [-1, 0], near: 'back', far: 'back', ...STAND },
+  { stance: 'side', sink: 1, head: [0, 0], near: 'carry', far: 'carry', ...STAND },
+  {
+    stance: 'side',
+    sink: 2,
+    head: [1, 0],
+    near: 'forward',
+    far: 'forward',
+    nearLeg: [2, 0],
+    farLeg: [-2, 0],
+  },
+];
+
+function cookSheet(): SpriteSheet {
+  const base = variantSheet(COOK);
+  const idle = base.animations.idle;
+  if (idle === undefined) throw new Error('no idle animation');
+  const sweep = SWEEP_POSES.map((pose, index) =>
+    placeOverlays(COOK, 'sweep', index, { ...drawPose(pose), mirrored: false }),
+  );
+  return { ...base, animations: { idle, sweep: anim(8, false, sweep, true) } };
+}
+
+export const cook: SpriteSheet = cookSheet();
+
 export const concierge: SpriteSheet = variantSheet(CONCIERGE);
 export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);
 export const courier: SpriteSheet = variantSheet(COURIER);
 
-/** The base human followed by the three watchers of the lobby. */
-export const humanSheets: readonly SpriteSheet[] = [human, concierge, neighbour, courier];
+/** The base human, the three watchers of the lobby and the cook. */
+export const humanSheets: readonly SpriteSheet[] = [human, concierge, neighbour, courier, cook];

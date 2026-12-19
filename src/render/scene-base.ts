@@ -55,7 +55,19 @@ export class Actor {
     const key = animationKey(this.sheetId, animation);
     const frames = sheetById(this.sheetId).animations[animation]?.frames.length ?? 0;
     if (frames > 1) this.sprite.play(key);
-    else this.sprite.setFrame(frameName(animation, 0));
+    else {
+      // A single frame: whatever was playing must stop, or it would draw over this one.
+      this.sprite.anims.stop();
+      this.sprite.setFrame(frameName(animation, 0));
+    }
+  }
+
+  /** Holds one frame of an animation still (a pose the view picks from the state). */
+  show(animation: string, index: number): this {
+    this.animation = animation;
+    this.sprite.anims.stop();
+    this.sprite.setFrame(frameName(animation, index));
+    return this;
   }
 
   /** Puts the anchor at (x, y) in whole pixels; the depth is the feet line unless given. */

@@ -15,6 +15,7 @@ import type { FinalResult } from '../core/framework/attempt';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import { NO_INPUT, type GameInput } from '../core/game-input';
 import type { BoxTripState } from '../core/minigames/box-trip';
+import type { KitchenState } from '../core/minigames/kitchen';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
 import { isPlaceId } from '../core/street/places';
@@ -50,6 +51,15 @@ export interface HookState {
     checkpoint: number;
     catches: number;
     cover: string;
+    steps: number;
+  } | null;
+  /** The same for a running `kitchen`. */
+  kitchen: {
+    catX: number;
+    catY: number;
+    phase: string;
+    hits: number;
+    cans: number;
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -122,6 +132,17 @@ function boxTripDetail(s: BoxTripState): NonNullable<HookState['boxTrip']> {
   };
 }
 
+function kitchenDetail(s: KitchenState): NonNullable<HookState['kitchen']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    phase: s.phase,
+    hits: s.hits,
+    cans: s.cans.filter(Boolean).length,
+    steps: s.steps,
+  };
+}
+
 export function installE2eHook(game: Phaser.Game, session: Session): void {
   const stepper = (): { advance: (steps: number, input?: (i: number) => GameInput) => void } => {
     const found = session.steppable();
@@ -150,6 +171,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         settings: session.settings,
         audio: session.audioSummary(),
         boxTrip: null,
+        kitchen: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -176,6 +198,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
           result: attemptResult(attempt),
           boxTrip:
             attempt.def.id === 'box-trip' ? boxTripDetail(attempt.state as BoxTripState) : null,
+          kitchen:
+            attempt.def.id === 'kitchen' ? kitchenDetail(attempt.state as KitchenState) : null,
         };
       }
       return base;

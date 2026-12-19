@@ -146,8 +146,8 @@ describe('box-trip view', () => {
 
   it('only uses sheets that exist and has a view registered', () => {
     expect(hasView('box-trip')).toBe(true);
-    expect(hasView('kitchen')).toBe(false);
-    expect(() => viewFor('kitchen')).toThrow(/no view/);
+    expect(hasView('kittens')).toBe(false);
+    expect(() => viewFor('kittens')).toThrow(/no view/);
     const sheets = new Map(artRegistry.sheets.map((sheet) => [sheet.id, sheet]));
     const required: [string, string[]][] = [
       [

@@ -72,8 +72,7 @@ test('after a minigame the cat stands in front of its place', async ({ page }) =
 
 test('a locked place shows its gate on the card', async ({ page }) => {
   await openGame(page);
-  // The kitchen window opens after one cleared minigame; this build has no kitchen yet, so the
-  // card also says "Coming soon". Nothing is cleared in a new game: 0 of 1.
+  // The kitchen window opens after one cleared minigame. Nothing is cleared in a new game: 0 of 1.
   await page.evaluate(() => {
     window.__tabbylane?.startStreet({ seed: 1, at: 'kitchen-window' });
     window.__tabbylane?.input({ action: true, actionPressed: true }, 1);
@@ -81,7 +80,8 @@ test('a locked place shows its gate on the card', async ({ page }) => {
   await page.locator('[data-screen="place-card"]').waitFor();
   await expect(page.getByRole('heading', { name: 'Kitchen window' })).toBeVisible();
   await expect(page.locator('.gate')).toHaveText('Clear 1 minigame — 0/1');
-  await expect(page.locator('.soon')).toHaveText('Coming soon');
+  // The kitchen exists, so the place is locked, not "Coming soon".
+  await expect(page.locator('.soon')).toHaveCount(0);
   // No Play button for a place that cannot be played; Back has the focus.
   await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Back' })).toBeFocused();
@@ -124,8 +124,14 @@ test('clearing minigames opens places by count', async ({ page }, testInfo) => {
       });
       await waitUi(page, 'place-card');
       await expect(page.getByRole('heading', { name })).toBeVisible();
-      // None of these has its minigame yet; the gate line goes away once the count is reached.
-      await expect(page.locator('.soon')).toHaveText('Coming soon');
+      // Of these only the kitchen has its minigame; the gate line goes away once the count is
+      // reached, and then the kitchen can be played.
+      const built = place === 'kitchen-window';
+      if (built) await expect(page.locator('.soon')).toHaveCount(0);
+      else await expect(page.locator('.soon')).toHaveText('Coming soon');
+      await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(
+        built && count >= need ? 1 : 0,
+      );
       if (count >= need) await expect(page.locator('.gate')).toHaveCount(0);
       else {
         const noun = need === 1 ? 'minigame' : 'minigames';

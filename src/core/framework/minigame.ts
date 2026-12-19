@@ -93,6 +93,11 @@ export interface MinigameDef<S, Id extends string = MinigameId> {
   tension?(state: S): number;
   /** Stable hash of the state, for determinism and golden tests. */
   hash(state: S): string;
+  /**
+   * The world x the player is at, when the world is wider than what they see: sounds of things far
+   * from it are left out. Not part of the simulation.
+   */
+  focusX?(state: S): number;
 }
 
 /** Any minigame, whatever its state type (the registry's element type). */

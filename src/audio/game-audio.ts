@@ -6,12 +6,13 @@ import { createMusicPlayer } from './music';
 import { createAudioOutput, type AudioOutput } from './output';
 import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
+import { platform } from './songs/platform';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
 import { streetEvening } from './songs/street-evening';
 
 /** The music of each family of minigames; later phases add theirs. */
-const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = { sneak: stealth };
+const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = { sneak: stealth, jump: platform };
 
 /** Above this tension the music slows down. */
 export const TENSE_LEVEL = 0.5;
@@ -35,7 +36,8 @@ export type Scene =
 
 export interface GameAudio {
   play(name: SoundName): void;
-  events(events: readonly SimEvent[]): void;
+  /** The sounds of one step; `focusX` leaves out what happens far from the player. */
+  events(events: readonly SimEvent[], focusX?: number): void;
   stars(count: number): void;
   /** Every frame: which music sounds, and how fast. */
   update(scene: Scene): void;
@@ -45,7 +47,7 @@ export interface GameAudio {
   /** For tests. */
   summary(): {
     context: AudioOutput['state'];
-    song: 'street-day' | 'street-evening' | 'stealth' | null;
+    song: 'street-day' | 'street-evening' | 'stealth' | 'platform' | null;
   };
   dispose(): void;
 }
@@ -69,8 +71,8 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
     play(name) {
       sfx.play(name);
     },
-    events(events) {
-      sfx.events(events);
+    events(events, focusX) {
+      sfx.events(events, focusX);
     },
     stars(count) {
       for (let i = 0; i < count; i++) sfx.play('star', STAR_GAP * (i + 1));
@@ -103,7 +105,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
               ? 'street-evening'
               : song === stealth
                 ? 'stealth'
-                : null,
+                : song === platform
+                  ? 'platform'
+                  : null,
       };
     },
     dispose() {

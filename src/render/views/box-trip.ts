@@ -33,32 +33,19 @@ import {
 } from '../../core/minigames/box-trip';
 import type { BoxTripState, Watcher } from '../../core/minigames/box-trip';
 import { coneKey, coneRaster, type ConeStyle } from '../cone-art';
-import { paletteColour, type BurstKind } from '../effects';
+import { paletteColour } from '../effects';
 import type { MinigameScene, MinigameView } from '../minigame-scene';
 import { DEPTH } from '../layers';
 import type { Actor } from '../scene-base';
 import { addImageTexture, packTilemapLayer, tilemapLayerKey } from '../textures';
+import { cue, EFFECT_CUES, endedCue, type Cue, type EffectCue } from './cue';
+
+export type { Cue, EffectCue } from './cue';
 
 // ---------------------------------------------------------------------------------------------
 // Cues: what every event of the minigame shows and sounds like
 
-/** A visual effect an event can start. */
-export type EffectCue = BurstKind | 'shake' | 'flash';
-
-export interface Cue {
-  readonly effects: readonly EffectCue[];
-  /** A sound name for the audio layer (P2.S12 plays it); `null` when the event is silent. */
-  readonly sound: string | null;
-}
-
-export const BOX_TRIP_EFFECTS: readonly EffectCue[] = [
-  'dust',
-  'puff',
-  'sparkle',
-  'exclaim',
-  'shake',
-  'flash',
-];
+export const BOX_TRIP_EFFECTS: readonly EffectCue[] = EFFECT_CUES;
 
 type CuedType =
   | 'jumped'
@@ -81,8 +68,6 @@ type CuedType =
   | 'checkpoint'
   | 'liftReached'
   | 'timeLost';
-
-const cue = (sound: string | null, ...effects: EffectCue[]): Cue => ({ effects, sound });
 
 /** Every event type of the minigame, each with an effect, a sound or both (a test pins this). */
 export const BOX_TRIP_CUES: Readonly<Record<CuedType, Cue>> = {
@@ -108,19 +93,9 @@ export const BOX_TRIP_CUES: Readonly<Record<CuedType, Cue>> = {
   timeLost: cue('setback'),
 };
 
-/** What the end of the attempt shows: a clear sparkles, a fail puffs, quitting is only a sound. */
-const ENDED: Readonly<Record<'cleared' | 'failed' | 'quit', Cue>> = {
-  cleared: cue('clear', 'sparkle'),
-  failed: cue('fail', 'puff'),
-  quit: cue('quit'),
-};
-
 /** The cue of any event the view can receive, or `null` for an event it does not know. */
 export function cueFor(event: SimEvent): Cue | null {
-  if (event.type === 'attemptEnded') {
-    const status = (event as { status?: unknown }).status;
-    return status === 'cleared' || status === 'failed' || status === 'quit' ? ENDED[status] : null;
-  }
+  if (event.type === 'attemptEnded') return endedCue((event as { status?: unknown }).status);
   return (BOX_TRIP_CUES as Readonly<Record<string, Cue | undefined>>)[event.type] ?? null;
 }
 

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { boxTripBot } from '../../tests/support/bots/box-trip';
 import { createAttempt, hashAttempt, stepAttempt } from '../core/framework/attempt';
 import { BOX_TRIP_EVENT_TYPES, boxTrip } from '../core/minigames/box-trip';
+import { HAZARD_KINDS } from '../core/balance/kitchen';
+import { KITCHEN_EVENT_TYPES } from '../core/minigames/kitchen';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
-import { createSfxPlayer, MAX_VOICES, soundFor, SOUNDS } from './sfx';
+import { createSfxPlayer, HEARING_PX, MAX_VOICES, soundFor, SOUNDS } from './sfx';
 
 /** A running output that only counts, with a clock the test moves. */
 function fakeOutput(): AudioOutput & { clock: number; played: number; running: boolean } {
@@ -56,6 +58,28 @@ describe('sfx', () => {
     expect(output.played).toBe(1);
     output.running = false;
     expect(sfx.play('can')).toBe(false);
+  });
+
+  it('every kitchen event has a sound, the hazards one by kind, silent far away', () => {
+    for (const type of KITCHEN_EVENT_TYPES) {
+      for (const kind of HAZARD_KINDS) {
+        const name = soundFor({ type, kind } as never);
+        expect(SOUNDS[name ?? 'move'], `${type} ${kind}`).toBeDefined();
+        expect(name, `${type} ${kind}`).not.toBeNull();
+      }
+    }
+    expect(soundFor({ type: 'hazardWarn' })).toBeNull();
+
+    const output = fakeOutput();
+    const sfx = createSfxPlayer(output);
+    const warn = { type: 'hazardWarn', kind: 'pot', x: 100 };
+    sfx.events([warn], 100 + HEARING_PX + 1);
+    expect(output.played).toBe(0);
+    sfx.events([warn], 100 + HEARING_PX);
+    expect(output.played).toBe(1);
+    // Only hazards are left out: the player's own sounds always play.
+    sfx.events([{ type: 'jumped', x: 0 } as never], 900);
+    expect(output.played).toBe(2);
   });
 
   it('the simulation hash is the same with sound on or off', () => {

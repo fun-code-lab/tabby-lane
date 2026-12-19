@@ -33,3 +33,16 @@ describe('street music', () => {
     expect(at()).toBe('street-day');
   });
 });
+
+describe('minigame music', () => {
+  it('plays the theme of the verb', () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    for (const [verb, song] of [
+      ['sneak', 'stealth'],
+      ['jump', 'platform'],
+    ] as const) {
+      audio.update({ kind: 'minigame', verb, tension: 0 });
+      expect(audio.summary().song).toBe(song);
+    }
+  });
+});
