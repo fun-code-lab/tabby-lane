@@ -1,6 +1,7 @@
 // The view of each minigame, by id. One line per view subtask (P2.S8 onwards); a minigame
 // without a line cannot be played yet.
 import type { MinigameId } from '../../core/framework/minigame';
+import { registry } from '../../core/framework/registry';
 import type { ViewFactory } from '../minigame-scene';
 import { createBoxTripView } from './box-trip';
 
@@ -14,6 +15,15 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
 
 export function hasView(id: MinigameId): boolean {
   return VIEWS[id] !== undefined;
+}
+
+/**
+ * Whether minigame `id` can be played in this build: its rules are registered and it has a view.
+ * A core subtask registers the rules before its view subtask draws them; until then the place
+ * shows "Coming soon" (PLAN P3.S1, FR-4).
+ */
+export function isPlayable(id: MinigameId): boolean {
+  return registry.has(id) && hasView(id);
 }
 
 /** The view factory of minigame `id`; throws when it has none. */

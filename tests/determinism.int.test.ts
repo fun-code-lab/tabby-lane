@@ -23,8 +23,15 @@ function reused(run: GoldenRun): Playback {
   return attemptPlayback(attempt);
 }
 
+/**
+ * The test plays every golden run three times with a hash per step, so it grows with each minigame
+ * added: about 2 s alone with two minigames, past Vitest's 5 s default when the whole suite runs
+ * in parallel (DECISIONS #45).
+ */
+const REPLAY_TIMEOUT_MS = 30_000;
+
 describe('determinism', () => {
-  it('two runs with the same inputs match step by step', () => {
+  it('two runs with the same inputs match step by step', { timeout: REPLAY_TIMEOUT_MS }, () => {
     for (const { name, run } of loadGoldenRuns()) {
       const first = playbackOf(run);
       const second = reused(run);

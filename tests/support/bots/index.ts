@@ -1,6 +1,7 @@
 // Every minigame bot, by minigame id. `sim:difficulty` and the ladder tests read this list.
 import type { MinigameId } from '../../../src/core/framework/minigame';
 import { boxTripBot } from './box-trip';
+import { kitchenBot } from './kitchen';
 import type { MinigameBot } from './types';
 
 export * from './types';
@@ -10,7 +11,7 @@ const erase = <S>(bot: MinigameBot<S>): MinigameBot<unknown> =>
   bot as unknown as MinigameBot<unknown>;
 
 /** One line per minigame core subtask. */
-export const BOTS: readonly MinigameBot<unknown>[] = [erase(boxTripBot)];
+export const BOTS: readonly MinigameBot<unknown>[] = [erase(boxTripBot), erase(kitchenBot)];
 
 export function botFor(id: MinigameId): MinigameBot<unknown> | undefined {
   return BOTS.find((bot) => bot.id === id);

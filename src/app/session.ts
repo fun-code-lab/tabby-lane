@@ -37,7 +37,7 @@ import { loadSettings, saveSettings, type Settings, type SettingsEnv } from '../
 import type { Storage } from '../platform/storage';
 import { MINIGAME_SCENE_KEY, type MinigameScene } from '../render/minigame-scene';
 import { STREET_SCENE_KEY, type StreetScene } from '../render/street-scene';
-import { viewFor } from '../render/views';
+import { isPlayable, viewFor } from '../render/views';
 import { createHud, type Hud } from '../ui/hud';
 import { attachMenuKeys } from '../ui/menu-keys';
 import { ScreenManager } from '../ui/screen-manager';
@@ -93,12 +93,15 @@ export interface OpenStreetOptions {
   readonly live?: boolean;
 }
 
-/** What the minigames that exist in this build can tell a place card. */
+/**
+ * What the minigames that exist in this build can tell a place card. A minigame exists once it
+ * can be played: its rules registered and its view drawn (`isPlayable`).
+ */
 const CATALOGUE: MinigameCatalogue = {
-  has: (id) => registry.has(id),
-  verbOf: (id) => (registry.has(id) ? registry.get(id).verb : null),
+  has: (id) => isPlayable(id),
+  verbOf: (id) => (isPlayable(id) ? registry.get(id).verb : null),
   cansTotal(id) {
-    if (!registry.has(id)) return 0;
+    if (!isPlayable(id)) return 0;
     const def = registry.get(id);
     return def.result(def.create(0, DEFAULT_DIFFICULTY)).cansTotal;
   },
@@ -559,7 +562,7 @@ export class Session {
     this.street = street;
     this.startScene(STREET_SCENE_KEY, {
       street,
-      status: (place: PlaceId) => placeStatus(this.save, place, (id) => registry.has(id)),
+      status: (place: PlaceId) => placeStatus(this.save, place, isPlayable),
       mode: live ? 'live' : 'manual',
       source: this.source,
       motion: this.motion,
@@ -715,7 +718,7 @@ export class Session {
       street === null
         ? []
         : placesOnStreet(street.width)
-            .filter((p) => placeStatus(this.save, p.id, (m) => registry.has(m)) === 'open')
+            .filter((p) => placeStatus(this.save, p.id, isPlayable) === 'open')
             .map((p) => p.id);
     this.manager.push(
       createPauseScreen({

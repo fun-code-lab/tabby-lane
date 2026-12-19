@@ -83,5 +83,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'reasonable',
   },
+  {
+    name: 'kitchen-relaxed',
+    kind: 'minigame',
+    minigame: 'kitchen',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    name: 'kitchen-normal',
+    kind: 'minigame',
+    minigame: 'kitchen',
+    difficulty: 'normal',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it is hit five times and still clears: covers the
+    // knock-back and the time lost.
+    name: 'kitchen-challenge',
+    kind: 'minigame',
+    minigame: 'kitchen',
+    difficulty: 'challenge',
+    seed: 10,
+    skill: 'reasonable',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];
