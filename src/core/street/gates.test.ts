@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AttemptResult } from '../framework/minigame';
 import { newSave, recordResult } from '../progress/progress';
-import { clearedCount, gateProgress, isPlaceOpen } from './gates';
+import { clearedCount, gateProgress, isPlaceOpen, placeStatus } from './gates';
 import { PLACES, PLACE_IDS } from './places';
 
 const win: AttemptResult = {
@@ -41,5 +41,18 @@ describe('gates', () => {
     expect(PLACES.map((p) => p.id)).toEqual([...PLACE_IDS]);
     expect(PLACES.find((p) => p.id === 'vet-clinic-door')?.gate).toBe(10);
     expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
+  });
+
+  it('says open, locked or coming soon', () => {
+    const exists = (id: string): boolean => id === 'box-trip';
+    const s = newSave();
+    expect(placeStatus(s, 'lobby-door', exists)).toBe('open');
+    // Not built yet beats the gate: "Coming soon".
+    expect(placeStatus(s, 'kitchen-window', exists)).toBe('soon');
+    expect(placeStatus(s, 'kitchen-window', () => true)).toBe('locked');
+    const cleared = recordResult(s, 'box-trip', 'normal', win);
+    expect(placeStatus(cleared, 'kitchen-window', () => true)).toBe('open');
+    // The den has no minigame to wait for.
+    expect(placeStatus(s, 'alley-box', exists)).toBe('open');
   });
 });

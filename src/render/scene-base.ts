@@ -8,7 +8,13 @@ import { createMotionLimiter, defaultMotion, EffectsLayer, shakeOffset } from '.
 import type { MotionLimiter, MotionSettings, Shake } from './effects';
 import { BASE_HEIGHT, BASE_WIDTH } from './scaling';
 import { DEPTH } from './layers';
-import { animationKey, frameName, tilemapLayerKey } from './textures';
+import {
+  addImageTexture,
+  animationKey,
+  frameName,
+  packTilemapLayer,
+  tilemapLayerKey,
+} from './textures';
 
 export { DEPTH } from './layers';
 
@@ -95,8 +101,10 @@ export abstract class SceneBase extends Phaser.Scene {
   }
 
   /**
-   * One image of a tilemap layer (textures are built by `buildTilemapTextures`), its corner at the
-   * world origin. A `parallax` below 1 makes it scroll slower than the camera.
+   * One image of a tilemap layer, its corner at the world origin. A `parallax` below 1 makes it
+   * scroll slower than the camera. The layer's texture is built the first time it is asked for
+   * (unless a `key` of a texture the view made itself is given), so a scene pays only for the
+   * layers it draws (NFR-3).
    */
   addMapLayer(
     mapId: string,
@@ -105,6 +113,12 @@ export abstract class SceneBase extends Phaser.Scene {
     parallax = 1,
     key = tilemapLayerKey(mapId, layer),
   ): Phaser.GameObjects.Image {
+    if (!this.textures.exists(key)) {
+      const map = artRegistry.tilemaps.find((candidate) => candidate.id === mapId);
+      const tileset = artRegistry.tilesets.find((candidate) => candidate.id === map?.tileset);
+      if (map === undefined || tileset === undefined) throw new Error(`Unknown tilemap "${mapId}"`);
+      addImageTexture(this.textures, key, packTilemapLayer(map, tileset, layer));
+    }
     return this.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth).setScrollFactor(parallax);
   }
 

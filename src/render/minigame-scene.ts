@@ -18,7 +18,7 @@ import { followScroll } from './camera';
 import type { MotionSettings } from './effects';
 import { SceneBase } from './scene-base';
 import { BASE_WIDTH } from './scaling';
-import { buildTextures, buildTilemapTextures } from './textures';
+import { buildTextures } from './textures';
 
 /** What the scene needs from a minigame's view (`render/views/<id>.ts`). */
 export interface MinigameView<S> {
@@ -82,7 +82,6 @@ export class MinigameScene<S = unknown> extends SceneBase {
     if (data === null) throw new Error('MinigameScene: started without data');
     // Idempotent: a second start builds nothing (textures that exist are left alone).
     buildTextures(this.textures, this.anims, artRegistry);
-    buildTilemapTextures(this.textures, artRegistry);
 
     this.initBase(data.motion);
     this.clockMs = 0;
