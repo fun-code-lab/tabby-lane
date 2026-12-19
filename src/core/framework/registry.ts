@@ -1,6 +1,7 @@
 // Every playable minigame (SPEC §6.3). Adding one is one line in `MINIGAMES`.
 import { boxTrip } from '../minigames/box-trip';
 import { kitchen } from '../minigames/kitchen';
+import { kittens } from '../minigames/kittens';
 import type { AnyMinigameDef, MinigameId } from './minigame';
 
 export interface Registry {
@@ -31,6 +32,6 @@ export function createRegistry(defs: readonly AnyMinigameDef[]): Registry {
 }
 
 /** One line per minigame, added by the subtask that builds its core. */
-const MINIGAMES: readonly AnyMinigameDef[] = [boxTrip, kitchen];
+const MINIGAMES: readonly AnyMinigameDef[] = [boxTrip, kitchen, kittens];
 
 export const registry: Registry = createRegistry(MINIGAMES);

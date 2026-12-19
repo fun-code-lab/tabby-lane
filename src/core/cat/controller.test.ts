@@ -4,6 +4,7 @@ import { gameInputs } from '../../../tests/support/game-input';
 import { script } from '../../../tests/support/script';
 import { world } from '../../../tests/support/world';
 import {
+  CARRY_MOVE,
   CAT_CROUCH_HEIGHT,
   CAT_HEIGHT,
   COYOTE_STEPS,
@@ -173,6 +174,41 @@ describe('cat controller', () => {
     const again = runCat(cat, solids, gameInputs(script().hold(['down', 'jump'], 1).wait(30)));
     expect(stepsWith(again, 'jumped')).toEqual([]);
     expect(catFeetY(cat)).toBe(FLOOR);
+  });
+
+  it('carry mode is slower with a lower jump', () => {
+    const solids = world().floor(FLOOR, -100, 2000).build();
+    /** Top speed after walking right, and the highest rise of a full jump, in a standing mode. */
+    const measure = (baseMode: 'platform' | 'carry'): { speed: number; rise: number } => {
+      const cat = createCat(50, FLOOR, solids, { baseMode });
+      const walk = runCat(cat, solids, gameInputs(script().hold('right', 60)));
+      expect(cat.mode).toBe(baseMode);
+      const jump = runCat(cat, solids, gameInputs(script().hold('jump', 40).wait(60)));
+      expect(stepsWith(jump, 'jumped')).toEqual([0]);
+      expect(stepsWith(jump, 'landed')).toHaveLength(1);
+      return {
+        speed: walk.at(-1)?.vx ?? 0,
+        rise: FLOOR - Math.min(...jump.map((s) => s.y + s.h)),
+      };
+    };
+    const platform = measure('platform');
+    const carry = measure('carry');
+    expect(platform.speed).toBe(PLATFORM_MOVE.walkSpeed);
+    expect(carry.speed).toBe(CARRY_MOVE.walkSpeed);
+    expect(carry.speed).toBeLessThan(platform.speed);
+    expect(carry.rise).toBeGreaterThan(0);
+    expect(carry.rise).toBeLessThan(platform.rise);
+
+    // Crouching while carrying still sneaks; standing up again goes back to carrying.
+    const cat = createCat(50, FLOOR, solids, { baseMode: 'carry' });
+    stepCat(cat, input({ down: true }), solids);
+    expect(cat.mode).toBe('sneak');
+    stepCat(cat, NO_INPUT, solids);
+    expect(cat.mode).toBe('carry');
+    // A minigame switches the standing mode between steps (picking up, putting down).
+    cat.baseMode = 'platform';
+    stepCat(cat, NO_INPUT, solids);
+    expect(cat.mode).toBe('platform');
   });
 
   it('reports action presses and shows the air animations', () => {

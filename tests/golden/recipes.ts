@@ -109,5 +109,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 10,
     skill: 'reasonable',
   },
+  {
+    name: 'kittens-relaxed',
+    kind: 'minigame',
+    minigame: 'kittens',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it loses a kitten (which is brought back) and still
+    // survives the time: covers the loss, the return and the setback.
+    name: 'kittens-normal',
+    kind: 'minigame',
+    minigame: 'kittens',
+    difficulty: 'normal',
+    seed: 3,
+    skill: 'reasonable',
+  },
+  {
+    name: 'kittens-challenge',
+    kind: 'minigame',
+    minigame: 'kittens',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

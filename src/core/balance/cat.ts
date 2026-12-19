@@ -55,6 +55,22 @@ export const PLATFORM_MOVE: MoveTuning = {
   jump: PLATFORM_JUMP,
 };
 
+/**
+ * Jump while carrying (a kitten in its mouth, FR-12): apex ≈ 24 px, so a carrying cat clears a
+ * bench but not the shelf above it.
+ */
+const CARRY_JUMP: JumpTuning = { speed: 4.4, cutSpeed: 2 };
+
+/** `carry`: holding something; slower than `platform`, with a lower jump (SPEC §6.4). */
+export const CARRY_MOVE: MoveTuning = {
+  walkSpeed: 1.2,
+  accel: 0.3,
+  airAccel: 0.2,
+  brake: 0.4,
+  airBrake: 0.1,
+  jump: CARRY_JUMP,
+};
+
 /** `sneak`: crouched; half the walking speed; it must stand up to jump. */
 export const SNEAK_MOVE: MoveTuning = {
   walkSpeed: PLATFORM_MOVE.walkSpeed / 2,

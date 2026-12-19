@@ -2,6 +2,7 @@
 import type { MinigameId } from '../../../src/core/framework/minigame';
 import { boxTripBot } from './box-trip';
 import { kitchenBot } from './kitchen';
+import { kittensBot } from './kittens';
 import type { MinigameBot } from './types';
 
 export * from './types';
@@ -11,7 +12,11 @@ const erase = <S>(bot: MinigameBot<S>): MinigameBot<unknown> =>
   bot as unknown as MinigameBot<unknown>;
 
 /** One line per minigame core subtask. */
-export const BOTS: readonly MinigameBot<unknown>[] = [erase(boxTripBot), erase(kitchenBot)];
+export const BOTS: readonly MinigameBot<unknown>[] = [
+  erase(boxTripBot),
+  erase(kitchenBot),
+  erase(kittensBot),
+];
 
 export function botFor(id: MinigameId): MinigameBot<unknown> | undefined {
   return BOTS.find((bot) => bot.id === id);
