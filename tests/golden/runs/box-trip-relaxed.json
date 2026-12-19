@@ -1,0 +1,41 @@
+{
+  "kind": "minigame",
+  "minigame": "box-trip",
+  "difficulty": "relaxed",
+  "seed": 1,
+  "inputs": [
+    ["R", 238],
+    ["D", 4],
+    ["L", 35],
+    ["D", 4],
+    ["R", 35],
+    ["D", 4],
+    ["L", 35],
+    ["D", 4],
+    ["R", 35],
+    ["D", 4],
+    ["L", 35],
+    ["D", 4],
+    ["R", 138],
+    ["D", 4],
+    ["L", 94],
+    ["D", 4],
+    ["R", 94],
+    ["D", 4],
+    ["L", 94],
+    ["D", 4],
+    ["R", 295]
+  ],
+  "hash": "9c06c841c4a3f6ed",
+  "result": {
+    "cleared": true,
+    "cans": 2,
+    "cansTotal": 3,
+    "mastery": true,
+    "steps": 1168,
+    "score": 0,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 1
+  }
+}

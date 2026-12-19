@@ -267,3 +267,13 @@ test('full screen refused by the browser leaves the setting off', async ({ page 
   await expect(row).toHaveText('Full screen: Off');
   expect((await hookState(page)).settings.fullscreen).toBe(false);
 });
+
+test('a button alone in the last row of two columns is centred', async ({ page }) => {
+  await openGame(page);
+  // A first visit: New game, Settings and Credits, in two columns in a short window.
+  const last = await page.getByRole('button', { name: 'Credits' }).boundingBox();
+  const menuBox = await page.locator('[data-screen="title"] .menu').boundingBox();
+  if (!last || !menuBox) throw new Error('No menu on the title screen');
+  const offset = last.x + last.width / 2 - (menuBox.x + menuBox.width / 2);
+  expect(Math.abs(offset)).toBeLessThan(2);
+});

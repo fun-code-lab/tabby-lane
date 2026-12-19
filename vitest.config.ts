@@ -8,6 +8,9 @@ const TIMING_TESTS = ['tests/performance.int.test.ts'];
 export default defineConfig({
   test: {
     environment: 'node',
+    // Instrumented code with every core busy runs the simulation tests several times slower than
+    // alone, past the 5 s default that guards against hangs (DECISIONS #43).
+    ...(coverageRun ? { testTimeout: 30_000 } : {}),
     include: ['{src,tests,scripts}/**/*.test.ts'],
     exclude: ['**/*.slow.test.ts', '**/node_modules/**', ...(coverageRun ? TIMING_TESTS : [])],
     coverage: {

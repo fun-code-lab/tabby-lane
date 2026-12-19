@@ -1,0 +1,78 @@
+// How each golden run is recorded (`npm run golden:update`): minigames are played by their bot,
+// the street by a written script. The recorded inputs are what the tests replay, so changing a bot
+// changes no golden run until it is recorded again (with a `DECISIONS.md` entry, SPEC §8).
+import type { Difficulty } from '../../src/core/balance/difficulty';
+import type { MinigameId } from '../../src/core/framework/minigame';
+import type { BotSkill } from '../support/bots/types';
+import type { Script } from '../support/script';
+import { script } from '../support/script';
+
+export type Recipe =
+  | {
+      readonly name: string;
+      readonly kind: 'minigame';
+      readonly minigame: MinigameId;
+      readonly difficulty: Difficulty;
+      readonly seed: number;
+      readonly skill: BotSkill;
+    }
+  | {
+      readonly name: string;
+      readonly kind: 'street';
+      readonly seed: number;
+      readonly script: Script;
+    };
+
+/**
+ * A walk through the P2 street: enter the lobby door, walk on (pigeons hop off), jump and crouch,
+ * enter the manhole, come back to the kitchen window. Long enough for windows to change.
+ */
+const STREET_WALK: Script = script()
+  .wait(30)
+  .hold('right', 64)
+  .wait(20)
+  .tap('action', 40)
+  .hold('right', 120)
+  .hold(['right', 'jump'], 24)
+  .hold('right', 40)
+  .hold('down', 30)
+  .hold(['down', 'right'], 60)
+  .hold('right', 152)
+  .wait(400)
+  .tap('action', 20)
+  .hold(['right', 'jump'], 30)
+  .hold('right', 240)
+  .hold('left', 334)
+  .wait(20)
+  .tap('action', 20)
+  .tap('jump', 40)
+  .wait(600);
+
+export const RECIPES: readonly Recipe[] = [
+  {
+    name: 'box-trip-relaxed',
+    kind: 'minigame',
+    minigame: 'box-trip',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    name: 'box-trip-normal',
+    kind: 'minigame',
+    minigame: 'box-trip',
+    difficulty: 'normal',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it is caught and still clears: covers the carry-back.
+    name: 'box-trip-challenge',
+    kind: 'minigame',
+    minigame: 'box-trip',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'reasonable',
+  },
+  { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
+];

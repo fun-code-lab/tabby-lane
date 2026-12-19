@@ -374,3 +374,21 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - **Menus:** a tick when a key, pad or `Tab` moves the focus or changes a value, a confirm sound for any screen button however pressed, and one "star" sound per star on the results card.
 - **Alternatives:** `ZZFX.play` for everything (no scheduling, no per-channel volume); a static import (a context before any gesture); playing the views' `cue` events (two sources of truth for what each event sounds like, and no typed check).
 - **Affects:** P2.S12, the views and songs of later phases (a sound in `EVENT_SOUNDS` per new event type; a song per verb in `game-audio.ts`).
+
+### #42 — Golden runs: recorded inputs, replayed in Node and in the browsers (P2.S13)
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P2.S13 asks for golden runs of `box-trip` on each difficulty and of the street (minigame, difficulty, seed, input script → final hash and result), `npm run golden:update`, and the same hashes in Chromium and Firefox. It does not say where the input scripts come from or what a street "result" is.
+- **Decision:**
+  - A run is a JSON file in `tests/golden/runs/` holding its own inputs, run-length encoded. Tests only replay those inputs, so a change to a bot or to a script changes no golden run until it is recorded again with `npm run golden:update`.
+  - `tests/golden/recipes.ts` says how each one is recorded: seed 1, the `perfect` bot on relaxed and normal, the `reasonable` bot on challenge (it is caught once and still clears, so the carry-back is covered), and a written walk for the street that enters the three places. The update refuses a minigame run that does not clear.
+  - The street result is steps, cat position, nearest place, places entered and pigeon take-offs.
+  - `e2e/determinism.spec.ts` replays the same files through the e2e hook and compares hash and result.
+- **Alternatives:** recording from the bot at test time (a bot change would silently move the baseline); hand-written minigame scripts (long, and they break with any balance change).
+- **Affects:** P2.S13, every later minigame (a recipe per difficulty; `golden.int.test.ts` fails while one is missing), P3.S1 (a longer street changes the street run: record it again and log it here).
+
+### #43 — Longer test timeout in coverage runs (P2.S13)
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** with the golden and determinism tests added, `npm run test:coverage` on a clean clone failed two tests on Vitest's 5 s timeout (`sim-difficulty` and `determinism`, 1.7 s and 2.4 s when run alone): V8 coverage and 16 parallel workers slow the simulation several times over.
+- **Decision:** `vitest.config.ts` sets `testTimeout: 30_000` for coverage runs only. `npm test` keeps 5 s; no assertion or budget changes.
+- **Alternatives:** fewer seeds or fewer compared steps (weaker tests); a timeout on each slow test (every later minigame would need it again).
+- **Affects:** P2.S13 and every later coverage gate (see #31 for the timing test).

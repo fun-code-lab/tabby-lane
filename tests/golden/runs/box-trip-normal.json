@@ -1,0 +1,24 @@
+{
+  "kind": "minigame",
+  "minigame": "box-trip",
+  "difficulty": "normal",
+  "seed": 1,
+  "inputs": [
+    ["D", 288],
+    ["R", 138],
+    ["D", 4],
+    ["RD", 806]
+  ],
+  "hash": "7f572688638f7464",
+  "result": {
+    "cleared": true,
+    "cans": 2,
+    "cansTotal": 3,
+    "mastery": true,
+    "steps": 1236,
+    "score": 0,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 1
+  }
+}

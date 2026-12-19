@@ -18,7 +18,8 @@
     "e2e": "vite build --mode e2e --outDir dist-e2e && vite build && playwright test",
     "check:release": "node scripts/check-release.mjs",
     "art:check": "tsx scripts/art-check.ts",
-    "sim:difficulty": "tsx scripts/sim-difficulty.ts"
+    "sim:difficulty": "tsx scripts/sim-difficulty.ts",
+    "golden:update": "tsx scripts/golden-update.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "~4.14.1",

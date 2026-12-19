@@ -323,6 +323,13 @@ h1.screen-title {
     justify-content: center;
   }
 
+  /* An odd number of buttons: the last one sits in the middle, not under the left column. */
+  .menu > :last-child:nth-child(odd):not(:only-child) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 4px);
+  }
+
   .screen p {
     margin: 3px 0;
   }

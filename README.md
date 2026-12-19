@@ -3,9 +3,51 @@
 A static browser game: a street cat walks a side-scrolling street and enters places, each holding a
 short minigame. TypeScript, Phaser 4 (drawing only), Vite. No backend.
 
+## How to play
+
+Walk the cat along the street. A paw above a door or a window means you can go in; a padlock means
+it is still shut. Stand there and press **Action** to open the place's card, then **Play**. In this
+version one place is open, the building lobby; the others are coming.
+
+### Controls
+
+|                     | Keyboard            | Gamepad                   | Touch            |
+| ------------------- | ------------------- | ------------------------- | ---------------- |
+| Walk                | `←` `→` or `A` `D`  | D-pad or left stick       | on-screen arrows |
+| Jump                | `Space`, `↑` or `W` | bottom face button, or up | Jump button      |
+| Sneak, duck         | `↓` or `S`          | down                      | Down button      |
+| Action              | `E`, `Z` or `Enter` | left or right face button | Action button    |
+| Pause               | `Esc`               | Start                     | Pause button     |
+| Restart the attempt | `R`                 | Select / Back             | Restart button   |
+
+Menus work with the arrows and `Enter`, the D-pad, or a tap. A browser does not count a gamepad
+press as a gesture, so with only a pad there is no sound until a key, click or tap.
+
+### The Travelling Box
+
+Reach the lift at the far end of the lobby without being seen. The concierge, a neighbour and a
+courier look around; the light in front of each shows what they can see, and a meter fills while
+they see you. Hide behind things, or use a box or a basket. If you are caught, the concierge carries
+you back to the last checkpoint.
+
+### Stars, cans and difficulty
+
+- 1 star: clear it. 2 stars: clear it with every can. 3 stars: every can, never caught, in 40
+  seconds or less.
+- Pick **Relaxed**, **Normal** or **Challenge** in Settings; each keeps its own stars and best time.
+- Progress and settings are saved on this device. **New game** asks before it erases them.
+- The game is in English and Spanish, and follows the browser's language at first.
+
+## Development
+
+Needs Node 22.12 or newer.
+
 - `npm ci` — install
 - `npm run dev` — dev server
 - `npm test` — unit tests; `npm run lint`, `npm run typecheck`, `npm run build`
+- `npm run test:slow` — difficulty simulations; `npm run e2e` — browser tests
+- `npm run golden:update` — records the golden runs (`tests/golden/`) again; only with a
+  `docs/specs/DECISIONS.md` entry saying why the new result is right
 - `npm run art:check` — validates the palette and every sprite, tileset and rig; art rules in
   [`docs/art-style.md`](docs/art-style.md)
 - Art preview: `npm run dev`, then `/tabby-lane/art.html` (`?scene=lobby` for the lobby demo); the

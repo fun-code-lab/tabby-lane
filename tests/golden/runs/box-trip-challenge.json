@@ -1,0 +1,35 @@
+{
+  "kind": "minigame",
+  "minigame": "box-trip",
+  "difficulty": "challenge",
+  "seed": 1,
+  "inputs": [
+    ["D", 20],
+    ["R", 38],
+    ["", 266],
+    ["D", 83],
+    ["R", 138],
+    ["D", 23],
+    ["RD", 340],
+    ["D", 327],
+    ["RD", 96],
+    ["D", 4],
+    ["RD", 60],
+    ["D", 10],
+    ["RD", 60],
+    ["D", 29],
+    ["RD", 44]
+  ],
+  "hash": "bb7d589fda7cb903",
+  "result": {
+    "cleared": true,
+    "cans": 2,
+    "cansTotal": 3,
+    "mastery": false,
+    "steps": 1538,
+    "score": 1,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 1
+  }
+}
