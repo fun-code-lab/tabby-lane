@@ -363,3 +363,14 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - Settings uses two columns in windows up to 560 px high (it was cut off at 640×360); a card taller than the window scrolls instead of being clipped.
   - The rotate notice stays opaque on the title screen.
 - **Affects:** P2.S12 and later screens: the a11y spec now also checks that every card fits 640×360.
+
+### #41 — Sound: events in, ZzFX samples on the audio clock (P2.S12)
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P2.S12 and SPEC §6.7 ask for a table from event type to sound, a pure step sequencer and one `AudioContext` started on the first gesture. Importing `zzfx` creates an `AudioContext` at once, and its `play` cannot schedule a sound for later.
+- **Decision:**
+  - **Events, not cue names:** the session hands the simulation events of the street and the minigame to `audio/sfx.ts`, whose table is typed over every event type (the compiler refuses a missing one), as SPEC §6.7 says. The views' `cue` sound names of #37 and #38 stay; `tests/audio-cues.test.ts` pins that both say the same.
+  - **ZzFX only builds samples:** `zzfx` is imported dynamically at the first key, click or touch (so no context exists before it); `audio/output.ts` puts the samples in its own buffers, with a gain per channel (music, effects, both at ZzFX's 0.3 master) and a start time. Music is scheduled 0.15 s ahead on the audio clock. Randomness is 0 so that samples are built once. A sound asked for before the context runs is dropped. A gamepad press is not a gesture to a browser, so a pad-only player hears nothing until a key, click or touch.
+  - **Music:** the street theme also plays on the title; none after an attempt ends (the clear or fail jingle is heard); the stealth theme runs at 75 % tempo while the fullest meter is above 50 % (`MinigameDef.tension?`). The page losing focus or being hidden suspends the context. The night variant and other themes come with their phases.
+  - **Menus:** a tick when a key, pad or `Tab` moves the focus or changes a value, a confirm sound for any screen button however pressed, and one "star" sound per star on the results card.
+- **Alternatives:** `ZZFX.play` for everything (no scheduling, no per-channel volume); a static import (a context before any gesture); playing the views' `cue` events (two sources of truth for what each event sounds like, and no typed check).
+- **Affects:** P2.S12, the views and songs of later phases (a sound in `EVENT_SOUNDS` per new event type; a song per verb in `game-audio.ts`).

@@ -5,6 +5,7 @@
 //
 //   title → street → place card → intro → minigame → results → street (in front of the place)
 import type Phaser from 'phaser';
+import { createGameAudio, type GameAudio, type Scene } from '../audio/game-audio';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../core/balance/difficulty';
 import {
   attemptResult,
@@ -13,6 +14,7 @@ import {
   timeLeft,
   type Attempt,
 } from '../core/framework/attempt';
+import type { SimEvent } from '../core/framework/events';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import { registry } from '../core/framework/registry';
 import type { GameInput } from '../core/game-input';
@@ -126,6 +128,7 @@ export class Session {
   private readonly devices: Devices;
   private readonly touch: TouchControls;
   private readonly hud: Hud;
+  private readonly audio: GameAudio;
   private readonly rotate: RotateNotice;
   private readonly portrait: MediaQueryList | null;
   private held: GameInput = NO_INPUT;
@@ -152,6 +155,9 @@ export class Session {
     this.settings = loadSettings(this.storage, this.env);
     this.i18n = createI18n(this.settings.language);
     this.manager = new ScreenManager(options.root);
+    this.audio = createGameAudio(this.win);
+    this.audio.setVolumes(this.settings.music, this.settings.effects);
+    this.listenToMenus();
 
     const keyboard = createKeyboard(this.win);
     const gamepad = createGamepad();
@@ -174,9 +180,16 @@ export class Session {
 
     const onBlur = (): void => {
       this.pause();
+      this.audio.suspend();
+    };
+    const onFocus = (): void => {
+      this.audio.resume();
     };
     const onHidden = (): void => {
-      if (this.doc.visibilityState === 'hidden') this.pause();
+      if (this.doc.visibilityState === 'hidden') {
+        this.pause();
+        this.audio.suspend();
+      } else this.audio.resume();
     };
     const onOrientation = (): void => {
       this.rotate.setVisible(this.portrait?.matches === true);
@@ -187,11 +200,13 @@ export class Session {
       if (on !== this.settings.fullscreen) this.applySettings({ ...this.settings, fullscreen: on });
     };
     this.win.addEventListener('blur', onBlur);
+    this.win.addEventListener('focus', onFocus);
     this.doc.addEventListener('visibilitychange', onHidden);
     this.doc.addEventListener('fullscreenchange', onFullscreen);
     this.portrait?.addEventListener('change', onOrientation);
     this.cleanup.push(() => {
       this.win.removeEventListener('blur', onBlur);
+      this.win.removeEventListener('focus', onFocus);
       this.doc.removeEventListener('visibilitychange', onHidden);
       this.doc.removeEventListener('fullscreenchange', onFullscreen);
       this.portrait?.removeEventListener('change', onOrientation);
@@ -234,6 +249,47 @@ export class Session {
     this.cleanup = [];
     this.touch.dispose();
     this.hud.dispose();
+    this.audio.dispose();
+  }
+
+  /** What a tester can hear of the game. */
+  audioSummary(): ReturnType<GameAudio['summary']> {
+    return this.audio.summary();
+  }
+
+  /**
+   * A sound for every menu move and confirmation (FR-28): the focus moving under a key or a pad,
+   * a value changing, and any button of a screen being pressed, however it was pressed.
+   */
+  private listenToMenus(): void {
+    this.manager.onMove = () => {
+      this.audio.play('move');
+    };
+    const onClick = (event: Event): void => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-screen] button') !== null) {
+        this.audio.play('confirm');
+      }
+    };
+    // `Tab` moves the focus without the screen manager.
+    const onTab = (event: KeyboardEvent): void => {
+      if (event.code === 'Tab' && this.manager.depth > 0) this.audio.play('move');
+    };
+    this.root.addEventListener('click', onClick, true);
+    this.win.addEventListener('keydown', onTab);
+    this.cleanup.push(() => {
+      this.root.removeEventListener('click', onClick, true);
+      this.win.removeEventListener('keydown', onTab);
+    });
+  }
+
+  /** The music that fits now: none once an attempt has ended, so its jingle is heard. */
+  private musicScene(): Scene {
+    const attempt = this.attempt;
+    if (this.mode !== 'minigame' || attempt === null) return { kind: 'street' };
+    if (attempt.status !== 'running') return { kind: 'silence' };
+    const tension = attempt.def.tension?.(attempt.state) ?? 0;
+    return { kind: 'minigame', verb: attempt.def.verb, tension };
   }
 
   // ---- What the game is doing now ------------------------------------------------------------
@@ -347,6 +403,8 @@ export class Session {
         if (this.manager.current?.id !== 'results' && this.manager.depth === 0) this.showResults();
       }
     }
+
+    this.audio.update(this.musicScene());
 
     this.touch.setVisible(
       this.mode !== 'title' &&
@@ -493,6 +551,7 @@ export class Session {
       source: this.source,
       motion: this.motion,
       onEvent: (event: { type: string; place?: PlaceId }) => {
+        this.audio.events([event]);
         if (event.type === 'enterPlace' && event.place !== undefined) this.enterPlace(event.place);
       },
     });
@@ -543,6 +602,9 @@ export class Session {
       mode: live ? 'live' : 'manual',
       source: this.source,
       motion: this.motion,
+      onEvents: (events: readonly SimEvent[]) => {
+        this.audio.events(events);
+      },
     });
     if (intro) {
       this.manager.push(
@@ -607,6 +669,7 @@ export class Session {
       cans: result.cans,
       cansTotal: result.cansTotal,
     };
+    this.audio.stars(result.stars);
     this.manager.push(
       createResultsScreen({
         i18n: this.i18n,
@@ -695,6 +758,7 @@ export class Session {
     const before = this.settings;
     this.settings = next;
     saveSettings(this.storage, next, this.env);
+    this.audio.setVolumes(next.music, next.effects);
     if (next.language !== before.language) {
       this.i18n.setLanguage(next.language);
       this.doc.documentElement.lang = next.language;

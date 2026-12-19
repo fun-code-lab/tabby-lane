@@ -1,13 +1,13 @@
 # Progress
 
-Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S11 done
+Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S12 done
 
 ## Phases
 | Phase | Status | Done / Total |
 |---|---|---|
 | P0 Scaffolding | DONE | 3/3 |
 | P1 Art spike | DONE | 6/6 |
-| P2 Vertical slice | IN_PROGRESS | 11/13 |
+| P2 Vertical slice | IN_PROGRESS | 12/13 |
 | P3 MVP | TODO | 0/12 |
 | P4 Extras | TODO | 0/14 |
 | P5 Den and finale | TODO | 0/5 |
@@ -35,7 +35,7 @@ Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S11 done
 | P2.S9 | Storage, save, settings, progress and gates | DONE | P2.S5 | 14/14 | New: src/platform/{storage,settings,save-store}.ts, src/core/progress/{progress,wallet}.ts, src/core/street/{gates,places}.ts, each with tests (storage 3, save-store 3, settings 3, progress 2, wallet 1, gates 2; all 5 listed tests included); whole suite 203/203. Verified: lint, typecheck, test, build. Probe file using localStorage in src/app failed lint (no-restricted-globals), then removed. No browser code drawn; E2E not run. |
 | P2.S10 | The street | DONE | P2.S8, P2.S9 | 31/31 | New: core/street/street.ts (+ balance/street.ts, `x` and `placesOnStreet` in places.ts, `placeStatus` in gates.ts), art (sprites/street.ts, tiles/street.ts 960×270 five layers, rigs/laundry.ts), render/street-scene.ts and street-cues.ts, hook `startStreet`, `?street`. Unit 24 new (street 7 incl. the 2 listed, places 2 incl. the listed one, gates 1, street-cues 4, art/tiles/street 8, tests/street-geometry 2) + E2E `street.spec.ts` 3 × 3 browsers (incl. `walks to the lobby door and enters`); whole unit suite 227/227. Verified: lint, typecheck, test, test:slow, build, check:release, art:check (23 sheets, 2 tilesets, 2 tilemaps, 2 rigs), npm run e2e (51/54 first full run: art-preview `shows every cat animation` chromium timed out under load, touch.spec mobile flaked, street.spec slow first version fixed to step in chunks; art-preview, touch and box-trip pass alone; lobby 57.9 fps). Screenshots looked at: day street readable, paw markers on open places, padlock (different shape) on the locked ones, laundry swaying, lit windows. Choices in DECISIONS #38 (incl. lazy tilemap textures). Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect). |
 | P2.S11 | Screens, flow, HUD, languages and the E2E hook | DONE | P2.S4, P2.S10 | 40/40 | New: src/i18n (en, es), src/ui (dom, focus, screen-manager, menu-keys, hud, screens/*), src/app/session.ts + app.ts, e2e-hook.ts over the Session, `paused`/`restart(difficulty)` on the scenes, `progress?` on MinigameDef; dev dep @axe-core/playwright. Unit 40 new (whole suite 267/267). E2E: menus, a11y, minigame-frame specs, street locked gate, touch additions (whole E2E 93/93). Verified with Node 22.24.0: lint, typecheck, test, test:coverage (266/266, timing test excluded by design; all files 99.4 % lines), test:slow, art:check, build, e2e (lobby 60 fps), check:release. Screenshots of every screen looked at (desktop 1366×768, phone, 640×360), which found the layout bugs fixed here. Choices in DECISIONS #39, #40. Re-verified after the earlier stop with Node 22.24.0 on the PATH: lint, typecheck, test 267/267, test:slow, art:check, build, e2e 93/93, check:release. HOST: needs Node >=22.12 (`engines`); `npm test` does not start on 20.9.0. Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect; restored). |
-| P2.S12 | Sound effects and music | TODO | P2.S11 | — | |
+| P2.S12 | Sound effects and music | DONE | P2.S11 | 8/8 | New: src/audio (sfx, sequencer, music, output, game-audio, params, songs/street-day, songs/stealth, zzfx.d.ts), runtime dep zzfx 1.4.0 (MIT), `tension?` on MinigameDef, `onEvents` on MinigameScene, `onMove` on ScreenManager, hook `state().audio`. Unit 8 new (sfx 2 and sequencer 1 are the 3 listed; sequencer +2, output 2, tests/audio-cues 1; whole suite 275/275) + E2E `audio.spec.ts` in 3 browsers (no AudioContext before the first key, then running; street and stealth songs; whole E2E 96/96). Verified: lint, typecheck, test, test:slow, art:check, build, e2e, check:release. Not checked: how it sounds (no listening possible; levels and tunes need a human ear). Choices in DECISIONS #41. Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect; restored). |
 | P2.S13 | Slice polish and regression baseline | TODO | P2.S12 | — | |
 | P3.S1 | Longer street and new places | TODO | P2.S13 | — | |
 | P3.S2 | Kitchen Chaos: core | TODO | P2.S13 | — | |

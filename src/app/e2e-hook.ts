@@ -40,6 +40,8 @@ export interface HookState {
   /** The saved progress in short: minigames cleared, cans earned, the place last entered. */
   progress: { cleared: number; cans: number; lastPlace: PlaceId | null };
   settings: Settings;
+  /** The audio context (`none` before the first gesture) and the music playing. */
+  audio: ReturnType<Session['audioSummary']>;
   /** What a test may want to know about a running `box-trip` (positions, phase, cover). */
   boxTrip: {
     catX: number;
@@ -144,6 +146,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         result: null,
         progress: session.progressSummary(),
         settings: session.settings,
+        audio: session.audioSummary(),
         boxTrip: null,
         street: null,
       };

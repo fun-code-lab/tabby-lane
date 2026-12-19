@@ -326,6 +326,11 @@ export function boxTripResult(s: BoxTripState): AttemptResult {
 }
 
 /** How far the cat is along the lobby, from the door to the lift (the HUD's goal bar). */
+/** The fullest detection meter of the watchers in the lobby, 0..1. */
+export function boxTripTension(s: BoxTripState): number {
+  return s.watchers.reduce((top, w) => (w.present ? Math.max(top, w.meter.level) : top), 0);
+}
+
 export function boxTripProgress(s: BoxTripState): number {
   if (s.phase === 'cleared') return 1;
   const along = (catFeetX(s.cat) - START_X) / (LIFT_ENTRY_X - START_X);

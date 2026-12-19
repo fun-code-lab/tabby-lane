@@ -47,6 +47,8 @@ export interface MinigameSceneData<S> {
   /** The player's input for one step (live mode). */
   readonly source?: () => GameInput;
   readonly motion?: MotionSettings;
+  /** Told what happened in every step (the audio, through the session). */
+  readonly onEvents?: (events: readonly SimEvent[]) => void;
 }
 
 export const MINIGAME_SCENE_KEY = 'minigame';
@@ -120,6 +122,7 @@ export class MinigameScene<S = unknown> extends SceneBase {
     const events = stepAttempt(attempt, input);
     this.lastEvents = events;
     this.view?.handle(events, attempt.state, this.clockMs);
+    this.config?.onEvents?.(events);
     return events;
   }
 

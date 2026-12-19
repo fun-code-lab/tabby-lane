@@ -89,6 +89,8 @@ export interface MinigameDef<S, Id extends string = MinigameId> {
    * share of the time limit that has passed.
    */
   progress?(state: S): number;
+  /** How close the danger is, from 0 to 1, for the music. Optional: without it the music is steady. */
+  tension?(state: S): number;
   /** Stable hash of the state, for determinism and golden tests. */
   hash(state: S): string;
 }

@@ -28,6 +28,9 @@ export class ScreenManager {
   /** Called after the top screen changes (a screen opened or closed). */
   onChange: ((top: Screen | null) => void) | null = null;
 
+  /** Called when a menu press moves the focus or changes a value. */
+  onMove: (() => void) | null = null;
+
   constructor(private readonly root: HTMLElement) {}
 
   get depth(): number {
@@ -139,9 +142,14 @@ export class ScreenManager {
         focused !== null &&
         entry.screen.horizontal?.(button === 'left' ? -1 : 1, focused) === true
       ) {
+        this.onMove?.();
         return true;
       }
-      nextFocus(entry.element, focused, button)?.focus();
+      const next = nextFocus(entry.element, focused, button);
+      if (next !== null && next !== focused) {
+        next.focus();
+        this.onMove?.();
+      }
     }
     return true;
   }

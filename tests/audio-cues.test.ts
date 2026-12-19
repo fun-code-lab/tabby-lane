@@ -1,0 +1,19 @@
+// The views name a sound in each cue and the audio layer maps each event type to one; neither
+// may import the other (SPEC §6.2), so this pins that they say the same.
+import { describe, expect, it } from 'vitest';
+import { ENDED_SOUNDS, EVENT_SOUNDS } from '../src/audio/sfx';
+import { STREET_CUES } from '../src/render/street-cues';
+import { BOX_TRIP_CUES, cueFor } from '../src/render/views/box-trip';
+
+describe('audio and cues', () => {
+  it('every cue names the sound its event plays', () => {
+    for (const cues of [BOX_TRIP_CUES, STREET_CUES]) {
+      for (const [type, cue] of Object.entries(cues)) {
+        expect(cue.sound, type).toBe(EVENT_SOUNDS[type as keyof typeof EVENT_SOUNDS]);
+      }
+    }
+    for (const [status, sound] of Object.entries(ENDED_SOUNDS)) {
+      expect(cueFor({ type: 'attemptEnded', status } as never)?.sound, status).toBe(sound);
+    }
+  });
+});
