@@ -6,7 +6,7 @@ export const SCREEN_W = 480;
 export const STREET_H = 270;
 
 /** Screens of street in this build: 2 in P2, 4 in P3, 7 in P4–P5 (SPEC §7.4). */
-export const STREET_SCREENS = 2;
+export const STREET_SCREENS = 4;
 export const STREET_W = STREET_SCREENS * SCREEN_W;
 
 /** The feet line of the cat on the pavement (the same line as the lobby floor). */
@@ -18,7 +18,7 @@ export const START_X = 48;
 export const PLACE_REACH = 20;
 
 /** Pigeons on the pavement. They hop off when the cat comes this close. */
-export const PIGEON_COUNT = 6;
+export const PIGEON_COUNT = 12;
 export const PIGEON_SCARE_RADIUS = 56;
 /** Steps a flight lasts and how high it peaks. */
 export const PIGEON_FLY_STEPS = 36;
@@ -34,7 +34,7 @@ export const PIGEON_LINE_STEP = 6;
 export const PIGEON_LINES = 3;
 
 /** Windows that switch their light now and then (their places are in the street art). */
-export const LIT_WINDOWS = 8;
+export const LIT_WINDOWS = 12;
 /** A window keeps its light on or off for this many steps, plus up to the range. */
 export const WINDOW_TOGGLE_MIN = 600;
 export const WINDOW_TOGGLE_RANGE = 1800;

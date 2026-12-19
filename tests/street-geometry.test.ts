@@ -32,7 +32,9 @@ describe('street geometry', () => {
 
     // The art draws exactly the places this street has, at the same x.
     const places = placesOnStreet(STREET_W);
-    expect(STREET_FRONTS.map((f) => [f.place, f.x])).toEqual(places.map((p) => [p.id, p.x]));
+    const drawn = new Map(STREET_FRONTS.map((f) => [f.place, f.x]));
+    expect(drawn).toEqual(new Map(places.map((p) => [p.id, p.x])));
+    expect(STREET_FRONTS).toHaveLength(places.length);
 
     // The cat starts left of the first place and out of its reach.
     expect(START_X).toBeLessThan((places[0]?.x ?? 0) - PLACE_REACH);

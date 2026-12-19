@@ -39,7 +39,7 @@ const at = (layer: readonly number[], col: number, row: number): number =>
   layer[row * STREET_COLS + col] ?? NO_TILE;
 
 describe('street background', () => {
-  it('the layers cover 960×270 and use only tiles of the tileset, all of them', () => {
+  it('the layers cover 1920×270 and use only tiles of the tileset, all of them', () => {
     expect(streetMap.tileset).toBe(streetTiles.id);
     expect(streetMap.width * TILE_SIZE).toBe(STREET_WIDTH);
     expect(streetMap.height * TILE_SIZE).toBeGreaterThanOrEqual(STREET_HEIGHT);
@@ -84,7 +84,14 @@ describe('street background', () => {
   });
 
   it('draws every place on its front: a door or a window above its marker, the lid on the pavement', () => {
-    expect(STREET_FRONTS.map((f) => f.place)).toEqual(['lobby-door', 'kitchen-window', 'manhole']);
+    expect(STREET_FRONTS.map((f) => f.place)).toEqual([
+      'lobby-door',
+      'kitchen-window',
+      'manhole',
+      'courtyard-gate',
+      'bedroom-window',
+      'hallway-cat-flap',
+    ]);
     for (const front of STREET_FRONTS) {
       const col = Math.floor(front.x / TILE_SIZE);
       if (front.kind === 'manhole') {

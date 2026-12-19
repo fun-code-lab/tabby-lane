@@ -24,8 +24,9 @@ export type Recipe =
     };
 
 /**
- * A walk through the P2 street: enter the lobby door, walk on (pigeons hop off), jump and crouch,
- * enter the manhole, come back to the kitchen window. Long enough for windows to change.
+ * A walk through the whole street: enter the lobby door, walk on (pigeons hop off), jump and crouch,
+ * enter the manhole, the
+ * courtyard gate and the bedroom window, come back to the cat flap and the kitchen window. Long enough for windows to change.
  */
 const STREET_WALK: Script = script()
   .wait(30)
@@ -41,8 +42,16 @@ const STREET_WALK: Script = script()
   .wait(400)
   .tap('action', 20)
   .hold(['right', 'jump'], 30)
-  .hold('right', 240)
-  .hold('left', 334)
+  .hold('right', 210)
+  .wait(20)
+  .tap('action', 20)
+  .hold('right', 300)
+  .wait(20)
+  .tap('action', 20)
+  .hold('left', 665)
+  .wait(20)
+  .tap('action', 20)
+  .hold('left', 80)
   .wait(20)
   .tap('action', 20)
   .tap('jump', 40)

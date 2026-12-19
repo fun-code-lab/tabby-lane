@@ -1,4 +1,4 @@
-// The street background (P2.S10, FR-3, FR-29): two screens (960×270) of a calm street by day, made
+// The street background (P2.S10, P3.S1, FR-3, FR-29): four screens (1920×270) of a calm street by day, made
 // of one 16×16 tileset and one tilemap of five layers, plus the tables of where things stand.
 // Pieces are painted on a character grid with `Painter`, cut into tiles and de-duplicated, as in
 // the lobby (`lobby.ts`); backgrounds have no outline (docs/art-style.md).
@@ -25,8 +25,8 @@ import {
 } from '../format';
 import { windowPiece } from '../sprites/street';
 
-/** Street size in pixels (two screens of 480 × 270) and in tiles. */
-export const STREET_WIDTH = 960;
+/** Street size in pixels (four screens of 480 × 270) and in tiles. */
+export const STREET_WIDTH = 1920;
 export const STREET_HEIGHT = 270;
 export const STREET_COLS = STREET_WIDTH / TILE_SIZE;
 /** 17 rows of 16 px = 272 ≥ 270: the last two pixel rows are cropped by the 270 px screen. */
@@ -152,11 +152,18 @@ interface Building {
   readonly top: number;
 }
 
-/** The apartment building (lobby), the gap with the laundry line, the house, the long block. */
+/**
+ * Screens 1–2: the apartment building (lobby), the gap with the laundry line, house 1 and the long
+ * block. Screens 3–4: the courtyard wall, a brick block, house 2 and the last building.
+ */
 const BUILDINGS: readonly Building[] = [
   { style: BRICK, from: 0, to: 18, top: 3 },
   { style: SLATE, from: 22, to: 38, top: 5 },
-  { style: OLIVE, from: 38, to: STREET_COLS, top: 2 },
+  { style: OLIVE, from: 38, to: 60, top: 2 },
+  { style: BRICK, from: 62, to: 80, top: 9 },
+  { style: BRICK, from: 82, to: 93, top: 4 },
+  { style: SLATE, from: 94, to: 114, top: 4 },
+  { style: OLIVE, from: 116, to: STREET_COLS, top: 3 },
 ];
 
 /** The 32×32 dark window and its static copies (the lit ones are sprites). */
@@ -206,6 +213,73 @@ const HOUSE_DOOR = piece(32, 48, (p) => {
   p.rect(5, 5, 22, 10, 'o').rect(5, 5, 22, 3, 'p').rect(15, 5, 2, 10, 'm');
   p.rect(6, 19, 20, 27, 'k').box(5, 18, 22, 29, 'm').hline(6, 19, 20, 'l').vline(6, 19, 27, 'l');
   p.rect(22, 32, 3, 3, 'f');
+});
+
+/** House 1's door with the hallway cat flap (32×48): a big lit flap in a mustard frame. */
+const CAT_FLAP_DOOR = piece(32, 48, (p) => {
+  p.rect(0, 0, 32, 48, 'm').box(0, 0, 32, 48, '2').hline(1, 1, 30, 'n').vline(1, 1, 46, 'n');
+  p.rect(5, 5, 22, 10, 'o').rect(5, 5, 22, 3, 'p').rect(15, 5, 2, 10, 'm');
+  p.rect(24, 21, 3, 3, 'f');
+  // The flap: cat-sized, arched, with the warm hallway showing round its swinging panel.
+  p.ellipse(6, 23, 20, 14, 'f').rect(6, 30, 20, 16, 'f');
+  p.ellipse(8, 25, 16, 12, '2').rect(8, 31, 16, 13, '2');
+  p.rect(9, 31, 14, 11, 'v').rect(10, 33, 12, 9, '8').hline(10, 33, 12, '9');
+  // A paw on the panel.
+  p.rect(14, 38, 4, 3, '2').px(12, 36, '2').px(14, 35, '2').px(17, 35, '2').px(19, 36, '2');
+});
+
+/**
+ * The courtyard gate (64×80): two stone pillars with ball caps and an arched iron gate, the green
+ * courtyard showing between the bars.
+ */
+const COURTYARD_GATE = piece(64, 80, (p) => {
+  // The garden behind the arch.
+  p.ellipse(10, 8, 44, 32, 'r').rect(10, 24, 44, 56, 'r');
+  p.ellipse(13, 28, 18, 16, 'j').ellipse(34, 34, 18, 18, 'j').rect(10, 62, 44, 18, 'n');
+  p.rect(26, 62, 12, 18, 'q');
+  // The bars: light iron, so the gate reads against the leaves.
+  for (let x = 13; x < 52; x += 6) p.vline(x, 18, 60, '9').vline(x + 1, 18, 60, '7');
+  p.hline(10, 24, 44, '9').hline(10, 25, 44, '7').hline(10, 68, 44, '9').hline(10, 69, 44, '7');
+  p.vline(31, 10, 70, '2').vline(32, 10, 70, '2').rect(27, 44, 3, 4, 'f');
+  for (let x = 13; x < 52; x += 6) p.rect(x, 16, 2, 2, 'f');
+  // The pillars.
+  for (const x of [0, 52]) {
+    p.rect(x, 16, 12, 64, '8')
+      .rect(x, 16, 3, 64, '9')
+      .rect(x + 9, 16, 3, 64, '7');
+    for (let y = 28; y < 80; y += 12) p.hline(x, y, 12, '7');
+    p.rect(x, 12, 12, 5, '9')
+      .hline(x, 16, 12, '7')
+      .ellipse(x + 2, 2, 8, 10, '9');
+    p.hline(x, 79, 12, '2');
+  }
+});
+
+/** A tree behind the courtyard wall (80×80): only its crown shows over the top. */
+const TREE = piece(80, 80, (p) => {
+  p.rect(36, 56, 8, 24, 'm');
+  p.ellipse(6, 20, 44, 44, 'r').ellipse(30, 14, 46, 48, 'r').ellipse(18, 2, 40, 40, 'r');
+  p.ellipse(22, 8, 20, 14, 'j').ellipse(44, 22, 18, 12, 'j').ellipse(12, 28, 18, 14, 'j');
+  p.ellipse(32, 40, 16, 10, 'j');
+});
+
+/**
+ * House 2's bedroom window (48×64): open purple curtains, a warm lamp, and a made bed with its
+ * pillow behind the glass.
+ */
+const BEDROOM_WINDOW = piece(48, 64, (p) => {
+  p.rect(0, 0, 48, 56, 'u').box(0, 0, 48, 56, '2');
+  p.rect(4, 4, 40, 48, 'v').rect(4, 30, 40, 22, 'f');
+  // The bed: headboard, pillow and blanket.
+  p.rect(10, 30, 4, 22, 'm').rect(14, 36, 12, 7, 'u').hline(14, 42, 12, '9');
+  p.rect(14, 43, 26, 9, 'h').hline(14, 43, 26, 'u');
+  // The lamp.
+  p.rect(30, 22, 8, 6, 'u').rect(33, 28, 2, 8, '2');
+  // The curtains, tied back, and the rail.
+  p.rect(4, 4, 8, 48, 'i').rect(36, 4, 8, 48, 'i').rect(4, 4, 40, 6, 'i');
+  p.vline(7, 10, 42, '2').vline(40, 10, 42, '2').rect(4, 30, 8, 3, 'f').rect(36, 30, 8, 3, 'f');
+  // The sill, with a ledge a cat could use.
+  p.rect(0, 56, 48, 8, '9').hline(0, 56, 48, 'u').hline(0, 63, 48, '2');
 });
 
 /** A roll-up shutter (96×48): grey slats with a handle, closed for the day. */
@@ -260,7 +334,7 @@ function buildWorld(layer: number[]): void {
     put(WINDOW, col, row);
   }
   put(KITCHEN_WINDOW, 25, 8);
-  put(HOUSE_DOOR, 33, 10);
+  put(CAT_FLAP_DOOR, 33, 10);
   put(CHIMNEY, 36, 2);
   // Long block: windows, the shutter and a door.
   for (const col of [41, 53]) put(WINDOW, col, 3);
@@ -268,6 +342,34 @@ function buildWorld(layer: number[]): void {
   put(WINDOW, 41, 9);
   put(SHUTTER, 44, 10);
   put(HOUSE_DOOR, 54, 10);
+  // The courtyard: tree crowns over the garden wall (the wall's cap row stays), then the gate.
+  put(TREE, 63, 4);
+  put(TREE, 74, 4);
+  put(COURTYARD_GATE, 68, 8);
+  // Brick block.
+  for (const [col, row] of [
+    [84, 6],
+    [89, 6],
+    [84, 9],
+    [89, 9],
+  ] as const) {
+    put(WINDOW, col, row);
+  }
+  // House 2: the bedroom window, windows, a door, the chimney.
+  for (const [col, row] of [
+    [96, 6],
+    [104, 6],
+    [110, 6],
+    [104, 9],
+  ] as const) {
+    put(WINDOW, col, row);
+  }
+  put(BEDROOM_WINDOW, 99, 8);
+  put(HOUSE_DOOR, 108, 10);
+  put(CHIMNEY, 111, 1);
+  // The last building.
+  put(WINDOW, 117, 5);
+  put(WINDOW, 117, 8);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -304,12 +406,14 @@ const MANHOLE = piece(32, 16, (p) => {
   p.hline(8, 4, 8, '9').hline(6, 6, 3, '9');
 });
 
+const DRAIN_COLS: ReadonlySet<number> = new Set([5, 40, 76, 106]);
+
 function buildPavement(layer: number[]): void {
   for (let col = 0; col < STREET_COLS; col++) {
     for (let row = SIDEWALK_ROW; row < STREET_ROWS - 1; row++) {
       layer[row * STREET_COLS + col] = slab(row, row === SIDEWALK_ROW);
     }
-    layer[(STREET_ROWS - 1) * STREET_COLS + col] = col === 5 || col === 40 ? DRAIN : KERB;
+    layer[(STREET_ROWS - 1) * STREET_COLS + col] = DRAIN_COLS.has(col) ? DRAIN : KERB;
   }
 }
 
@@ -342,13 +446,18 @@ const SKY_DAY = paintFrame(STREET_WIDTH, STREET_ROWS * TILE_SIZE, (p) => {
   cloud(p, 470, 20, 62);
   cloud(p, 690, 62, 50);
   cloud(p, 860, 30, 48);
+  cloud(p, 1010, 46, 58);
+  cloud(p, 1210, 18, 46);
+  cloud(p, 1400, 60, 52);
+  cloud(p, 1600, 26, 60);
+  cloud(p, 1810, 52, 44);
 });
 
 const SKY_NIGHT = paintFrame(STREET_WIDTH, STREET_ROWS * TILE_SIZE, (p) => {
   p.rect(0, 0, STREET_WIDTH, 112, 'o').rect(0, 112, STREET_WIDTH, 160, 'p');
   for (let x = 0; x < STREET_WIDTH; x += 32) p.rect(x, 104, 16, 8, 'p');
   const next = lcg(7);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 120; i++) {
     const x = next() % STREET_WIDTH;
     const y = next() % 100;
     p.rect(x, y, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1, 'u');
@@ -379,7 +488,11 @@ const SKYLINE_BLOCKS: readonly (readonly [x: number, w: number, top: number])[] 
 ];
 
 const SKYLINE = paintFrame(STREET_WIDTH, STREET_ROWS * TILE_SIZE, (p) => {
-  for (const [x, w, top] of SKYLINE_BLOCKS) {
+  // The same row of blocks, again for the second half of the street.
+  const blocks = [0, 960].flatMap((dx) =>
+    SKYLINE_BLOCKS.map(([x, w, top]) => [x + dx, w, top] as const),
+  );
+  for (const [x, w, top] of blocks) {
     p.rect(x, top, w, STREET_ROWS * TILE_SIZE - top, 'r').rect(x + w - 6, top, 6, 272 - top, 'p');
     p.rect(x, top, w, 3, 'p');
     for (let wy = top + 10; wy < 190; wy += 14) {
@@ -440,7 +553,7 @@ const ROPE_COL = 18;
 const ROPE_ROW = 6;
 const MANHOLE_COL = 45;
 const MANHOLE_ROW = 15;
-export const POLE_COLS = [15, 57] as const;
+export const POLE_COLS = [15, 57, 86, 114] as const;
 const POLE_ROW = 4;
 
 function sliced(frame: Frame): number[] {
@@ -498,6 +611,9 @@ export const STREET_FRONTS: readonly StreetFront[] = [
   { place: 'lobby-door', kind: 'door', x: 144, markerY: 138 },
   { place: 'kitchen-window', kind: 'window', x: 416, markerY: 122 },
   { place: 'manhole', kind: 'manhole', x: 736, markerY: 204 },
+  { place: 'courtyard-gate', kind: 'door', x: 1120, markerY: 126 },
+  { place: 'bedroom-window', kind: 'window', x: 1608, markerY: 126 },
+  { place: 'hallway-cat-flap', kind: 'door', x: 544, markerY: 156 },
 ];
 
 /** The windows that light up and go dark: the top-left corner of each 32×32 window, in pixels. */
@@ -510,6 +626,10 @@ export const STREET_WINDOWS: readonly { readonly x: number; readonly y: number }
   [31, 6],
   [41, 3],
   [53, 3],
+  [84, 6],
+  [89, 9],
+  [96, 6],
+  [110, 6],
 ].map(([col, row]) => ({ x: (col ?? 0) * TILE_SIZE, y: (row ?? 0) * TILE_SIZE }));
 
 /** Where the laundry rig stands: the rope's left end. */
@@ -528,7 +648,12 @@ export interface StreetProp {
 export const STREET_PROPS: readonly StreetProp[] = [
   { sheet: 'bench', x: 64, y: 222 },
   { sheet: 'bins', x: 232, y: 222 },
-  { sheet: 'bins', x: 566, y: 222 },
+  { sheet: 'bins', x: 598, y: 222 },
   { sheet: 'bench', x: 648, y: 222 },
   { sheet: 'bench', x: 890, y: 222 },
+  { sheet: 'bench', x: 1016, y: 222 },
+  { sheet: 'bins', x: 1296, y: 222 },
+  { sheet: 'bench', x: 1480, y: 222 },
+  { sheet: 'bins', x: 1680, y: 222 },
+  { sheet: 'bench', x: 1870, y: 222 },
 ];

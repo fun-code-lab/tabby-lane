@@ -98,6 +98,8 @@ export interface E2eHook {
   restart(): void;
   /** Erases the save and goes back to the title screen. */
   resetSave(): void;
+  /** Replaces the save with one that has exactly `cleared` cleared, and stores it. */
+  writeSave(cleared: readonly MinigameId[]): void;
   /** Keeps the intro card open until the player dismisses it (so a test can look at it). */
   holdIntro(hold: boolean): void;
 }
@@ -209,6 +211,9 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
     },
     resetSave() {
       session.resetSave();
+    },
+    writeSave(cleared) {
+      session.writeCleared(cleared);
     },
     holdIntro(hold) {
       session.holdIntro = hold;

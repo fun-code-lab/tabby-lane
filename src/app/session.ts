@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 import { createGameAudio, type GameAudio, type Scene } from '../audio/game-audio';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../core/balance/difficulty';
+import { catFeetX } from '../core/cat/controller';
 import {
   attemptResult,
   createAttempt,
@@ -19,7 +20,7 @@ import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import { registry } from '../core/framework/registry';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
-import { bestOf, recordResult, type SaveV1 } from '../core/progress/progress';
+import { bestOf, newSave, recordResult, type SaveV1 } from '../core/progress/progress';
 import { cansEarned } from '../core/progress/wallet';
 import { placeStatus } from '../core/street/gates';
 import { PLACES, placeById, placesOnStreet, type PlaceId } from '../core/street/places';
@@ -286,7 +287,9 @@ export class Session {
   /** The music that fits now: none once an attempt has ended, so its jingle is heard. */
   private musicScene(): Scene {
     const attempt = this.attempt;
-    if (this.mode !== 'minigame' || attempt === null) return { kind: 'street' };
+    if (this.mode !== 'minigame' || attempt === null) {
+      return { kind: 'street', catX: this.street === null ? undefined : catFeetX(this.street.cat) };
+    }
     if (attempt.status !== 'running') return { kind: 'silence' };
     const tension = attempt.def.tension?.(attempt.state) ?? 0;
     return { kind: 'minigame', verb: attempt.def.verb, tension };
@@ -517,6 +520,16 @@ export class Session {
     this.entered = [];
     this.place = null;
     this.showTitle();
+  }
+
+  /** The hook's "write a save": `ids` cleared on the default level, stored like a real result. */
+  writeCleared(ids: readonly MinigameId[]): void {
+    const clear = { cleared: true, cans: 0, cansTotal: 3, mastery: false, steps: 1, score: 0 };
+    this.save = ids.reduce(
+      (save, id) => recordResult(save, id, DEFAULT_DIFFICULTY, clear),
+      newSave(),
+    );
+    this.persist();
   }
 
   private showNotice(kind: NoticeKind): void {

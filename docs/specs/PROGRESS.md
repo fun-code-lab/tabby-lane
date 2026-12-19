@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S13 done (P2 complete)
+Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P3.S1 done
 
 ## Phases
 | Phase | Status | Done / Total |
@@ -8,7 +8,7 @@ Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S13 done (P2 com
 | P0 Scaffolding | DONE | 3/3 |
 | P1 Art spike | DONE | 6/6 |
 | P2 Vertical slice | DONE | 13/13 |
-| P3 MVP | TODO | 0/12 |
+| P3 MVP | IN_PROGRESS | 1/12 |
 | P4 Extras | TODO | 0/14 |
 | P5 Den and finale | TODO | 0/5 |
 
@@ -37,7 +37,7 @@ Last updated: 2026-12-19 by Claude Code (claude-sonnet-5-5), P2.S13 done (P2 com
 | P2.S11 | Screens, flow, HUD, languages and the E2E hook | DONE | P2.S4, P2.S10 | 40/40 | New: src/i18n (en, es), src/ui (dom, focus, screen-manager, menu-keys, hud, screens/*), src/app/session.ts + app.ts, e2e-hook.ts over the Session, `paused`/`restart(difficulty)` on the scenes, `progress?` on MinigameDef; dev dep @axe-core/playwright. Unit 40 new (whole suite 267/267). E2E: menus, a11y, minigame-frame specs, street locked gate, touch additions (whole E2E 93/93). Verified with Node 22.24.0: lint, typecheck, test, test:coverage (266/266, timing test excluded by design; all files 99.4 % lines), test:slow, art:check, build, e2e (lobby 60 fps), check:release. Screenshots of every screen looked at (desktop 1366×768, phone, 640×360), which found the layout bugs fixed here. Choices in DECISIONS #39, #40. Re-verified after the earlier stop with Node 22.24.0 on the PATH: lint, typecheck, test 267/267, test:slow, art:check, build, e2e 93/93, check:release. HOST: needs Node >=22.12 (`engines`); `npm test` does not start on 20.9.0. Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect; restored). |
 | P2.S12 | Sound effects and music | DONE | P2.S11 | 8/8 | New: src/audio (sfx, sequencer, music, output, game-audio, params, songs/street-day, songs/stealth, zzfx.d.ts), runtime dep zzfx 1.4.0 (MIT), `tension?` on MinigameDef, `onEvents` on MinigameScene, `onMove` on ScreenManager, hook `state().audio`. Unit 8 new (sfx 2 and sequencer 1 are the 3 listed; sequencer +2, output 2, tests/audio-cues 1; whole suite 275/275) + E2E `audio.spec.ts` in 3 browsers (no AudioContext before the first key, then running; street and stealth songs; whole E2E 96/96). Verified: lint, typecheck, test, test:slow, art:check, build, e2e, check:release. Not checked: how it sounds (no listening possible; levels and tunes need a human ear). Choices in DECISIONS #41. Running E2E rewrites docs/art-review/lobby-demo-*.png (pre-existing side effect; restored). |
 | P2.S13 | Slice polish and regression baseline | DONE | P2.S12 | 5/5 | New: tests/golden (format, recipes, 4 runs: box-trip × 3 difficulties, street), scripts/golden-update.ts + `golden:update`, tests/determinism.int.test.ts, box-trip step budget in tests/performance.int.test.ts, e2e determinism and save specs, README "How to play". Unit 5 new (golden 2, golden-update 1, determinism 1, performance 1; whole suite 280/280). E2E 3 new tests × 3 browsers (determinism, save, centred lone menu button; whole E2E 105/105). Screenshot polish: a lone last button in two-column menus is now centred (test in menus.spec, failed before the fix). Coverage runs get a 30 s timeout (DECISIONS #43); golden design in #42. Phase gate run on a clean copy of the working tree with Node 22.24.0: npm ci, lint, typecheck, test, test:coverage (99.3 % lines), test:slow, art:check, build, e2e (lobby 59.8 fps), check:release. HOST: run `npm ci` with Node >=22.12; under 20.9 it skips the bundler binary and tests do not start. |
-| P3.S1 | Longer street and new places | TODO | P2.S13 | — | |
+| P3.S1 | Longer street and new places | DONE | P2.S13 | 2/2 | 4-screen street (1920 px): courtyard gate, bedroom window, hallway cat flap, evening music, hook `writeSave`. New: places test, e2e `clearing minigames opens places by count`, game-audio.test.ts; whole suite 282/282, e2e 108/108 (then `street.spec.ts` 15/15 after moving one bins prop), lint, typecheck, test:slow, art:check, build, check:release. Screenshots of the new places looked at. Choices and updated 2-screen expectations in DECISIONS #44. Not checked: how the evening song sounds. |
 | P3.S2 | Kitchen Chaos: core | TODO | P2.S13 | — | |
 | P3.S3 | Kitchen Chaos: view and art | TODO | P3.S2, P3.S1 | — | |
 | P3.S4 | Kitten Daycare: core | TODO | P2.S13 | — | |

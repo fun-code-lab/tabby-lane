@@ -8,6 +8,7 @@ import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
+import { streetEvening } from './songs/street-evening';
 
 /** The music of each family of minigames; later phases add theirs. */
 const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = { sneak: stealth };
@@ -15,13 +16,20 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = { sneak: stealth };
 /** Above this tension the music slows down. */
 export const TENSE_LEVEL = 0.5;
 export const TENSE_TEMPO = 0.75;
+/**
+ * East of this x (px) the street plays its evening variant. The song changes only after the cat is
+ * the margin past it, so standing on the line does not restart the music over and over.
+ */
+export const EVENING_X = 960;
+export const EVENING_MARGIN = 48;
 /** Seconds between the star sounds of the results card. */
 const STAR_GAP = 0.25;
 
 const GESTURES = ['keydown', 'pointerdown', 'pointerup', 'touchend'] as const;
 
 export type Scene =
-  | { readonly kind: 'street' }
+  /** `catX` picks the variant; without it (the title screen) the day theme plays. */
+  | { readonly kind: 'street'; readonly catX?: number }
   | { readonly kind: 'minigame'; readonly verb: Verb; readonly tension: number }
   | { readonly kind: 'silence' };
 
@@ -35,7 +43,10 @@ export interface GameAudio {
   suspend(): void;
   resume(): void;
   /** For tests. */
-  summary(): { context: AudioOutput['state']; song: 'street-day' | 'stealth' | null };
+  summary(): {
+    context: AudioOutput['state'];
+    song: 'street-day' | 'street-evening' | 'stealth' | null;
+  };
   dispose(): void;
 }
 
@@ -46,6 +57,13 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
     output.unlock();
   };
   for (const type of GESTURES) win.addEventListener(type, unlock, true);
+  let evening = false;
+  const streetSong = (catX: number | undefined): Song => {
+    if (catX === undefined) evening = false;
+    else if (catX > EVENING_X + EVENING_MARGIN) evening = true;
+    else if (catX < EVENING_X - EVENING_MARGIN) evening = false;
+    return evening ? streetEvening : streetDay;
+  };
 
   return {
     play(name) {
@@ -59,7 +77,7 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
     },
     update(scene) {
       if (scene.kind === 'silence') music.update(null);
-      else if (scene.kind === 'street') music.update(streetDay);
+      else if (scene.kind === 'street') music.update(streetSong(scene.catX));
       else {
         const tempo = scene.tension > TENSE_LEVEL ? TENSE_TEMPO : 1;
         music.update(VERB_SONGS[scene.verb] ?? null, tempo);
@@ -78,7 +96,14 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       const { song } = music;
       return {
         context: output.state,
-        song: song === streetDay ? 'street-day' : song === stealth ? 'stealth' : null,
+        song:
+          song === streetDay
+            ? 'street-day'
+            : song === streetEvening
+              ? 'street-evening'
+              : song === stealth
+                ? 'stealth'
+                : null,
       };
     },
     dispose() {

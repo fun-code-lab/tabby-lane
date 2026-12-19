@@ -392,3 +392,16 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** `vitest.config.ts` sets `testTimeout: 30_000` for coverage runs only. `npm test` keeps 5 s; no assertion or budget changes.
 - **Alternatives:** fewer seeds or fewer compared steps (weaker tests); a timeout on each slow test (every later minigame would need it again).
 - **Affects:** P2.S13 and every later coverage gate (see #31 for the timing test).
+
+### #44 — The four-screen street: positions, evening music, re-recorded walk (P3.S1)
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P3.S1 grows the street to 4 screens. #38 left the P3 positions as placeholders (the cat flap at 1740, although PLAN puts it on house 1, on screen 2), and no document says when `street-evening` plays.
+- **Decision:**
+  - Positions: `hallway-cat-flap` 544 (house 1's door), `courtyard-gate` 1120, `bedroom-window` 1608; the other places stay. Left to right: lobby, kitchen window, cat flap, manhole, courtyard, bedroom.
+  - `street-evening` (the day tune a fourth lower and slower) plays on screens 3–4, from x 960 with 48 px of hysteresis (`audio/game-audio.ts`); the title and screens 1–2 keep `street-day`. P4.S1 adds the night song.
+  - 12 pigeons and 12 lit windows, so the new screens are as lively as the old ones.
+  - The e2e hook gained `writeSave(cleared)` (`Session.writeCleared`): it stores a save with those minigames cleared.
+  - Expectations that described the 2-screen street now describe 4 screens: the places of a 960 px street (the cat flap joins them), the list of fronts and the background width in the art test, the art/rules geometry check (same pairs, any order) and the far end in `e2e/street.spec.ts`.
+  - The golden street walk now visits all six places (the old one needed the wall at 960 px to get back); `tests/golden/runs/street.json` was recorded again, as #42 foresaw. The `box-trip` runs did not change.
+- **Alternatives:** the cat flap at x ≥ 960 (not on house 1); the evening song by progress (a new player would not hear it).
+- **Affects:** P3.S1, P3.S3, P3.S5, P3.S7, P3.S9, P3.S11 (place positions), P4.S1.

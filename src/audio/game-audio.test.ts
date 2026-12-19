@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { createGameAudio, EVENING_MARGIN, EVENING_X } from './game-audio';
+import type { AudioOutput } from './output';
+
+const output: AudioOutput = {
+  state: 'none',
+  running: false,
+  unlock: () => undefined,
+  now: () => 0,
+  play: () => 0,
+  setVolumes: () => undefined,
+  stopMusic: () => undefined,
+  suspend: () => undefined,
+  resume: () => undefined,
+};
+const win = { addEventListener: () => undefined, removeEventListener: () => undefined };
+
+describe('street music', () => {
+  it('turns to the evening variant on the far half, without flapping on the line', () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    const at = (catX?: number): string | null => {
+      audio.update({ kind: 'street', catX });
+      return audio.summary().song;
+    };
+    expect(at()).toBe('street-day');
+    expect(at(EVENING_X)).toBe('street-day');
+    expect(at(EVENING_X + EVENING_MARGIN + 1)).toBe('street-evening');
+    expect(at(EVENING_X - 1)).toBe('street-evening');
+    expect(at(EVENING_X - EVENING_MARGIN - 1)).toBe('street-day');
+    expect(at(EVENING_X + 1)).toBe('street-day');
+    expect(at(1800)).toBe('street-evening');
+    // The title screen always has the day theme.
+    expect(at()).toBe('street-day');
+  });
+});
