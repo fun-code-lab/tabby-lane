@@ -113,3 +113,303 @@ body {
   outline: 3px solid #ffd75a;
   outline-offset: 2px;
 }
+
+/* ---- Screens, cards and the HUD (FR-5, FR-24, NFR-7) ----------------------------------------
+   Opaque cards with light text on a dark ground (contrast well over 4.5:1), a thick focus ring
+   that shows for every device (not only the keyboard), controls of at least 44 px. */
+#ui {
+  --ink: #1b1420;
+  --panel: #2a2035;
+  --control: #3f3150;
+  --paper: #f4f1ea;
+  --dim: #c9bfd8;
+  --accent: #ffd75a;
+  font:
+    600 16px/1.35 system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--paper);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-sizing: border-box;
+  background: rgb(27 20 32 / 0.6);
+  pointer-events: auto;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+/* At the title nothing is playing behind the card: no dimming, the backdrop shows whole. */
+#ui[data-mode='title'] .screen {
+  background: transparent;
+}
+
+.screen .card {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 3px solid var(--paper);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.screen-title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+h1.screen-title {
+  font-size: 34px;
+}
+
+.screen p {
+  margin: 6px 0;
+}
+
+.screen .tagline,
+.screen .hint,
+.screen .inputs-title {
+  color: var(--dim);
+}
+
+.menu {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.screen button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--paper);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.screen button.primary {
+  border-color: var(--accent);
+}
+
+.screen button:hover {
+  background: #54406a;
+}
+
+/* Focus shows for keyboard, gamepad and touch alike. */
+.screen button:focus {
+  outline: 4px solid var(--accent);
+  outline-offset: 2px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.stars-list {
+  display: grid;
+  gap: 4px;
+  margin: 8px auto;
+  padding: 0;
+  max-width: 260px;
+  list-style: none;
+}
+
+.stars-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stars-row {
+  color: var(--accent);
+  letter-spacing: 2px;
+  font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', system-ui, sans-serif;
+}
+
+.verb-icon {
+  display: inline-block;
+  min-width: 1.2em;
+  color: var(--accent);
+  font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', system-ui, sans-serif;
+}
+
+.minigame-name {
+  color: var(--dim);
+}
+
+.gate,
+.soon {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.input-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input-glyph {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border: 2px solid var(--paper);
+  border-radius: 6px;
+  background: var(--ink);
+  font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', system-ui, sans-serif;
+}
+
+.rotate-notice {
+  z-index: 30;
+  background: var(--ink);
+}
+
+/* A scrolling card makes the browser composite the canvas behind it again and again, which is
+   very slow in software GL (tests, old machines): cards are built to fit instead, and only a
+   long list of places scrolls. */
+.menu-wrap.scrolls {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+/* Short screens (a phone held sideways): two columns of buttons and tighter cards. */
+@media (max-height: 480px) {
+  .screen .card {
+    padding: 10px 16px;
+  }
+
+  .screen-title,
+  h1.screen-title {
+    font-size: 22px;
+  }
+
+  .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 8px;
+  }
+
+  .menu:has(> :only-child) {
+    grid-template-columns: minmax(0, 220px);
+    justify-content: center;
+  }
+
+  .screen p {
+    margin: 3px 0;
+  }
+
+  .stars-list {
+    margin: 4px auto;
+  }
+}
+
+/* The HUD: a solid strip at the top left, over the field, readable at the smallest scale. */
+.hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  max-width: calc(100% - 140px);
+  padding: 4px 10px;
+  box-sizing: border-box;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-label {
+  color: var(--dim);
+}
+
+.hud-value {
+  min-width: 2.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+
+.hud-goal {
+  width: 72px;
+  height: 12px;
+  border: 2px solid var(--paper);
+  border-radius: 3px;
+  background: var(--panel);
+  accent-color: var(--accent);
+  appearance: none;
+  overflow: hidden;
+}
+
+.hud-goal::-webkit-progress-bar {
+  background: var(--panel);
+}
+
+.hud-goal::-webkit-progress-value {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 4px, #c9a227 4px 8px);
+}
+
+.hud-goal::-moz-progress-bar {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 4px, #c9a227 4px 8px);
+}
+
+.hud-badge {
+  padding: 0 8px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.hud-badge[data-difficulty='relaxed']::before {
+  content: '◇ ';
+}
+
+.hud-badge[data-difficulty='normal']::before {
+  content: '◆ ';
+}
+
+.hud-badge[data-difficulty='challenge']::before {
+  content: '▲ ';
+}

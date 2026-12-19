@@ -3,7 +3,7 @@ import { BOX_TRIP_BALANCE } from '../../balance/box-trip';
 import type { MinigameDef } from '../../framework/minigame';
 import { hashData } from '../../math/hash';
 import type { BoxTripState } from './step';
-import { boxTripResult, createBoxTrip, stepBoxTrip } from './step';
+import { boxTripProgress, boxTripResult, createBoxTrip, stepBoxTrip } from './step';
 
 export const boxTrip: MinigameDef<BoxTripState> = {
   id: 'box-trip',
@@ -14,6 +14,7 @@ export const boxTrip: MinigameDef<BoxTripState> = {
   step: stepBoxTrip,
   status: (s) => (s.phase === 'cleared' ? 'cleared' : 'running'),
   result: boxTripResult,
+  progress: boxTripProgress,
   hash: (s) => hashData(s),
 };
 

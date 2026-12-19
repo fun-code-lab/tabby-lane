@@ -1,9 +1,13 @@
 import type { CDPSession, Page } from '@playwright/test';
-import { expect, test } from './support/page';
+import { expect, openGame, test } from './support/page';
+import { frames, hookState, runOutOfTime, waitUi } from './support/flow';
 
 // Mobile Chromium only (DECISIONS #20; playwright.config.ts keeps this file out of the other
 // projects). The page is touch.html: the real cat controller driven by the real touch buttons.
 // P2.S11 moves this test to the street.
+
+// Real-time WebGL in software GL: no traces (DECISIONS #37).
+test.use({ trace: 'off', screenshot: 'only-on-failure' });
 
 const BUTTON_IDS = ['left', 'right', 'up', 'down', 'action', 'pause', 'restart'] as const;
 type ButtonId = (typeof BUTTON_IDS)[number];
@@ -193,4 +197,73 @@ test('in auto mode the buttons appear at the first touch and give way to the key
   // …and a key press hides them again.
   await page.keyboard.press('KeyD');
   await expect(page.locator('.touch-controls')).toBeHidden();
+});
+
+test('plays the slice with touch only, and asks to rotate in portrait', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__tabbylane?.holdIntro(true);
+  });
+
+  // Title → New game, by tapping. The first touch shows the on-screen buttons in the street.
+  await expect(page.locator('.touch-controls')).toBeHidden();
+  await page.getByRole('button', { name: 'New game' }).tap();
+  await waitUi(page, null);
+  expect((await hookState(page)).screen).toBe('street');
+  await expect(page.locator('.touch-controls')).toBeVisible();
+
+  // Walking by touch is what the test above checks; here the cat is put at the door (fast
+  // travel) because stopping inside the 40 px of reach by a finger is a matter of luck at the
+  // frame rate of software GL.
+  await page.evaluate(() => {
+    window.__tabbylane?.gotoPlace('lobby-door');
+  });
+  await expect(page.locator('.touch-controls')).toBeVisible();
+  await expect.poll(async () => (await hookState(page)).street?.nearPlace).toBe('lobby-door');
+
+  // The action button opens the place card; Play, then Go!, are taps too.
+  await page.locator('[data-button="action"]').tap();
+  await waitUi(page, 'place-card');
+  await expect(page.locator('.touch-controls')).toBeHidden();
+  await page.getByRole('button', { name: 'Play' }).tap();
+  await waitUi(page, 'intro');
+  await page.getByRole('button', { name: 'Go!' }).tap();
+  await waitUi(page, null);
+  expect(await hookState(page)).toMatchObject({ screen: 'minigame', status: 'running' });
+  await expect(page.locator('.hud')).toBeVisible();
+  await expect(page.locator('[data-button="pause"]')).toBeVisible();
+
+  // The pause button opens the menu; Resume is a tap.
+  await page.locator('[data-button="pause"]').tap();
+  await waitUi(page, 'pause');
+  await page.getByRole('button', { name: 'Resume' }).tap();
+  await waitUi(page, null);
+
+  // The restart button restarts without a menu.
+  await page.locator('[data-button="restart"]').tap();
+  await expect.poll(async () => (await hookState(page)).attempts).toBe(2);
+
+  // Time runs out → results → Street.
+  await runOutOfTime(page);
+  await waitUi(page, 'results');
+  await page.getByRole('button', { name: 'Street' }).tap();
+  await waitUi(page, null);
+  expect((await hookState(page)).screen).toBe('street');
+
+  // Held upright, the game pauses and asks for landscape; turning it back resumes.
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('No viewport');
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  const notice = page.getByRole('alert');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('Please rotate your device');
+  await frames(page, 4);
+  const held = (await hookState(page)).street?.steps ?? -1;
+  await frames(page, 20);
+  expect((await hookState(page)).street?.steps).toBe(held);
+
+  await page.setViewportSize(viewport);
+  await expect(notice).toBeHidden();
+  await expect.poll(async () => (await hookState(page)).street?.steps ?? 0).toBeGreaterThan(held);
 });

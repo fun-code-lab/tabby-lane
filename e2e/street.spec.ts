@@ -66,3 +66,24 @@ test('after a minigame the cat stands in front of its place', async ({ page }) =
   const state = await page.evaluate(() => window.__tabbylane?.state());
   expect(state?.street).toMatchObject({ catX: 144, nearPlace: 'lobby-door' });
 });
+
+test('a locked place shows its gate on the card', async ({ page }) => {
+  await openGame(page);
+  // The kitchen window opens after one cleared minigame; this build has no kitchen yet, so the
+  // card also says "Coming soon". Nothing is cleared in a new game: 0 of 1.
+  await page.evaluate(() => {
+    window.__tabbylane?.startStreet({ seed: 1, at: 'kitchen-window' });
+    window.__tabbylane?.input({ action: true, actionPressed: true }, 1);
+  });
+  await page.locator('[data-screen="place-card"]').waitFor();
+  await expect(page.getByRole('heading', { name: 'Kitchen window' })).toBeVisible();
+  await expect(page.locator('.gate')).toHaveText('Clear 1 minigame — 0/1');
+  await expect(page.locator('.soon')).toHaveText('Coming soon');
+  // No Play button for a place that cannot be played; Back has the focus.
+  await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back' })).toBeFocused();
+  // The street itself still ran: the card is a screen over it, not a judgement by the street.
+  expect((await page.evaluate(() => window.__tabbylane?.state()))?.street?.entered).toEqual([
+    'kitchen-window',
+  ]);
+});

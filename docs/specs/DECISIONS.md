@@ -339,3 +339,16 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - **Hook:** `startStreet({ seed, at, live })`, and `advance`, `input` and `hash` act on whichever scene runs; `state()` gains `screen: 'street'` and `street { catX, catY, steps, nearPlace, entered[] }`. `?street&seed=…&at=…` walks the street in real time.
 - **Alternatives:** emitting `enterPlace` only for open places (the card could not explain a locked one); solid benches and bins (a cat blocked on its way to a place); drawing the lit windows into a second tilemap layer (a lit and dark copy of 8 windows in the tileset); building all tilemap layers at boot (about 8 MB of RGBA before the first frame).
 - **Affects:** P2.S10, P2.S11 (place card, pause fast-travel, hook), P2.S12 (`cue` names `enter`, `flutter`), P3.S1 and P4.S1 (longer street: `STREET_SCREENS`, `x` of later places, night), P2.S13.
+
+### #39 — Screens, session flow, HUD, languages and the full E2E hook (P2.S11)
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P2.S11 asks for the whole flow (title, street, place card, intro, minigame, results, back to the street), usable with keyboard, gamepad or touch alone, in English and Spanish.
+- **Decision:**
+  - **Session** (`app/session.ts`, `app/app.ts`): one object owns the flow, the save, the settings and the scenes. Screens are HTML (`ui/screens/*`, text only through `textContent`) managed by `ui/screen-manager.ts` (focus moves into a screen and is restored on back, `focus.ts`). The renderer reads state; the session decides what to show.
+  - **Scenes:** `paused` flag and `restart(difficulty)` on the street and minigame scenes; `MinigameDef` gained an optional `progress?` (goal progress for the HUD), implemented by `box-trip`.
+  - **Pause:** on Escape, on window blur and on portrait orientation (rotate notice). Pausing a minigame and leaving it does not record the attempt.
+  - **i18n:** `src/i18n/en.ts` and `es.ts` with identical keys (tested); the browser language picks Spanish; `<html lang>` follows the setting.
+  - **Hook:** `e2e-hook.ts` now takes the `Session` (e2e and dev builds only) and exposes `holdIntro`, `state().ui` and the earlier calls.
+  - **Dev dependency:** `@axe-core/playwright` for the accessibility spec (free licence, dev only).
+- **Alternatives:** a framework for the DOM screens (a runtime dependency not allowed by AGENTS.md); a scene per screen inside Phaser (no text accessibility, no axe audit).
+- **Affects:** P2.S12 (sound cues from the session), P2.S13 (screenshots, golden runs), later minigames (`progress?` for the HUD).

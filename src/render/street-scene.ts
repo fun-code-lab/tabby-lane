@@ -96,6 +96,8 @@ export class StreetScene extends SceneBase {
   private beforePigeons: number[] = [];
   /** Events of the most recent step (for tests and the debug state). */
   lastEvents: readonly StreetEvent[] = [];
+  /** The session holds the street still (a card or the pause menu is open); drawing goes on. */
+  paused = false;
 
   constructor() {
     super(STREET_SCENE_KEY);
@@ -182,7 +184,7 @@ export class StreetScene extends SceneBase {
     if (data === null) return;
     this.clockMs += deltaMs;
     let alpha = 1;
-    if (data.mode === 'live') {
+    if (data.mode === 'live' && !this.paused) {
       const source = data.source;
       alpha = this.fixed.advance(deltaMs / 1000, () => {
         this.stepOnce(source ? source() : NO_INPUT);

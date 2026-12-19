@@ -1,17 +1,23 @@
 import './ui/styles.css';
+import { startApp } from './app/app';
 import { PRODUCT_NAME } from './app/config';
+import { BootScene } from './render/boot-scene';
 import { createGame } from './render/game';
+import { MinigameScene } from './render/minigame-scene';
+import { StreetScene } from './render/street-scene';
 
 document.title = PRODUCT_NAME;
 
 const app = document.getElementById('app');
-if (!app) throw new Error('Missing #app element');
+const ui = document.getElementById('ui');
+if (!app || !ui) throw new Error('Missing #app or #ui element');
 
-const game = createGame(app);
+const game = createGame(app, [BootScene, StreetScene, MinigameScene]);
+const session = startApp(game, ui);
 
-// The test hook and the no-menus play page: e2e builds and the dev server only, never `dist/`.
+// The test hook and the no-menus play pages: e2e builds and the dev server only, never `dist/`.
 if (import.meta.env.MODE === 'e2e' || import.meta.env.DEV) {
   void import('./app/e2e-hook').then(({ installE2eHook }) => {
-    installE2eHook(game);
+    installE2eHook(game, session);
   });
 }

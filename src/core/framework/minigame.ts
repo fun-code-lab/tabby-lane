@@ -84,6 +84,11 @@ export interface MinigameDef<S, Id extends string = MinigameId> {
   step(state: S, input: GameInput): SimEvent[];
   status(state: S): MinigameStatus;
   result(state: S): AttemptResult;
+  /**
+   * How far the goal is, from 0 to 1, for the HUD (FR-5). Optional: without it the HUD shows the
+   * share of the time limit that has passed.
+   */
+  progress?(state: S): number;
   /** Stable hash of the state, for determinism and golden tests. */
   hash(state: S): string;
 }

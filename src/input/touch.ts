@@ -22,7 +22,7 @@ export interface TouchOptions {
 }
 
 /** Shapes, not words: nothing is told by colour alone (NFR-7). */
-const GLYPHS: Readonly<Record<ButtonId, string>> = {
+export const BUTTON_GLYPHS: Readonly<Record<ButtonId, string>> = {
   left: '◀',
   right: '▶',
   up: '▲',
@@ -54,7 +54,7 @@ export function createTouch(parent: HTMLElement, options: TouchOptions): TouchCo
       button.className = `touch-button touch-${id}`;
       button.dataset.button = id;
       button.setAttribute('aria-label', options.labels[id]);
-      button.textContent = GLYPHS[id];
+      button.textContent = BUTTON_GLYPHS[id];
       buttons[id] = button;
       group.append(button);
     }

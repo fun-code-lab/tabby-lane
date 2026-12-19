@@ -324,3 +324,10 @@ export function boxTripResult(s: BoxTripState): AttemptResult {
     score: s.catches,
   };
 }
+
+/** How far the cat is along the lobby, from the door to the lift (the HUD's goal bar). */
+export function boxTripProgress(s: BoxTripState): number {
+  if (s.phase === 'cleared') return 1;
+  const along = (catFeetX(s.cat) - START_X) / (LIFT_ENTRY_X - START_X);
+  return Math.min(1, Math.max(0, along));
+}

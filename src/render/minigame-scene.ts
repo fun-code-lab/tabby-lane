@@ -8,6 +8,7 @@
 // P2.S11 puts the menus, the HUD and the session around this scene.
 
 import { artRegistry } from '../art';
+import type { Difficulty } from '../core/balance/difficulty';
 import type { Attempt } from '../core/framework/attempt';
 import { restartAttempt, stepAttempt } from '../core/framework/attempt';
 import type { SimEvent } from '../core/framework/events';
@@ -58,6 +59,8 @@ export class MinigameScene<S = unknown> extends SceneBase {
   private clockMs = 0;
   /** Events of the most recent step (for tests and the debug state). */
   lastEvents: readonly SimEvent[] = [];
+  /** The session holds the simulation still (a card or the pause menu is open); drawing goes on. */
+  paused = false;
 
   constructor() {
     super(MINIGAME_SCENE_KEY);
@@ -101,7 +104,7 @@ export class MinigameScene<S = unknown> extends SceneBase {
     if (this.view === null || data === null) return;
     this.clockMs += deltaMs;
     let alpha = 1;
-    if (data.mode === 'live' && data.attempt.status === 'running') {
+    if (data.mode === 'live' && data.attempt.status === 'running' && !this.paused) {
       const source = data.source;
       alpha = this.fixed.advance(deltaMs / 1000, () => {
         this.stepOnce(source ? source() : NO_INPUT);
@@ -126,11 +129,14 @@ export class MinigameScene<S = unknown> extends SceneBase {
     this.drawFrame(1, 0);
   }
 
-  /** Instant restart (FR-5): same seed, new state; the view is rebuilt around it. */
-  restart(): void {
+  /**
+   * Instant restart (FR-5): same seed, new state; the view is rebuilt around it. A `difficulty`
+   * chosen meanwhile applies from this attempt (FR-7).
+   */
+  restart(difficulty?: Difficulty): void {
     const data = this.config;
     if (data === null) return;
-    restartAttempt(data.attempt);
+    restartAttempt(data.attempt, difficulty);
     this.scene.restart(data);
   }
 
