@@ -1,5 +1,5 @@
 import { expect, openGame, test } from './support/page';
-import { focusWithArrows, hookState, runOutOfTime, waitUi } from './support/flow';
+import { focusWithArrows, frames, hookState, runOutOfTime, waitUi } from './support/flow';
 
 // Real-time WebGL in software GL: trace recording would make this much slower (DECISIONS #37).
 // The smallest supported window (NFR-6): software GL draws a third of the pixels, so real-time
@@ -41,6 +41,9 @@ test('intro, HUD, pause, restart and results work with the keyboard', async ({ p
   await expect(page.locator('.hud-cans')).toHaveText('0/3');
   await expect(page.locator('.hud-badge')).toHaveText('Normal');
   await expect(page.getByRole('button', { name: 'Go!' })).toBeFocused();
+  // The attempt has not started: nothing runs behind the intro card.
+  await frames(page, 20);
+  expect((await hookState(page)).boxTrip?.steps).toBe(0);
   await page.keyboard.press('Enter');
   await waitUi(page, null);
   expect(await hookState(page)).toMatchObject({
@@ -139,4 +142,26 @@ test('losing focus pauses the game', async ({ page }) => {
   });
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await waitUi(page, 'pause');
+});
+
+test('losing focus during the intro card keeps the game paused', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__tabbylane?.holdIntro(true);
+    window.__tabbylane?.gotoPlace('lobby-door');
+  });
+  await frames(page);
+  await page.keyboard.press('KeyE');
+  await waitUi(page, 'place-card');
+  await page.keyboard.press('Enter');
+  await waitUi(page, 'intro');
+
+  // The pause menu goes over the intro card, so its two seconds cannot run out unseen.
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await waitUi(page, 'pause');
+  await page.keyboard.press('Escape');
+  await waitUi(page, 'intro');
+  await page.keyboard.press('Enter');
+  await waitUi(page, null);
+  await expect.poll(async () => (await hookState(page)).boxTrip?.steps ?? 0).toBeGreaterThan(0);
 });

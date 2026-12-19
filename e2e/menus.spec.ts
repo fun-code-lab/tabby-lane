@@ -242,3 +242,28 @@ test.describe('a broken save', () => {
     await expect(page.getByText('could not be read')).toHaveCount(0);
   });
 });
+
+test('a saved full-screen setting is applied at the first key press', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tabbylane.settings', '{"version":1,"data":{"fullscreen":true}}');
+  });
+  await openGame(page);
+  // A browser only allows full screen from a user's gesture, so it cannot happen on load.
+  expect(await page.evaluate(() => document.fullscreenElement !== null)).toBe(false);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.fullscreenElement !== null);
+  expect((await hookState(page)).settings.fullscreen).toBe(true);
+});
+
+test('full screen refused by the browser leaves the setting off', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.reject(new Error('refused'));
+  });
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await waitUi(page, 'settings');
+  const row = page.locator('[data-setting="fullscreen"]');
+  await row.click();
+  await expect(row).toHaveText('Full screen: Off');
+  expect((await hookState(page)).settings.fullscreen).toBe(false);
+});

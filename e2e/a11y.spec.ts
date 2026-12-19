@@ -7,6 +7,20 @@ import { runOutOfTime, waitUi } from './support/flow';
 const VIEWPORT = { width: 640, height: 360 };
 test.use({ trace: 'off', screenshot: 'only-on-failure', viewport: VIEWPORT });
 
+/** The open card, if any, is wholly inside the smallest supported window (NFR-6). */
+async function checkFits(page: Page, where: string, problems: string[]): Promise<void> {
+  const card = page.locator('.screen:not([hidden]) .card');
+  if ((await card.count()) === 0) return;
+  const box = await card.first().boundingBox();
+  if (!box) return;
+  const inside =
+    box.x >= 0 &&
+    box.y >= 0 &&
+    box.x + box.width <= VIEWPORT.width &&
+    box.y + box.height <= VIEWPORT.height;
+  if (!inside) problems.push(`${where}: the card does not fit (${JSON.stringify(box)})`);
+}
+
 /** Fails on serious or critical axe violations of the page as it is now (NFR-7). */
 async function audit(page: Page, where: string, problems: string[]): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -27,6 +41,7 @@ async function auditEveryScreen(page: Page, label: string, names: Names): Promis
   const at = async (ui: string | null, where: string): Promise<void> => {
     await waitUi(page, ui);
     await audit(page, `${label} › ${where}`, problems);
+    await checkFits(page, `${label} › ${where}`, problems);
   };
 
   await at('title', 'title');
@@ -134,7 +149,7 @@ test('no serious axe violations on every screen, in both languages', async ({ br
 
 test('the save notice and the rotate notice have no serious axe violations either', async ({
   browser,
-}) => {
+}, testInfo) => {
   const problems: string[] = [];
   for (const locale of Object.keys(NAMES) as (keyof typeof NAMES)[]) {
     const context = await browser.newContext({ locale, viewport: VIEWPORT });
@@ -145,7 +160,22 @@ test('the save notice and the rotate notice have no serious axe violations eithe
     await openGame(page);
     await waitUi(page, 'notice');
     await audit(page, `${locale} › save notice`, problems);
+    await checkFits(page, `${locale} › save notice`, problems);
     await context.close();
+
+    // The rotate notice needs a coarse pointer, which only the phone project emulates.
+    if (testInfo.project.name !== 'mobile-chromium') continue;
+    const phone = await browser.newContext({
+      locale,
+      viewport: { width: VIEWPORT.height, height: VIEWPORT.width },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const upright = await phone.newPage();
+    await openGame(upright);
+    await expect(upright.getByRole('alert')).toBeVisible();
+    await audit(upright, `${locale} › rotate notice`, problems);
+    await phone.close();
   }
   expect(problems).toEqual([]);
 });

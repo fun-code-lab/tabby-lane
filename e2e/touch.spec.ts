@@ -267,3 +267,46 @@ test('plays the slice with touch only, and asks to rotate in portrait', async ({
   await expect(notice).toBeHidden();
   await expect.poll(async () => (await hookState(page)).street?.steps ?? 0).toBeGreaterThan(held);
 });
+
+test('the intro card closes by itself, but not while the phone is upright', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__tabbylane?.gotoPlace('lobby-door');
+  });
+  await frames(page);
+  await page.keyboard.press('KeyE');
+  await waitUi(page, 'place-card');
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('No viewport');
+  await page.getByRole('button', { name: 'Play' }).tap();
+  await waitUi(page, 'intro');
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  await expect(page.getByRole('alert')).toBeVisible();
+
+  // Longer than the two seconds of the card (FR-5).
+  const since = await page.evaluate(() => performance.now());
+  await page.waitForFunction((from) => performance.now() - from > 2500, since);
+  expect((await hookState(page)).ui).toBe('intro');
+
+  await page.setViewportSize(viewport);
+  await waitUi(page, null); // and now it goes by itself
+});
+
+test('the rotate notice covers the title screen', async ({ page }) => {
+  await openGame(page);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('No viewport');
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  const notice = page.getByRole('alert');
+  await expect(notice).toBeVisible();
+  // Opaque, and on top: nothing of the screen underneath shows through or can be tapped.
+  await expect(notice).toHaveCSS('background-color', 'rgb(27, 20, 32)');
+  const covered = await page.evaluate(() => {
+    const button = document.querySelector('[data-screen="title"] button');
+    if (!button) return false;
+    const box = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return hit?.closest('.rotate-notice') !== null;
+  });
+  expect(covered).toBe(true);
+});

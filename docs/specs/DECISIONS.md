@@ -352,3 +352,14 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - **Dev dependency:** `@axe-core/playwright` for the accessibility spec (free licence, dev only).
 - **Alternatives:** a framework for the DOM screens (a runtime dependency not allowed by AGENTS.md); a scene per screen inside Phaser (no text accessibility, no axe audit).
 - **Affects:** P2.S12 (sound cues from the session), P2.S13 (screenshots, golden runs), later minigames (`progress?` for the HUD).
+
+### #40 — Fixes found while verifying P2.S11
+- **Date:** 2026-12-19 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** the partial P2.S11 work passed its tests, but reading it against FR-5, FR-24, FR-25 and NFR-6, and looking at every screen at 640×360, on a phone and on desktop, showed five defects. Each now has an E2E test that failed before the fix.
+- **Decision:**
+  - Losing focus during the intro card opens the pause menu over it (it used to be ignored, and the attempt started by itself two seconds later).
+  - The intro card's two seconds do not run while the rotate notice is up.
+  - A browser grants full screen only from a user gesture: a stored "full screen" is applied at the first accepted key press or tap, and a refused request puts the setting back to off.
+  - Settings uses two columns in windows up to 560 px high (it was cut off at 640×360); a card taller than the window scrolls instead of being clipped.
+  - The rotate notice stays opaque on the title screen.
+- **Affects:** P2.S12 and later screens: the a11y spec now also checks that every card fits 640×360.

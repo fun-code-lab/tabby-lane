@@ -198,6 +198,8 @@ export class Session {
     });
     onOrientation();
 
+    if (this.settings.fullscreen && this.doc.fullscreenEnabled) this.fullscreenOnGesture();
+
     this.game.events.on('prestep', this.frame, this);
     this.cleanup.push(() => {
       this.game.events.off('prestep', this.frame, this);
@@ -207,6 +209,24 @@ export class Session {
     this.showTitle();
     if (loaded.notice === 'corrupt') this.showNotice('corrupt');
     else if (!loaded.storageAvailable) this.showNotice('noStorage');
+  }
+
+  /**
+   * A browser grants full screen only from a user gesture, so a stored "full screen" cannot be
+   * applied on load: ask at the first key press or tap that the browser accepts.
+   */
+  private fullscreenOnGesture(): void {
+    const stop = (): void => {
+      this.win.removeEventListener('keydown', ask, true);
+      this.win.removeEventListener('pointerup', ask, true);
+    };
+    const ask = (): void => {
+      if (!this.settings.fullscreen || this.doc.fullscreenElement !== null) stop();
+      else void this.doc.documentElement.requestFullscreen().catch(() => undefined);
+    };
+    this.win.addEventListener('keydown', ask, true);
+    this.win.addEventListener('pointerup', ask, true);
+    this.cleanup.push(stop);
   }
 
   dispose(): void {
@@ -299,9 +319,9 @@ export class Session {
   };
 
   private tick(now: number): void {
-    // The intro card closes by itself.
+    // The intro card closes by itself; its time does not run while the phone is held upright.
     const top = this.manager.current;
-    if (top?.id === 'intro') {
+    if (top?.id === 'intro' && !this.rotate.visible) {
       this.introSince ??= now;
       if (!this.holdIntro && now - this.introSince >= INTRO_MS) this.finishIntro();
     } else {
@@ -610,9 +630,9 @@ export class Session {
 
   // ---- Pause and settings --------------------------------------------------------------------
 
-  /** Opens the pause menu if the game is being played. */
+  /** Opens the pause menu if the game is being played, or about to be (the intro card). */
   pause(): void {
-    if (!this.playing) return;
+    if (!this.playing && this.manager.current?.id !== 'intro') return;
     const inMinigame = this.mode === 'minigame';
     const street = this.street;
     const places =
@@ -686,7 +706,10 @@ export class Session {
     }
     if (next.fullscreen !== before.fullscreen) {
       if (next.fullscreen) {
-        void this.doc.documentElement.requestFullscreen().catch(() => undefined);
+        // Refused (a gamepad press is not a user gesture): the setting must not claim otherwise.
+        void this.doc.documentElement.requestFullscreen().catch(() => {
+          this.applySettings({ ...this.settings, fullscreen: false });
+        });
       } else if (this.doc.fullscreenElement !== null) {
         void this.doc.exitFullscreen().catch(() => undefined);
       }
