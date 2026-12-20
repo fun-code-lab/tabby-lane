@@ -43,6 +43,7 @@ describe('minigame music', () => {
       ['sneak', 'stealth'],
       ['jump', 'platform'],
       ['herd', 'herding'],
+      ['aim', 'puzzle'],
     ] as const) {
       audio.update({ kind: 'minigame', verb, tension: 0 });
       expect(audio.summary().song).toBe(song);

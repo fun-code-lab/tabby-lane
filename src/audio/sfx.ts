@@ -5,6 +5,7 @@ import type { HazardKind } from '../core/balance/kitchen';
 import type { BarKind } from '../core/balance/kneading';
 import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framework/events';
 import type { BoxTripEvent } from '../core/minigames/box-trip';
+import type { CapGolfEvent } from '../core/minigames/cap-golf';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
 import type { KneadingEvent } from '../core/minigames/kneading';
@@ -380,6 +381,46 @@ export const SOUNDS = {
   }),
   // A dream bubble bursting.
   pop: zz({ volume: 0.3, frequency: 600, release: 0.04, shape: 4, noise: 1, slide: 20 }),
+  // Bottle-Cap Golf: the small knocks of a tin cap, and the dog.
+  tick: zz({ volume: 0.18, frequency: 1100, release: 0.02, shape: 1 }),
+  shuffle: zz({ volume: 0.2, frequency: 500, release: 0.06, shape: 4, noise: 1, filter: -900 }),
+  tee: zz({ volume: 0.3, frequency: 520, sustain: 0.03, release: 0.1, pitchJump: 260 }),
+  charge: zz({ volume: 0.2, frequency: 200, attack: 0.05, release: 0.12, shape: 1, slide: 8 }),
+  swat: zz({ volume: 0.55, frequency: 380, release: 0.07, shape: 4, noise: 0.6, slide: -10 }),
+  tock: zz({ volume: 0.35, frequency: 760, release: 0.05, shape: 1, slide: -4 }),
+  clink: zz({ volume: 0.25, frequency: 1300, release: 0.06, pitchJump: 300, pitchJumpTime: 0.02 }),
+  drop: zz({ volume: 0.25, frequency: 700, sustain: 0.04, release: 0.1, shape: 1, slide: -9 }),
+  // The cap slides home: a rising two-note jingle.
+  holed: zz({
+    volume: 0.5,
+    frequency: 660,
+    sustain: 0.1,
+    release: 0.2,
+    shape: 1,
+    pitchJump: 330,
+    pitchJumpTime: 0.07,
+  }),
+  bark: zz({
+    volume: 0.4,
+    frequency: 190,
+    attack: 0.01,
+    sustain: 0.05,
+    release: 0.08,
+    shape: 2,
+    slide: -5,
+    noise: 0.5,
+    repeatTime: 0.11,
+  }),
+  boop: zz({ volume: 0.45, frequency: 260, release: 0.12, shape: 1, slide: 6 }),
+  pant: zz({ volume: 0.15, frequency: 600, sustain: 0.08, release: 0.06, shape: 4, noise: 2 }),
+  groan: zz({
+    volume: 0.45,
+    frequency: 240,
+    attack: 0.05,
+    sustain: 0.15,
+    release: 0.25,
+    slide: -2,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -398,6 +439,7 @@ export type SoundName = keyof typeof SOUNDS;
 /** Event types with a single sound; how an attempt ended picks its own (`soundFor`). */
 export type SoundedEventType =
   | BoxTripEvent['type']
+  | CapGolfEvent['type']
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
@@ -464,6 +506,22 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   ownerWoke: 'wake',
   bubbleLost: 'pop',
   chartEnded: 'settle',
+  holeStart: 'tee',
+  angleChanged: 'tick',
+  facingChanged: 'shuffle',
+  chargeStart: 'charge',
+  swat: 'swat',
+  capBounce: 'tock',
+  capLand: 'clink',
+  capDrop: 'drop',
+  capStop: 'settle',
+  catReady: 'paw',
+  capHoled: 'holed',
+  dogEnter: 'bark',
+  dogSniff: 'sniff',
+  dogNudge: 'boop',
+  dogLeave: 'pant',
+  outOfStrokes: 'groan',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

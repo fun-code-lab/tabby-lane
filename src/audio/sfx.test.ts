@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { boxTripBot } from '../../tests/support/bots/box-trip';
 import { createAttempt, hashAttempt, stepAttempt } from '../core/framework/attempt';
 import { BOX_TRIP_EVENT_TYPES, boxTrip } from '../core/minigames/box-trip';
+import { CAP_GOLF_EVENT_TYPES } from '../core/minigames/cap-golf';
 import { HAZARD_KINDS } from '../core/balance/kitchen';
 import { KITCHEN_EVENT_TYPES } from '../core/minigames/kitchen';
 import { KITTENS_EVENT_TYPES } from '../core/minigames/kittens';
@@ -37,6 +38,7 @@ describe('sfx', () => {
   it('every event type has a sound; at most 8 at once', () => {
     for (const type of [
       ...BOX_TRIP_EVENT_TYPES,
+      ...CAP_GOLF_EVENT_TYPES,
       ...KITTENS_EVENT_TYPES,
       ...STREET_EVENT_TYPES,
       'timeLost',

@@ -824,3 +824,49 @@ export const catKnead: SpriteSheet = {
     happy: anim(1, false, [kneadFrame('down', 'down', FRONT_HEAD_HAPPY)]),
   },
 };
+
+// ---------------------------------------------------------------------------------------------
+// Swatting (FR-14): the cat sinks, draws the near front paw up and bats along the floor, the paw
+// reaching the bottle cap that lies 14 px ahead of its feet.
+
+/** The near front leg stretched forward and down to the floor (from the hip at 20, 25). */
+const SWAT_LEG = rows('54.......', '.544.....', '..544....', '...5444..', '....54446', '.....6666');
+
+const restingLegs = standing();
+
+/** Every leg but the near front one. */
+const threeLegs = (): Placed[] => [
+  legAt(restingLegs.farBack, false, HIP.farBack, restingLegs.y),
+  legAt(restingLegs.farFront, false, HIP.farFront, restingLegs.y),
+  legAt(restingLegs.nearBack, true, HIP.nearBack, restingLegs.y),
+];
+
+const swatReady = draw({
+  ...stand(),
+  tail: at(TAIL_SWAY_BACK, TAIL_UP_AT.x, TAIL_UP_AT.y),
+  legs: threeLegs(),
+  extra: [at(rows('54...', '.544.', '..666', '..666'), 20, 23)],
+});
+
+const swatHit = draw({
+  ...stand({ tail: TAIL_SWAY_FORWARD }),
+  legs: threeLegs(),
+  extra: [at(SWAT_LEG, 20, 25)],
+});
+
+const swatThrough = draw({
+  ...stand({ tail: TAIL_SWAY_FORWARD }),
+  legs: threeLegs(),
+  extra: [legAt(PAW_RAISE, true, 22, 22), legAt(PAW_RAISE, true, 25, 21)],
+});
+
+export const catSwat: SpriteSheet = {
+  id: 'cat-swat',
+  frameW: CAT_SIZE,
+  frameH: CAT_SIZE,
+  anchor: CAT_ANCHOR,
+  animations: {
+    ready: anim(1, false, [swatReady]),
+    swat: anim(12, false, [swatHit, swatThrough], true),
+  },
+};

@@ -102,7 +102,8 @@ export const en = {
   'minigame.kittens.goal': 'Carry the kittens back to the basket before they wander into danger.',
   'minigame.kneading.goal':
     'Knead on each breath, left and right in turn, without waking the owner.',
-  'minigame.cap-golf.goal': 'Swat the bottle cap into every hole.',
+  'minigame.cap-golf.goal':
+    'Aim up or down, hold action and let go to swat the cap under the furniture.',
   'minigame.rising-water.goal': 'Climb to the hatch before the water reaches you.',
   'minigame.library.goal': 'Reach the warm radiator without making a noise.',
   'minigame.plush-shop.goal': 'Freeze in the right pose when the clerk looks.',

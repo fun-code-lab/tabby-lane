@@ -15,6 +15,8 @@ import type { FinalResult } from '../core/framework/attempt';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import { NO_INPUT, type GameInput } from '../core/game-input';
 import type { BoxTripState } from '../core/minigames/box-trip';
+import { totalStrokes } from '../core/minigames/cap-golf';
+import type { CapGolfState } from '../core/minigames/cap-golf';
 import type { KitchenState } from '../core/minigames/kitchen';
 import type { KittensState } from '../core/minigames/kittens';
 import { judgedCount } from '../core/minigames/kneading';
@@ -85,6 +87,20 @@ export interface HookState {
     hits: number;
     stir: number;
     cans: number;
+    steps: number;
+  } | null;
+  /** The same for a running `cap-golf`. */
+  capGolf: {
+    catX: number;
+    capX: number;
+    capY: number;
+    phase: string;
+    hole: number;
+    angle: number;
+    power: number;
+    strokes: number;
+    cans: number;
+    dog: string;
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -194,6 +210,22 @@ function kneadingDetail(s: KneadingState): NonNullable<HookState['kneading']> {
   };
 }
 
+function capGolfDetail(s: CapGolfState): NonNullable<HookState['capGolf']> {
+  return {
+    catX: s.catX,
+    capX: s.cap.x,
+    capY: s.cap.y,
+    phase: s.phase,
+    hole: s.hole,
+    angle: s.angle,
+    power: s.power,
+    strokes: totalStrokes(s),
+    cans: s.cans.filter(Boolean).length,
+    dog: s.dog.mode,
+    steps: s.steps,
+  };
+}
+
 export function installE2eHook(game: Phaser.Game, session: Session): void {
   const stepper = (): { advance: (steps: number, input?: (i: number) => GameInput) => void } => {
     const found = session.steppable();
@@ -225,6 +257,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         kitchen: null,
         kittens: null,
         kneading: null,
+        capGolf: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -257,6 +290,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
             attempt.def.id === 'kittens' ? kittensDetail(attempt.state as KittensState) : null,
           kneading:
             attempt.def.id === 'kneading' ? kneadingDetail(attempt.state as KneadingState) : null,
+          capGolf:
+            attempt.def.id === 'cap-golf' ? capGolfDetail(attempt.state as CapGolfState) : null,
         };
       }
       return base;

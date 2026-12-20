@@ -4,13 +4,21 @@ import { describe, expect, it } from 'vitest';
 import { BAR_SOUNDS, ENDED_SOUNDS, EVENT_SOUNDS, HAZARD_SOUNDS } from '../src/audio/sfx';
 import { STREET_CUES } from '../src/render/street-cues';
 import { BOX_TRIP_CUES, cueFor } from '../src/render/views/box-trip';
+import { CAP_GOLF_CUES } from '../src/render/views/cap-golf';
 import { HAZARD_CUES, KITCHEN_CUES } from '../src/render/views/kitchen';
 import { KITTENS_CUES } from '../src/render/views/kittens';
 import { BAR_CUES, KNEADING_CUES } from '../src/render/views/kneading';
 
 describe('audio and cues', () => {
   it('every cue names the sound its event plays', () => {
-    for (const cues of [BOX_TRIP_CUES, KITCHEN_CUES, KITTENS_CUES, KNEADING_CUES, STREET_CUES]) {
+    for (const cues of [
+      BOX_TRIP_CUES,
+      KITCHEN_CUES,
+      KITTENS_CUES,
+      KNEADING_CUES,
+      CAP_GOLF_CUES,
+      STREET_CUES,
+    ]) {
       for (const [type, cue] of Object.entries(cues)) {
         expect(cue.sound, type).toBe(EVENT_SOUNDS[type as keyof typeof EVENT_SOUNDS]);
       }

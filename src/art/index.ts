@@ -5,7 +5,8 @@ import { catIdle } from './rigs/cat-idle';
 import { laundryRig } from './rigs/laundry';
 import { breathingRig } from './rigs/breathing';
 import { bedroomSprites } from './sprites/bedroom';
-import { cat, catCarry, catKnead, catParts } from './sprites/cat';
+import { cat, catCarry, catKnead, catParts, catSwat } from './sprites/cat';
+import { hallwaySprites } from './sprites/hallway';
 import { humanSheets, sleeper } from './sprites/human';
 import { kitchenSprites } from './sprites/kitchen';
 import { courtyardSprites } from './sprites/courtyard';
@@ -14,6 +15,7 @@ import { lobbyProps } from './sprites/props';
 import { streetSprites } from './sprites/street';
 import { bedroomMap, bedroomTiles } from './tiles/bedroom';
 import { courtyardMap, courtyardTiles } from './tiles/courtyard';
+import { hallwayMaps, hallwayTiles } from './tiles/hallway';
 import { kitchenMap, kitchenTiles } from './tiles/kitchen';
 import { lobbyMap, lobbyTiles } from './tiles/lobby';
 import { streetMap, streetTiles } from './tiles/street';
@@ -26,6 +28,7 @@ export const artRegistry: ArtRegistry = {
     catParts,
     catCarry,
     catKnead,
+    catSwat,
     ...humanSheets,
     sleeper,
     ...bedroomSprites,
@@ -34,8 +37,9 @@ export const artRegistry: ArtRegistry = {
     ...kitchenSprites,
     ...kittenSheets,
     ...courtyardSprites,
+    ...hallwaySprites,
   ],
-  tilesets: [lobbyTiles, streetTiles, kitchenTiles, courtyardTiles, bedroomTiles],
-  tilemaps: [lobbyMap, streetMap, kitchenMap, courtyardMap, bedroomMap],
+  tilesets: [lobbyTiles, streetTiles, kitchenTiles, courtyardTiles, bedroomTiles, hallwayTiles],
+  tilemaps: [lobbyMap, streetMap, kitchenMap, courtyardMap, bedroomMap, ...hallwayMaps],
   rigs: [catIdle, laundryRig, breathingRig],
 };

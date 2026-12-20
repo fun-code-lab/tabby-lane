@@ -521,3 +521,16 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
   - Even so, in the full parallel suite the event-type test took 4.7 s. Both bot-driven tests in `cap-golf.test.ts` and the new search test get a 30 s timeout, as #45, #48 and #51 did for other simulating tests. No assertion, seed or step limit changed.
 - **Alternatives:** fewer seeds or bots in the event-type test (weaker); only the timeout (the search was needlessly slow, and the golden-update and determinism tests run the same bot); speeding up the cap physics (it would touch `src/core` for a test-side cost).
 - **Affects:** P3.S8 only.
+
+### #54 — Bottle-Cap Golf: nine hallway maps, how aim and power are read, the dog drawn in front (P3.S9)
+- **Date:** 2026-12-20 · **Who:** agent (claude-code/claude-sonnet-5-5)
+- **Context:** PLAN P3.S9 asks for hallway backgrounds for the three holes, a spinning cap, an aim arrow with 5 positions, a power bar, the dog, `swat` frames and `songs/puzzle.ts`. Each level has its own three layouts (#52). Left open: where the layouts are drawn from, how aim, power and strokes are shown, where the swat frames live, and the tests that used `cap-golf` or the hallway as the example of something not built.
+- **Decision:**
+  - **Backgrounds:** `art/tiles/hallway.ts` has one tilemap per hole and level (9) over one tileset: a wall per hole and a floor with its furniture per layout. Art may not import core, so it repeats the shapes, and `tests/hallway-geometry.test.ts` requires them to equal `HOLES` and the painted columns to match `floorAt`.
+  - **Reading a shot:** a thick arrow from the cap in the chosen angle and a dot at each of the other four; over the cat, while action is held, a bar of ten blocks (a lit block is tall, an unlit one a low stub, so it does not rest on colour). Over the hallway, above the ceiling: a marker per hole (tick, flag, empty cup) and a pip per stroke the level allows, with a line after par. A flag stands on the furniture of the hole. A warning triangle follows a dog on its way to the cap, red while it sniffs. The dog is drawn in front of the cat, which stands behind the cap and would hide its head.
+  - **Cat:** the swat frames are their own sheet, `cat-swat` (ready 1, swat 2), because the `cat` sheet's animation list is pinned by the P1.S4 test.
+  - **Text:** the intro line now says how to aim and swat. The intro card and the touch button still call `up` "Jump", as in every minigame.
+  - **Sound:** 14 new sounds (the dog's sniff, the settling cap and the cat's paw reuse existing ones) and `songs/puzzle.ts` for the `aim` verb.
+  - **Updated expectations**, now that the hallway exists (as #51 and #52 foresaw): `box-trip.test.ts` uses `rising-water` as the minigame without a view; in `e2e/street.spec.ts` only the manhole is "Coming soon".
+- **Alternatives:** painting the floors at run time from the core layouts (the art would not be validated nor shown in the preview); tiles drawn once per hole for all levels (the layouts differ); a vertical power bar at the screen's edge (far from where the player looks, and under the touch buttons on a small phone).
+- **Affects:** P3.S9, P3.S11 (`box-trip.test.ts` will need another minigame without a view once rising-water has one, and the manhole is the unbuilt place in three E2E specs), P3.S12.
