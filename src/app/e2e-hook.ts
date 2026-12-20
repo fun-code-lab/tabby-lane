@@ -17,6 +17,8 @@ import { NO_INPUT, type GameInput } from '../core/game-input';
 import type { BoxTripState } from '../core/minigames/box-trip';
 import type { KitchenState } from '../core/minigames/kitchen';
 import type { KittensState } from '../core/minigames/kittens';
+import { judgedCount } from '../core/minigames/kneading';
+import type { KneadingState } from '../core/minigames/kneading';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
 import { isPlaceId } from '../core/street/places';
@@ -74,6 +76,16 @@ export interface HookState {
     cans: number;
     steps: number;
     kittens: { x: number; mode: string; threat: string | null }[];
+  } | null;
+  /** The same for a running `kneading`. */
+  kneading: {
+    phase: string;
+    judged: number;
+    beats: number;
+    hits: number;
+    stir: number;
+    cans: number;
+    steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
   street: {
@@ -170,6 +182,18 @@ function kittensDetail(s: KittensState): NonNullable<HookState['kittens']> {
   };
 }
 
+function kneadingDetail(s: KneadingState): NonNullable<HookState['kneading']> {
+  return {
+    phase: s.phase,
+    judged: judgedCount(s),
+    beats: s.chart.beats.length,
+    hits: s.hits,
+    stir: s.stir,
+    cans: s.cans.filter(Boolean).length,
+    steps: s.steps,
+  };
+}
+
 export function installE2eHook(game: Phaser.Game, session: Session): void {
   const stepper = (): { advance: (steps: number, input?: (i: number) => GameInput) => void } => {
     const found = session.steppable();
@@ -200,6 +224,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         boxTrip: null,
         kitchen: null,
         kittens: null,
+        kneading: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -230,6 +255,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
             attempt.def.id === 'kitchen' ? kitchenDetail(attempt.state as KitchenState) : null,
           kittens:
             attempt.def.id === 'kittens' ? kittensDetail(attempt.state as KittensState) : null,
+          kneading:
+            attempt.def.id === 'kneading' ? kneadingDetail(attempt.state as KneadingState) : null,
         };
       }
       return base;

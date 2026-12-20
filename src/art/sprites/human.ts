@@ -145,6 +145,20 @@ const HEAD = rows(
 /** Mouth open (surprise): two dark rows in the middle of the face. */
 const HEAD_OPEN = rows(...HEAD.slice(0, 10), '..3333cccccll.', '...33cccccllc.', ...HEAD.slice(12));
 
+/** Eyes shut: a 2 px line down the face, which reads as a level line once the human lies down. */
+const HEAD_CLOSED = rows(...HEAD.slice(0, 8), '.3333bbccc0ccc', ...HEAD.slice(9));
+
+/** Startled awake: a wide white eye with a pupil, mouth open. */
+const HEAD_WIDE = rows(
+  ...HEAD_OPEN.slice(0, 7),
+  '.3333bbccu0ccc',
+  '.3333bbccuuccc',
+  ...HEAD_OPEN.slice(9),
+);
+
+/** Asleep and mumbling: eyes shut, mouth open. */
+const HEAD_MUMBLE = rows(...HEAD_CLOSED.slice(0, 10), ...HEAD_OPEN.slice(10));
+
 const HEAD_AT = { x: 9, y: 4 } as const;
 const TORSO_AT = { x: 10, y: 18 } as const;
 
@@ -223,6 +237,9 @@ interface Pose {
   /** Extra offset of the head only. */
   readonly head: readonly [number, number];
   readonly open?: true;
+  /** Eyes shut, or startled wide open (the sleeper). */
+  readonly closed?: true;
+  readonly wide?: true;
   readonly near: ArmPose;
   readonly far: ArmPose;
   /** Horizontal offset and lift of each foot. */
@@ -281,7 +298,16 @@ function drawPose(pose: Pose): Drawn {
   const torso = { x: TORSO_AT.x, y: TORSO_AT.y + pose.sink };
   // The soles end on row 46; the outline under them is the anchor row.
   const groundY = HUMAN_HEIGHT - 14;
-  const headPart = pose.open === true ? HEAD_OPEN : HEAD;
+  const headPart =
+    pose.closed === true
+      ? pose.open === true
+        ? HEAD_MUMBLE
+        : HEAD_CLOSED
+      : pose.wide === true
+        ? HEAD_WIDE
+        : pose.open === true
+          ? HEAD_OPEN
+          : HEAD;
 
   let behind: Frame;
   let front: Frame;
@@ -661,6 +687,78 @@ function cookSheet(): SpriteSheet {
 }
 
 export const cook: SpriteSheet = cookSheet();
+
+// --- The sleeper of Biscuit Making -------------------------------------------------------------
+
+export const SLEEPER_WIDTH = HUMAN_HEIGHT;
+export const SLEEPER_HEIGHT = HUMAN_WIDTH;
+/** The middle of the body, on the row of its back: where it rests on the mattress. */
+export const SLEEPER_ANCHOR = { x: 24, y: 22 } as const;
+
+/** The owner: a teal top, dark hair, and socks (nobody naps in their shoes). */
+// The dark sole and the open mouth share `l`, which therefore stays.
+const SLEEPER_SWAP = { '3': 'm', e: 'g', k: 'r', m: '9' } as const;
+
+/** A quarter turn anticlockwise: a human facing right now lies on their back, head to the left. */
+export function layDown(frame: Frame): Frame {
+  const width = frame[0]?.length ?? 0;
+  return frameFromRows(
+    Array.from({ length: width }, (_row, y) =>
+      frame.map((row) => row.charAt(width - 1 - y)).join(''),
+    ),
+  );
+}
+
+/** The stir poses: deep asleep, shifting and mumbling, and wide awake. */
+const SLEEPER_POSES = {
+  asleep: {
+    stance: 'side',
+    sink: 0,
+    head: [0, 0],
+    closed: true,
+    near: 'down',
+    far: 'down',
+    nearLeg: [0, 0],
+    farLeg: [3, 0],
+  },
+  stirring: {
+    stance: 'side',
+    sink: 0,
+    head: [1, 0],
+    closed: true,
+    open: true,
+    near: 'forward',
+    far: 'down',
+    nearLeg: [2, 0],
+    farLeg: [4, 0],
+  },
+  awake: {
+    stance: 'side',
+    sink: 0,
+    head: [2, 0],
+    wide: true,
+    near: 'up',
+    far: 'up',
+    nearLeg: [3, 0],
+    farLeg: [-1, 0],
+  },
+} as const satisfies Readonly<Record<string, Pose>>;
+
+const sleeperFrame = (pose: Pose): Frame =>
+  layDown(swapColours(drawPose(pose).frame, SLEEPER_SWAP));
+
+/** The base human lying down (FR-13), 48×32: one still frame for each stir pose. */
+export const sleeper: SpriteSheet = {
+  id: 'sleeper',
+  frameW: SLEEPER_WIDTH,
+  frameH: SLEEPER_HEIGHT,
+  anchor: SLEEPER_ANCHOR,
+  animations: {
+    asleep: anim(1, false, [sleeperFrame(SLEEPER_POSES.asleep)]),
+    stirring: anim(1, false, [sleeperFrame(SLEEPER_POSES.stirring)]),
+    awake: anim(1, false, [sleeperFrame(SLEEPER_POSES.awake)]),
+  },
+};
 
 export const concierge: SpriteSheet = variantSheet(CONCIERGE);
 export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);

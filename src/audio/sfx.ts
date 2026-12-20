@@ -2,10 +2,12 @@
 // eight sounding at once. Short and soft: it is a cosy game. Nothing here reads or changes the
 // simulation; it only hears what happened.
 import type { HazardKind } from '../core/balance/kitchen';
+import type { BarKind } from '../core/balance/kneading';
 import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framework/events';
 import type { BoxTripEvent } from '../core/minigames/box-trip';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
+import type { KneadingEvent } from '../core/minigames/kneading';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { zz, type ZzfxParams } from './params';
@@ -299,6 +301,85 @@ export const SOUNDS = {
     pitchJump: -147,
     pitchJumpTime: 0.12,
   }),
+  // Biscuit Making. The owner is heard breathing at the start of every bar.
+  breathe: zz({
+    volume: 0.14,
+    frequency: 180,
+    attack: 0.2,
+    sustain: 0.1,
+    release: 0.3,
+    shape: 4,
+    noise: 1,
+    filter: -700,
+  }),
+  sigh: zz({
+    volume: 0.3,
+    frequency: 320,
+    attack: 0.1,
+    sustain: 0.2,
+    release: 0.35,
+    shape: 4,
+    noise: 1,
+    slide: -1,
+    filter: -1200,
+  }),
+  snore: zz({
+    volume: 0.3,
+    frequency: 85,
+    attack: 0.08,
+    sustain: 0.2,
+    release: 0.15,
+    shape: 2,
+    modulation: 30,
+  }),
+  murmur: zz({
+    volume: 0.25,
+    frequency: 210,
+    attack: 0.05,
+    sustain: 0.1,
+    release: 0.12,
+    shape: 1,
+    slide: 2,
+    modulation: 12,
+  }),
+  // The soft pulse of a beat.
+  pulse: zz({ volume: 0.18, frequency: 120, release: 0.07, shape: 1, slide: -1 }),
+  // A paw sinking into a soft top.
+  knead: zz({
+    volume: 0.4,
+    frequency: 260,
+    attack: 0.01,
+    sustain: 0.03,
+    release: 0.09,
+    shape: 1,
+    slide: -5,
+    noise: 0.4,
+  }),
+  wrongPaw: zz({ volume: 0.4, frequency: 170, sustain: 0.05, release: 0.1, shape: 2, slide: -2 }),
+  stray: zz({ volume: 0.25, frequency: 320, release: 0.06, shape: 2, slide: -6 }),
+  miss: zz({ volume: 0.3, frequency: 200, sustain: 0.04, release: 0.14, shape: 1, slide: -3 }),
+  stir: zz({
+    volume: 0.45,
+    frequency: 240,
+    attack: 0.08,
+    sustain: 0.15,
+    release: 0.2,
+    shape: 1,
+    slide: 3,
+    modulation: 9,
+  }),
+  wake: zz({
+    volume: 0.6,
+    frequency: 420,
+    attack: 0.02,
+    sustain: 0.2,
+    release: 0.2,
+    shape: 2,
+    slide: 5,
+    modulation: 25,
+  }),
+  // A dream bubble bursting.
+  pop: zz({ volume: 0.3, frequency: 600, release: 0.04, shape: 4, noise: 1, slide: 20 }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -319,6 +400,7 @@ export type SoundedEventType =
   | BoxTripEvent['type']
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
+  | Exclude<KneadingEvent['type'], 'barStart'>
   | StreetEvent['type']
   | TimeLostEvent['type'];
 
@@ -329,6 +411,14 @@ export const HAZARD_SOUNDS: Readonly<
   hazardWarn: { pot: 'whistle', pan: 'whoosh', steam: 'hiss', broom: 'windup' },
   hazardStrike: { pot: 'smash', pan: 'clang', steam: 'steam', broom: 'sweep' },
   hazardCalm: { pot: 'settle', pan: 'creak', steam: 'fizzle', broom: 'settle' },
+};
+
+/** A bar of Biscuit Making sounds by the way the owner breathes through it. */
+export const BAR_SOUNDS: Readonly<Record<BarKind, SoundName>> = {
+  breath: 'breathe',
+  sigh: 'sigh',
+  snore: 'snore',
+  drift: 'murmur',
 };
 
 /** The compiler refuses this table while any event type of the game has no sound. */
@@ -365,6 +455,15 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   kittenPicked: 'pickup',
   kittenPutDown: 'putdown',
   kittenRescued: 'purr',
+  beat: 'pulse',
+  pawHit: 'knead',
+  pawWrong: 'wrongPaw',
+  pawStray: 'stray',
+  beatMissed: 'miss',
+  ownerStirs: 'stir',
+  ownerWoke: 'wake',
+  bubbleLost: 'pop',
+  chartEnded: 'settle',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {
@@ -378,6 +477,10 @@ export function soundFor(event: SimEvent): SoundName | null {
   if (event.type === 'attemptEnded') {
     const { status } = event as AttemptEndedEvent;
     return Object.hasOwn(ENDED_SOUNDS, status) ? ENDED_SOUNDS[status] : null;
+  }
+  if (event.type === 'barStart') {
+    const { kind } = event as { kind?: BarKind };
+    return kind !== undefined && Object.hasOwn(BAR_SOUNDS, kind) ? BAR_SOUNDS[kind] : null;
   }
   if (Object.hasOwn(HAZARD_SOUNDS, event.type)) {
     const byKind = HAZARD_SOUNDS[event.type as HazardEvent['type']];

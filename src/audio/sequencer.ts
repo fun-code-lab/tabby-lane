@@ -55,7 +55,7 @@ export function track(instrument: string, line: string): PatternNote[] {
 }
 
 /** Seconds one step lasts; a `tempoScale` below 1 slows the song. */
-export const stepSeconds = (song: Song, tempoScale = 1): number =>
+export const stepSeconds = (song: Pick<Song, 'tempo'>, tempoScale = 1): number =>
   60 / (song.tempo * tempoScale * STEPS_PER_BEAT);
 
 export interface Sequencer {
@@ -83,7 +83,7 @@ export function createSequencer(song: Song): Sequencer {
 }
 
 /** The instrument of `note` in `song`, at its pitch and lasting its length at the song's tempo. */
-export function noteSpec(song: Song, note: Note): ZzfxSpec {
+export function noteSpec(song: Pick<Song, 'tempo' | 'instruments'>, note: Note): ZzfxSpec {
   const base = song.instruments[note.instrument];
   if (base === undefined) throw new Error(`song has no instrument "${note.instrument}"`);
   const seconds = note.length * stepSeconds(song);

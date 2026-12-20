@@ -5,6 +5,8 @@ import { BOX_TRIP_EVENT_TYPES, boxTrip } from '../core/minigames/box-trip';
 import { HAZARD_KINDS } from '../core/balance/kitchen';
 import { KITCHEN_EVENT_TYPES } from '../core/minigames/kitchen';
 import { KITTENS_EVENT_TYPES } from '../core/minigames/kittens';
+import { BAR_KINDS } from '../core/balance/kneading';
+import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { createSfxPlayer, HEARING_PX, MAX_VOICES, soundFor, SOUNDS } from './sfx';
@@ -86,6 +88,20 @@ describe('sfx', () => {
     // Only hazards are left out: the player's own sounds always play.
     sfx.events([{ type: 'jumped', x: 0 } as never], 900);
     expect(output.played).toBe(2);
+  });
+
+  it('every kneading event has a sound, the start of a bar one by kind', () => {
+    for (const type of KNEADING_EVENT_TYPES) {
+      for (const kind of BAR_KINDS) {
+        const name = soundFor({ type, kind } as never);
+        expect(name, `${type} ${kind}`).not.toBeNull();
+        expect(SOUNDS[name ?? 'move'], `${type} ${kind}`).toBeDefined();
+      }
+    }
+    expect(
+      new Set(BAR_KINDS.map((kind) => soundFor({ type: 'barStart', kind } as never))).size,
+    ).toBe(BAR_KINDS.length);
+    expect(soundFor({ type: 'barStart' })).toBeNull();
   });
 
   it('the simulation hash is the same with sound on or off', () => {

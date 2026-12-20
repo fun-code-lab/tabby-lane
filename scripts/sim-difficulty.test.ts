@@ -31,7 +31,8 @@ describe('sim-difficulty', () => {
     }
     // One seed cannot land in every reasonable band, so the verdict is listed either way.
     expect(report.lines.slice(5).some((l) => /ladder: pass|✗/.test(l))).toBe(true);
-  });
+    // Simulating beside the whole suite takes several times as long as alone (DECISIONS #51).
+  }, 30_000);
 
   it('reports what breaks the ladder, and minigames without a bot', () => {
     const registry = createRegistry([walker]);

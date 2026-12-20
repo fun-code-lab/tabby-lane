@@ -17,6 +17,7 @@ import {
 } from '../core/framework/attempt';
 import type { SimEvent } from '../core/framework/events';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
+import type { KneadingState } from '../core/minigames/kneading';
 import { registry } from '../core/framework/registry';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
@@ -294,6 +295,10 @@ export class Session {
       return { kind: 'street', catX: this.street === null ? undefined : catFeetX(this.street.cat) };
     }
     if (attempt.status !== 'running') return { kind: 'silence' };
+    if (attempt.def.id === 'kneading') {
+      const { chart, steps } = attempt.state as KneadingState;
+      return { kind: 'beats', chart, step: steps };
+    }
     const tension = attempt.def.tension?.(attempt.state) ?? 0;
     return { kind: 'minigame', verb: attempt.def.verb, tension };
   }

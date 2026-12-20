@@ -9,6 +9,7 @@
 
 import {
   blankFrame,
+  flipFrame,
   frameFromRows,
   outlineFrame,
   overlay,
@@ -702,5 +703,124 @@ export const catParts: SpriteSheet = {
     legs: anim(1, false, [silhouette(legs(standing()))]),
     // Rest, ear twitch, blink.
     upper: anim(2, true, [upper(HEAD), upper(HEAD_TWITCH), upper(HEAD_BLINK)]),
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Kneading (FR-13): the same cat sitting face to the player, so that its left paw is on the left
+// of the screen, under the left key. Each paw has two frames: raised (it goes next, pink beans
+// showing) and pressed into the blanket (the head dips to that side).
+
+/** Head (16×12) seen from the front; the notched ear is on the right. */
+const FRONT_HEAD = rows(
+  '.5............5.',
+  '.55..........n5.',
+  '.535........535.',
+  '.53555555555535.',
+  '5555355335535555',
+  '4444453553544444',
+  '444v04444440v444',
+  '444v04444440v444',
+  '4444446ee6444444',
+  '3444466006664443',
+  '.34466666666443.',
+  '...3346666433...',
+);
+
+/** Eyes squeezed shut with pleasure. */
+const FRONT_HEAD_HAPPY = rows(
+  ...FRONT_HEAD.slice(0, 6),
+  '4440044444400444',
+  '4404404444044044',
+  ...FRONT_HEAD.slice(8),
+);
+
+/** The sitting body (18×12): cream chest, striped haunches. */
+const FRONT_BODY = rows(
+  '....4444444444....',
+  '...446666666644...',
+  '..44466666666444..',
+  '..44446666664444..',
+  '.3444466666644443.',
+  '.3344446666444433.',
+  '344444466664444443',
+  '333444446644444333',
+  '444444446644444444',
+  '333444446644444333',
+  '444444446644444444',
+  '.3333344444433333.',
+);
+
+/** The tail curled round to the right, behind the body. */
+const FRONT_TAIL = rows(
+  '...33..',
+  '...54..',
+  '...54..',
+  '....33.',
+  '....54.',
+  '....54.',
+  '...33..',
+  '..544..',
+  '3554...',
+  '444....',
+);
+
+type Side = 'left' | 'right';
+
+/** A front leg down to the blanket, its paw under it. */
+function frontLeg(side: Side): Placed[] {
+  const x = side === 'left' ? 11 : 17;
+  const leg = side === 'left' ? '3554' : '4553';
+  return [
+    at(frameFromRows(Array.from({ length: 6 }, () => leg)), x, 23),
+    at(rows('66666', '63636'), side === 'left' ? x - 1 : x, 29),
+  ];
+}
+
+/** The paw pushed into the blanket: spread wide, with its claws' creases. */
+function pressedLeg(side: Side): Placed[] {
+  const x = side === 'left' ? 11 : 17;
+  const leg = side === 'left' ? '3554' : '4553';
+  return [
+    at(frameFromRows(Array.from({ length: 6 }, () => leg)), x - (side === 'left' ? 1 : -1), 23),
+    at(rows('.66666.', '6363636'), side === 'left' ? x - 3 : x, 29),
+  ];
+}
+
+/** The paw lifted beside the chest, its pink beans towards the player. */
+function raisedPaw(side: Side): Placed[] {
+  const paw = rows('.666.', '6e6e6', '66666', '6eee6', '.666.');
+  const arm = rows('444.', '5444', '.544');
+  return side === 'left'
+    ? [at(arm, 9, 23), at(paw, 6, 19)]
+    : [at(flipFrame(arm), 19, 23), at(paw, 21, 19)];
+}
+
+type PawPose = 'down' | 'raised' | 'pressed';
+
+function kneadFrame(left: PawPose, right: PawPose, head: Frame = FRONT_HEAD): Frame {
+  const lean = left === 'pressed' ? -1 : right === 'pressed' ? 1 : 0;
+  const paw = (side: Side, pose: PawPose): Placed[] =>
+    pose === 'down' ? frontLeg(side) : pose === 'raised' ? raisedPaw(side) : pressedLeg(side);
+  const dip = lean === 0 ? 0 : 1;
+  return stack([
+    silhouette([at(FRONT_TAIL, 23, 20)]),
+    silhouette([at(FRONT_BODY, 7, 19)]),
+    silhouette([...paw('left', left), ...paw('right', right)]),
+    silhouette([at(head, 8 + lean, 7 + dip)]),
+  ]);
+}
+
+export const catKnead: SpriteSheet = {
+  id: 'cat-knead',
+  frameW: CAT_SIZE,
+  frameH: CAT_SIZE,
+  anchor: CAT_ANCHOR,
+  animations: {
+    sit: anim(1, false, [kneadFrame('down', 'down')]),
+    // Frame 0: the paw is raised, ready. Frame 1: it presses down.
+    left: anim(8, false, [kneadFrame('raised', 'down'), kneadFrame('pressed', 'down')]),
+    right: anim(8, false, [kneadFrame('down', 'raised'), kneadFrame('down', 'pressed')]),
+    happy: anim(1, false, [kneadFrame('down', 'down', FRONT_HEAD_HAPPY)]),
   },
 };

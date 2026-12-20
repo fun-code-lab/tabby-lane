@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { KNEADING_BALANCE } from '../core/balance/kneading';
+import { buildChart } from '../core/minigames/kneading';
 import { createGameAudio, EVENING_MARGIN, EVENING_X } from './game-audio';
 import type { AudioOutput } from './output';
 
@@ -45,5 +47,20 @@ describe('minigame music', () => {
       audio.update({ kind: 'minigame', verb, tension: 0 });
       expect(audio.summary().song).toBe(song);
     }
+  });
+});
+
+describe('beat music', () => {
+  it('replaces the song while an attempt plays, and gives way again', () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    const chart = buildChart(1, KNEADING_BALANCE.normal);
+    audio.update({ kind: 'street' });
+    audio.update({ kind: 'beats', chart, step: 0 });
+    expect(audio.summary().song).toBe('kneading');
+    audio.update({ kind: 'silence' });
+    expect(audio.summary().song).toBeNull();
+    audio.update({ kind: 'beats', chart, step: 0 });
+    audio.update({ kind: 'street' });
+    expect(audio.summary().song).toBe('street-day');
   });
 });

@@ -2,11 +2,13 @@
 // let the browser play them.
 import type { SimEvent } from '../core/framework/events';
 import type { Verb } from '../core/framework/minigame';
-import { createMusicPlayer } from './music';
+import type { Chart } from '../core/minigames/kneading';
+import { createMusicPlayer, createTrackPlayer } from './music';
 import { createAudioOutput, type AudioOutput } from './output';
 import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
 import { herding } from './songs/herding';
+import { kneadingTrack, type Track } from './songs/kneading';
 import { platform } from './songs/platform';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
@@ -37,6 +39,8 @@ export type Scene =
   /** `catX` picks the variant; without it (the title screen) the day theme plays. */
   | { readonly kind: 'street'; readonly catX?: number }
   | { readonly kind: 'minigame'; readonly verb: Verb; readonly tension: number }
+  /** Music locked to the attempt's beats (FR-13): `step` is the simulation's. */
+  | { readonly kind: 'beats'; readonly chart: Chart; readonly step: number }
   | { readonly kind: 'silence' };
 
 export interface GameAudio {
@@ -52,7 +56,7 @@ export interface GameAudio {
   /** For tests. */
   summary(): {
     context: AudioOutput['state'];
-    song: 'street-day' | 'street-evening' | 'stealth' | 'platform' | 'herding' | null;
+    song: 'street-day' | 'street-evening' | 'stealth' | 'platform' | 'herding' | 'kneading' | null;
   };
   dispose(): void;
 }
@@ -60,6 +64,16 @@ export interface GameAudio {
 export function createGameAudio(win: Window, output = createAudioOutput()): GameAudio {
   const sfx = createSfxPlayer(output);
   const music = createMusicPlayer(output);
+  const beats = createTrackPlayer(output);
+  const tracks = new WeakMap<Chart, Track>();
+  const trackOf = (chart: Chart): Track => {
+    let track = tracks.get(chart);
+    if (track === undefined) {
+      track = kneadingTrack(chart);
+      tracks.set(chart, track);
+    }
+    return track;
+  };
   const unlock = (): void => {
     output.unlock();
   };
@@ -83,6 +97,13 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       for (let i = 0; i < count; i++) sfx.play('star', STAR_GAP * (i + 1));
     },
     update(scene) {
+      if (scene.kind === 'beats') {
+        // The song stops first, so that it does not silence the track's first notes.
+        music.update(null);
+        beats.update(trackOf(scene.chart), scene.step);
+        return;
+      }
+      beats.update(null, 0);
       if (scene.kind === 'silence') music.update(null);
       else if (scene.kind === 'street') music.update(streetSong(scene.catX));
       else {
@@ -104,21 +125,24 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       return {
         context: output.state,
         song:
-          song === streetDay
-            ? 'street-day'
-            : song === streetEvening
-              ? 'street-evening'
-              : song === stealth
-                ? 'stealth'
-                : song === platform
-                  ? 'platform'
-                  : song === herding
-                    ? 'herding'
-                    : null,
+          beats.track !== null
+            ? 'kneading'
+            : song === streetDay
+              ? 'street-day'
+              : song === streetEvening
+                ? 'street-evening'
+                : song === stealth
+                  ? 'stealth'
+                  : song === platform
+                    ? 'platform'
+                    : song === herding
+                      ? 'herding'
+                      : null,
       };
     },
     dispose() {
       for (const type of GESTURES) win.removeEventListener(type, unlock, true);
+      beats.update(null, 0);
       music.update(null);
     },
   };

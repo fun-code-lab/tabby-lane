@@ -65,7 +65,7 @@ async function auditEveryScreen(page: Page, label: string, names: Names): Promis
 
   // A place that cannot be played yet, with its gate; then the one that can.
   await page.evaluate(() => {
-    window.__tabbylane?.gotoPlace('bedroom-window');
+    window.__tabbylane?.gotoPlace('manhole');
   });
   await page.keyboard.press('KeyE');
   await at('place-card', 'place card (coming soon)');

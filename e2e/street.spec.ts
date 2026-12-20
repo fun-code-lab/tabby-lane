@@ -124,9 +124,9 @@ test('clearing minigames opens places by count', async ({ page }, testInfo) => {
       });
       await waitUi(page, 'place-card');
       await expect(page.getByRole('heading', { name })).toBeVisible();
-      // Of these only the kitchen and the courtyard have their minigame; the gate line goes away
-      // once the count is reached, and then those two can be played.
-      const built = place === 'kitchen-window' || place === 'courtyard-gate';
+      // Of these the kitchen, the courtyard and the bedroom have their minigame; the gate line
+      // goes away once the count is reached, and then those can be played.
+      const built = ['kitchen-window', 'courtyard-gate', 'bedroom-window'].includes(place);
       if (built) await expect(page.locator('.soon')).toHaveCount(0);
       else await expect(page.locator('.soon')).toHaveText('Coming soon');
       await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(
