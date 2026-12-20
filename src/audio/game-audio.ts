@@ -6,13 +6,18 @@ import { createMusicPlayer } from './music';
 import { createAudioOutput, type AudioOutput } from './output';
 import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
+import { herding } from './songs/herding';
 import { platform } from './songs/platform';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
 import { streetEvening } from './songs/street-evening';
 
 /** The music of each family of minigames; later phases add theirs. */
-const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = { sneak: stealth, jump: platform };
+const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
+  sneak: stealth,
+  jump: platform,
+  herd: herding,
+};
 
 /** Above this tension the music slows down. */
 export const TENSE_LEVEL = 0.5;
@@ -47,7 +52,7 @@ export interface GameAudio {
   /** For tests. */
   summary(): {
     context: AudioOutput['state'];
-    song: 'street-day' | 'street-evening' | 'stealth' | 'platform' | null;
+    song: 'street-day' | 'street-evening' | 'stealth' | 'platform' | 'herding' | null;
   };
   dispose(): void;
 }
@@ -107,7 +112,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
                 ? 'stealth'
                 : song === platform
                   ? 'platform'
-                  : null,
+                  : song === herding
+                    ? 'herding'
+                    : null,
       };
     },
     dispose() {

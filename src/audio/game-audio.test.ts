@@ -40,6 +40,7 @@ describe('minigame music', () => {
     for (const [verb, song] of [
       ['sneak', 'stealth'],
       ['jump', 'platform'],
+      ['herd', 'herding'],
     ] as const) {
       audio.update({ kind: 'minigame', verb, tension: 0 });
       expect(audio.summary().song).toBe(song);

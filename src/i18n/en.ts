@@ -99,7 +99,7 @@ export const en = {
   'minigame.box-trip.goal':
     'Reach the lift without being seen. Hide when a watcher looks your way.',
   'minigame.kitchen.goal': 'Jump over the counters to the fish. Watch the warnings.',
-  'minigame.kittens.goal': 'Keep the kittens safe until the time is up.',
+  'minigame.kittens.goal': 'Carry the kittens back to the basket before they wander into danger.',
   'minigame.kneading.goal': 'Knead in time with the breathing without waking the owner.',
   'minigame.cap-golf.goal': 'Swat the bottle cap into every hole.',
   'minigame.rising-water.goal': 'Climb to the hatch before the water reaches you.',

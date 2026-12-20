@@ -5,6 +5,7 @@ import type { HazardKind } from '../core/balance/kitchen';
 import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framework/events';
 import type { BoxTripEvent } from '../core/minigames/box-trip';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
+import type { KittensEvent } from '../core/minigames/kittens';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { zz, type ZzfxParams } from './params';
@@ -247,6 +248,57 @@ export const SOUNDS = {
     pitchJumpTime: 0.08,
     repeatTime: 0.1,
   }),
+  // The kittens: a small high "mew" when one gets curious, a yowl when one is gone.
+  mew: zz({
+    volume: 0.35,
+    frequency: 880,
+    attack: 0.03,
+    sustain: 0.08,
+    release: 0.1,
+    shape: 1,
+    slide: 3,
+    pitchJump: -180,
+    pitchJumpTime: 0.09,
+  }),
+  sniff: zz({
+    volume: 0.1,
+    frequency: 900,
+    release: 0.05,
+    shape: 4,
+    noise: 1,
+    filter: 1500,
+    repeatTime: 0.07,
+  }),
+  hop: zz({ volume: 0.25, frequency: 420, release: 0.07, shape: 1, slide: 9 }),
+  yowl: zz({
+    volume: 0.5,
+    frequency: 760,
+    attack: 0.04,
+    sustain: 0.18,
+    release: 0.25,
+    shape: 2,
+    slide: -3,
+    modulation: 14,
+  }),
+  pickup: zz({ volume: 0.35, frequency: 520, release: 0.08, shape: 1, slide: 7 }),
+  putdown: zz({ volume: 0.3, frequency: 300, release: 0.07, shape: 1, slide: -6 }),
+  purr: zz({
+    volume: 0.45,
+    frequency: 392,
+    sustain: 0.12,
+    release: 0.2,
+    shape: 1,
+    pitchJump: 196,
+    pitchJumpTime: 0.06,
+  }),
+  home: zz({
+    volume: 0.4,
+    frequency: 587,
+    sustain: 0.1,
+    release: 0.25,
+    pitchJump: -147,
+    pitchJumpTime: 0.12,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -266,6 +318,7 @@ export type SoundName = keyof typeof SOUNDS;
 export type SoundedEventType =
   | BoxTripEvent['type']
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
+  | KittensEvent['type']
   | StreetEvent['type']
   | TimeLostEvent['type'];
 
@@ -304,6 +357,14 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   timeLost: 'setback',
   enterPlace: 'enter',
   pigeonFlew: 'flutter',
+  kittenCurious: 'mew',
+  kittenSniff: 'sniff',
+  kittenHopOut: 'hop',
+  kittenReturned: 'home',
+  kittenLost: 'yowl',
+  kittenPicked: 'pickup',
+  kittenPutDown: 'putdown',
+  kittenRescued: 'purr',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

@@ -4,6 +4,7 @@ import { createAttempt, hashAttempt, stepAttempt } from '../core/framework/attem
 import { BOX_TRIP_EVENT_TYPES, boxTrip } from '../core/minigames/box-trip';
 import { HAZARD_KINDS } from '../core/balance/kitchen';
 import { KITCHEN_EVENT_TYPES } from '../core/minigames/kitchen';
+import { KITTENS_EVENT_TYPES } from '../core/minigames/kittens';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { createSfxPlayer, HEARING_PX, MAX_VOICES, soundFor, SOUNDS } from './sfx';
@@ -32,7 +33,12 @@ function fakeOutput(): AudioOutput & { clock: number; played: number; running: b
 
 describe('sfx', () => {
   it('every event type has a sound; at most 8 at once', () => {
-    for (const type of [...BOX_TRIP_EVENT_TYPES, ...STREET_EVENT_TYPES, 'timeLost']) {
+    for (const type of [
+      ...BOX_TRIP_EVENT_TYPES,
+      ...KITTENS_EVENT_TYPES,
+      ...STREET_EVENT_TYPES,
+      'timeLost',
+    ]) {
       const name = soundFor({ type });
       expect(name, type).not.toBeNull();
       expect(SOUNDS[name ?? 'move'], type).toBeDefined();

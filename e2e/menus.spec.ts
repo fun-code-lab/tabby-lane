@@ -115,7 +115,7 @@ test('every screen is reachable with keyboard only and with a gamepad only', asy
 
   // A place whose minigame is not built yet: the card says so and names its gate.
   await page.evaluate(() => {
-    window.__tabbylane?.gotoPlace('courtyard-gate');
+    window.__tabbylane?.gotoPlace('bedroom-window');
   });
   await page.keyboard.press('KeyE');
   await waitUi(page, 'place-card');

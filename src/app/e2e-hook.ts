@@ -16,6 +16,7 @@ import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import { NO_INPUT, type GameInput } from '../core/game-input';
 import type { BoxTripState } from '../core/minigames/box-trip';
 import type { KitchenState } from '../core/minigames/kitchen';
+import type { KittensState } from '../core/minigames/kittens';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
 import { isPlaceId } from '../core/street/places';
@@ -61,6 +62,18 @@ export interface HookState {
     hits: number;
     cans: number;
     steps: number;
+  } | null;
+  /** The same for a running `kittens`. */
+  kittens: {
+    catX: number;
+    catY: number;
+    phase: string;
+    carrying: number | null;
+    rescues: number;
+    lost: number;
+    cans: number;
+    steps: number;
+    kittens: { x: number; mode: string; threat: string | null }[];
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
   street: {
@@ -143,6 +156,20 @@ function kitchenDetail(s: KitchenState): NonNullable<HookState['kitchen']> {
   };
 }
 
+function kittensDetail(s: KittensState): NonNullable<HookState['kittens']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    phase: s.phase,
+    carrying: s.carrying,
+    rescues: s.rescues,
+    lost: s.lost,
+    cans: s.cans.filter(Boolean).length,
+    steps: s.steps,
+    kittens: s.kittens.map(({ x, mode, threat }) => ({ x, mode, threat })),
+  };
+}
+
 export function installE2eHook(game: Phaser.Game, session: Session): void {
   const stepper = (): { advance: (steps: number, input?: (i: number) => GameInput) => void } => {
     const found = session.steppable();
@@ -172,6 +199,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         audio: session.audioSummary(),
         boxTrip: null,
         kitchen: null,
+        kittens: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -200,6 +228,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
             attempt.def.id === 'box-trip' ? boxTripDetail(attempt.state as BoxTripState) : null,
           kitchen:
             attempt.def.id === 'kitchen' ? kitchenDetail(attempt.state as KitchenState) : null,
+          kittens:
+            attempt.def.id === 'kittens' ? kittensDetail(attempt.state as KittensState) : null,
         };
       }
       return base;

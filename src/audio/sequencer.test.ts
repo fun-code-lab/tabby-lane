@@ -7,6 +7,7 @@ import {
   track,
   type Song,
 } from './sequencer';
+import { herding } from './songs/herding';
 import { platform } from './songs/platform';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
@@ -50,7 +51,7 @@ describe('sequencer', () => {
   });
 
   it('every song plays all its patterns with instruments it has', () => {
-    for (const real of [streetDay, streetEvening, stealth, platform]) {
+    for (const real of [streetDay, streetEvening, stealth, platform, herding]) {
       const sequencer = createSequencer(real);
       let notes = 0;
       for (let i = 0; i < real.order.length * STEPS_PER_PATTERN; i++) {

@@ -99,7 +99,7 @@ export const es: Readonly<Record<MessageKey, string>> = {
   'minigame.box-trip.goal':
     'Llega al ascensor sin que te vean. Escóndete cuando alguien mire hacia ti.',
   'minigame.kitchen.goal': 'Salta por las encimeras hasta el pescado. Atento a los avisos.',
-  'minigame.kittens.goal': 'Mantén a salvo a los gatitos hasta que acabe el tiempo.',
+  'minigame.kittens.goal': 'Lleva a los gatitos a la cesta antes de que se metan en líos.',
   'minigame.kneading.goal': 'Amasa al ritmo de la respiración sin despertar a la dueña.',
   'minigame.cap-golf.goal': 'Golpea el tapón hasta meterlo en cada agujero.',
   'minigame.rising-water.goal': 'Sube hasta la trampilla antes de que te alcance el agua.',

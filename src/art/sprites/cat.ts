@@ -567,6 +567,28 @@ function hideFrame(i: number): Frame {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Carrying (FR-12, `carry` mode): the head held a pixel higher and the tail straight up for
+// balance. The kitten hanging from the mouth is its own sprite, drawn by the view.
+
+const CARRY_HEAD_Y = HEAD_AT.y - 1;
+
+function carryIdleFrame(tail: Frame): Frame {
+  return draw({ ...stand({ tail }), head: at(HEAD, HEAD_AT.x, CARRY_HEAD_Y) });
+}
+
+function carryWalkFrame(i: number): Frame {
+  const a = WALK_A[i] ?? PLANT;
+  const b = WALK_B[i] ?? PLANT;
+  const bob = WALK_BOB[i] ?? 0;
+  return draw({
+    tail: at(TAIL_UP, TAIL_UP_AT.x, TAIL_UP_AT.y + bob),
+    legs: legs({ nearFront: a, farBack: a, farFront: b, nearBack: b, y: 25 }),
+    torso: at(TORSO, TORSO_AT.x, TORSO_AT.y + bob),
+    head: at(HEAD, HEAD_AT.x, CARRY_HEAD_Y + bob),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // The sheet
 
 const anim = (
@@ -626,6 +648,18 @@ export const cat: SpriteSheet = {
     paw: anim(10, false, range(3, pawFrame)),
     fail: anim(12, false, range(6, failFrame)),
     cheer: anim(8, false, range(4, cheerFrame)),
+  },
+};
+
+/** The cat with a kitten in its mouth (PLAN P3.S5): walk and idle; the air poses are `cat`'s. */
+export const catCarry: SpriteSheet = {
+  id: 'cat-carry',
+  frameW: CAT_SIZE,
+  frameH: CAT_SIZE,
+  anchor: CAT_ANCHOR,
+  animations: {
+    idle: anim(3, true, [carryIdleFrame(TAIL_UP), carryIdleFrame(TAIL_SWAY_FORWARD)]),
+    walk: anim(8, true, range(6, carryWalkFrame)),
   },
 };
 
