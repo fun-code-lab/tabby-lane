@@ -1,0 +1,35 @@
+{
+  "kind": "minigame",
+  "minigame": "cap-golf",
+  "difficulty": "relaxed",
+  "seed": 1,
+  "inputs": [
+    ["Uj", 1],
+    ["", 1],
+    ["Uj", 1],
+    ["", 1],
+    ["Uj", 1],
+    ["", 1],
+    ["Aa", 1],
+    ["A", 44],
+    ["", 144],
+    ["Aa", 1],
+    ["A", 43],
+    ["", 181],
+    ["Aa", 1],
+    ["A", 53],
+    ["", 110]
+  ],
+  "hash": "f8f006d99eab8e95",
+  "result": {
+    "cleared": true,
+    "cans": 3,
+    "cansTotal": 3,
+    "mastery": true,
+    "steps": 584,
+    "score": 3,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 3
+  }
+}

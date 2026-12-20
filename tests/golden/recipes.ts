@@ -162,5 +162,32 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'cap-golf-relaxed',
+    kind: 'minigame',
+    minigame: 'cap-golf',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where the dog nudges the cap twice, the cap drops off steps
+    // and bounces, the cat turns round, and it still clears over par: covers the dog, the walk
+    // between strokes and the stroke count.
+    name: 'cap-golf-normal',
+    kind: 'minigame',
+    minigame: 'cap-golf',
+    difficulty: 'normal',
+    seed: 16,
+    skill: 'reasonable',
+  },
+  {
+    name: 'cap-golf-challenge',
+    kind: 'minigame',
+    minigame: 'cap-golf',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];
