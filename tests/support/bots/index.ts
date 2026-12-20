@@ -3,6 +3,7 @@ import type { MinigameId } from '../../../src/core/framework/minigame';
 import { boxTripBot } from './box-trip';
 import { kitchenBot } from './kitchen';
 import { kittensBot } from './kittens';
+import { kneadingBot } from './kneading';
 import type { MinigameBot } from './types';
 
 export * from './types';
@@ -16,6 +17,7 @@ export const BOTS: readonly MinigameBot<unknown>[] = [
   erase(boxTripBot),
   erase(kitchenBot),
   erase(kittensBot),
+  erase(kneadingBot),
 ];
 
 export function botFor(id: MinigameId): MinigameBot<unknown> | undefined {

@@ -135,5 +135,32 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'kneading-relaxed',
+    kind: 'minigame',
+    minigame: 'kneading',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it presses off the beat three times (three misses), the
+    // owner stirs and a dream bubble is lost, and it still clears: covers misses, stray presses
+    // and the stir meter.
+    name: 'kneading-normal',
+    kind: 'minigame',
+    minigame: 'kneading',
+    difficulty: 'normal',
+    seed: 11,
+    skill: 'reasonable',
+  },
+  {
+    name: 'kneading-challenge',
+    kind: 'minigame',
+    minigame: 'kneading',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

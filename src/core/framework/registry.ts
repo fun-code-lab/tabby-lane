@@ -2,6 +2,7 @@
 import { boxTrip } from '../minigames/box-trip';
 import { kitchen } from '../minigames/kitchen';
 import { kittens } from '../minigames/kittens';
+import { kneading } from '../minigames/kneading';
 import type { AnyMinigameDef, MinigameId } from './minigame';
 
 export interface Registry {
@@ -32,6 +33,6 @@ export function createRegistry(defs: readonly AnyMinigameDef[]): Registry {
 }
 
 /** One line per minigame, added by the subtask that builds its core. */
-const MINIGAMES: readonly AnyMinigameDef[] = [boxTrip, kitchen, kittens];
+const MINIGAMES: readonly AnyMinigameDef[] = [boxTrip, kitchen, kittens, kneading];
 
 export const registry: Registry = createRegistry(MINIGAMES);
