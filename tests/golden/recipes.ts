@@ -189,5 +189,33 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    // The reasonable bot, on a seed where it misses a moving piece, the water tosses it onto a
+    // ledge (2 s lost) and it still clears: covers the Relaxed setback.
+    name: 'rising-water-relaxed',
+    kind: 'minigame',
+    minigame: 'rising-water',
+    difficulty: 'relaxed',
+    seed: 12,
+    skill: 'reasonable',
+  },
+  {
+    // The reasonable bot, on a seed where it uses the lifebuoy once and still clears: covers the
+    // lifebuoy and the toss.
+    name: 'rising-water-normal',
+    kind: 'minigame',
+    minigame: 'rising-water',
+    difficulty: 'normal',
+    seed: 4,
+    skill: 'reasonable',
+  },
+  {
+    name: 'rising-water-challenge',
+    kind: 'minigame',
+    minigame: 'rising-water',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

@@ -172,6 +172,21 @@ export function moveBody(body: Body, solids: Solids): Landing | null {
 }
 
 /**
+ * Moves the body by `dx`, `dy` (X first, then Y) as `moveBody` would, stopping at solids, but
+ * keeps its velocity and contacts: something else moved it (a platform carrying it).
+ */
+export function displaceBody(body: Body, dx: number, dy: number, solids: Solids): void {
+  const { vx, vy } = body;
+  body.vx = dx;
+  body.vy = dy;
+  const near = nearby(body, solids);
+  moveX(body, near);
+  moveY(body, near);
+  body.vx = vx;
+  body.vy = vy;
+}
+
+/**
  * Starts a drop through the one-way platform the body stands on (the controller calls it on
  * down + jump). Refused, returning `false`, when the body is not grounded or any of its support
  * is a full solid.

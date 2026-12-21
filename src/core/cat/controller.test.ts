@@ -6,6 +6,7 @@ import { world } from '../../../tests/support/world';
 import {
   CARRY_MOVE,
   CAT_CROUCH_HEIGHT,
+  CLIMB,
   CAT_HEIGHT,
   COYOTE_STEPS,
   JUMP_BUFFER_STEPS,
@@ -13,8 +14,8 @@ import {
 } from '../balance/cat';
 import { NO_INPUT } from '../game-input';
 import type { GameInput } from '../game-input';
-import type { Cat } from './controller';
-import { catFeetY, createCat, stepCat } from './controller';
+import type { Cat, Climbable, ClimberEvent } from './controller';
+import { catFeetX, catFeetY, createCat, grabbable, stepCat, stepClimber } from './controller';
 
 const FLOOR = 200;
 const input = (held: Partial<GameInput>): GameInput => ({ ...NO_INPUT, ...held });
@@ -224,4 +225,89 @@ describe('cat controller', () => {
     const anims = jump.map((s) => s.anim).filter((a, i, all) => a !== all[i - 1]);
     expect(anims).toEqual(['jumpUp', 'fall', 'land', 'idle']);
   });
+
+  it('climb mode grabs pipes and jumps off', () => {
+    // A pipe standing on the floor, 96 px tall, and a ladder in the air further right.
+    const pipe: Climbable = { kind: 'pipe', x: 196, y: FLOOR - 96, w: 8, h: 96 };
+    const ladder: Climbable = { kind: 'ladder', x: 392, y: FLOOR - 140, w: 16, h: 80 };
+    const climbables = [pipe, ladder];
+    const solids = world().floor(FLOOR, -100, 600).build();
+    const UP = input({ up: true });
+    const types = (events: readonly ClimberEvent[]): string[] => events.map((e) => e.type);
+
+    // Only a cat in `climb` mode grabs: in `platform` mode up at the pipe is a jump.
+    const walker = createCat(204, FLOOR, solids);
+    expect(types(stepClimber(walker, JUMP, solids, climbables))).toEqual(['jumped']);
+
+    // Up at the foot of the pipe grabs it (the press does not jump) and climbs.
+    const cat = createCat(204, FLOOR, solids, { baseMode: 'climb' });
+    expect(grabbable(cat, climbables)).toBe(0);
+    expect(types(stepClimber(cat, JUMP, solids, climbables))).toEqual(['grabbed']);
+    expect(cat.grip).toBe(0);
+    expect(cat.anim).toBe('climb');
+    expect(cat.mode).toBe('climb');
+    // It slides onto the pipe's middle line and climbs at `upSpeed`, without falling.
+    for (let i = 0; i < 10; i++) stepClimber(cat, UP, solids, climbables);
+    expect(catFeetX(cat)).toBe(pipe.x + pipe.w / 2);
+    const y0 = catFeetY(cat);
+    stepClimber(cat, UP, solids, climbables);
+    expect(y0 - catFeetY(cat)).toBeCloseTo(CLIMB.upSpeed, 9);
+    stepClimber(cat, NO_INPUT, solids, climbables);
+    expect(y0 - catFeetY(cat)).toBeCloseTo(CLIMB.upSpeed, 9);
+    // It stops level with the top.
+    for (let i = 0; i < 200; i++) stepClimber(cat, UP, solids, climbables);
+    expect(catFeetY(cat)).toBe(pipe.y);
+    expect(cat.grip).toBe(0);
+
+    // Jump jumps off towards the way held, as high as a jump from the ground.
+    const run = [stepClimber(cat, input({ ...JUMP, left: true }), solids, climbables)];
+    expect(types(run[0] ?? [])).toEqual(['jumped']);
+    expect(cat.grip).toBeUndefined();
+    expect(cat.facing).toBe(-1);
+    expect(cat.body.vx).toBe(-CLIMB.jumpOffSpeed);
+    let top = catFeetY(cat);
+    for (let i = 0; i < 120; i++) {
+      run.push(stepClimber(cat, input({ up: true }), solids, climbables));
+      top = Math.min(top, catFeetY(cat));
+    }
+    expect(pipe.y - top).toBeGreaterThan(30);
+    // Holding up while it rises past the pipe it left does not grab it again: it lands.
+    expect(run.flat().some((e) => e.type === 'grabbed')).toBe(false);
+    expect(run.flat().filter((e) => e.type === 'landed')).toHaveLength(1);
+    expect(catFeetY(cat)).toBe(FLOOR);
+    expect(catFeetX(cat)).toBeLessThan(pipe.x);
+
+    // Climbing down onto the floor lets go: the cat stands there.
+    const down = createCat(200, FLOOR, solids, { baseMode: 'climb' });
+    stepClimber(down, UP, solids, climbables);
+    for (let i = 0; i < 20; i++) stepClimber(down, UP, solids, climbables);
+    const back = runClimb(down, input({ down: true }), 40, solids, climbables);
+    expect(types(back.flat())).toContain('letGo');
+    expect(down.grip).toBeUndefined();
+    expect(down.body.grounded).toBe(true);
+    expect(catFeetY(down)).toBe(FLOOR);
+
+    // Down while falling past the ladder grabs it; down past its bottom lets go and falls.
+    const faller = createCat(400, FLOOR - 160, solids, { baseMode: 'climb' });
+    expect(faller.body.grounded).toBe(false);
+    const fall = runClimb(faller, input({ down: true }), 120, solids, climbables);
+    const kinds = types(fall.flat());
+    expect(kinds.indexOf('grabbed')).toBeGreaterThanOrEqual(0);
+    expect(kinds.indexOf('letGo')).toBeGreaterThan(kinds.indexOf('grabbed'));
+    expect(kinds.indexOf('landed')).toBeGreaterThan(kinds.indexOf('letGo'));
+    expect(catFeetY(faller)).toBe(FLOOR);
+    // After letting go it cannot grab again at once.
+    expect(faller.grip).toBeUndefined();
+  });
 });
+
+/** Steps a climbing cat `steps` times with the same input; the events of each step. */
+function runClimb(
+  cat: Cat,
+  held: GameInput,
+  steps: number,
+  solids: ReturnType<ReturnType<typeof world>['build']>,
+  climbables: readonly Climbable[],
+): ClimberEvent[][] {
+  return Array.from({ length: steps }, () => stepClimber(cat, held, solids, climbables));
+}

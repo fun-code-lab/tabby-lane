@@ -71,6 +71,35 @@ export const CARRY_MOVE: MoveTuning = {
   jump: CARRY_JUMP,
 };
 
+/**
+ * `climb` (FR-15): in a shaft of ledges, pipes and ladders. Off a pipe the cat walks and jumps as
+ * in `platform`; `CLIMB` holds what is new.
+ */
+export const CLIMB_MOVE: MoveTuning = { ...PLATFORM_MOVE };
+
+export interface ClimbTuning {
+  /** Climbing speed up and down a pipe or ladder. */
+  readonly upSpeed: number;
+  readonly downSpeed: number;
+  /** Fastest sideways slide that centres a cat on what it has grabbed. */
+  readonly snapSpeed: number;
+  /** Sideways speed of a jump off a pipe (its upward speed is `CLIMB_MOVE.jump.speed`). */
+  readonly jumpOffSpeed: number;
+  /** The cat's centre may be this far beside a pipe or ladder and still grab it. */
+  readonly grabReach: number;
+  /** Steps after letting go or jumping off during which the cat cannot grab again. */
+  readonly regrabSteps: number;
+}
+
+export const CLIMB: ClimbTuning = {
+  upSpeed: 1.2,
+  downSpeed: 1.8,
+  snapSpeed: 1,
+  jumpOffSpeed: 1.6,
+  grabReach: 2,
+  regrabSteps: 10,
+};
+
 /** `sneak`: crouched; half the walking speed; it must stand up to jump. */
 export const SNEAK_MOVE: MoveTuning = {
   walkSpeed: PLATFORM_MOVE.walkSpeed / 2,

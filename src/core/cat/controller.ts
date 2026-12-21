@@ -9,6 +9,8 @@
 import {
   CAT_CROUCH_HEIGHT,
   CAT_GRAVITY,
+  CLIMB,
+  CLIMB_MOVE,
   CAT_HEIGHT,
   CAT_MAX_FALL,
   CAT_WIDTH,
@@ -17,6 +19,7 @@ import {
   LAND_STEPS,
 } from '../balance/cat';
 import type { GameInput } from '../game-input';
+import type { Rect } from '../math/rect';
 import type { Body } from '../physics/body';
 import { createBody } from '../physics/body';
 import type { Landing } from '../physics/collide';
@@ -27,8 +30,11 @@ import { activeMode, modeTuning } from './modes';
 
 export type Facing = 1 | -1;
 
-/** What the renderer shows (the cat sheet has an animation of each name). */
-export type CatAnim = 'idle' | 'walk' | 'sneak' | 'jumpUp' | 'fall' | 'land' | 'crouch';
+/**
+ * What the renderer shows (the cat sheet has an animation of each name; `climb`, on a pipe or a
+ * ladder, comes with the minigame that climbs).
+ */
+export type CatAnim = 'idle' | 'walk' | 'sneak' | 'jumpUp' | 'fall' | 'land' | 'crouch' | 'climb';
 
 /** Events carry the cat's feet: the centre of the bottom edge of its hitbox. */
 export type CatEvent =
@@ -57,6 +63,13 @@ export interface Cat {
   rising: boolean;
   /** Steps left of the `land` animation. */
   landSteps: number;
+  /**
+   * `climb` mode only (`stepClimber`): index of the pipe or ladder the cat holds. Left out
+   * (undefined) everywhere else, so the states and hashes of other minigames do not change.
+   */
+  grip?: number | undefined;
+  /** `climb` mode only: steps left before the cat may grab again. */
+  regrab?: number | undefined;
 }
 
 export interface CatOptions {
@@ -199,5 +212,152 @@ export function stepCat(cat: Cat, input: GameInput, solids: Solids): CatEvent[] 
   }
 
   cat.anim = chooseAnim(cat);
+  return events;
+}
+
+// ---------------------------------------------------------------------------------------------
+// `climb` mode (SPEC §6.4, FR-15): pipes and ladders. A cat whose standing mode is `climb` grabs
+// one it overlaps with up (or with down while in the air), climbs it with up and down, and jumps
+// off with jump, towards the way it faces. Off a pipe it moves as `stepCat` moves it.
+
+/** A pipe or a ladder. A cat holding it keeps its centre on the rectangle's middle line. */
+export interface Climbable extends Rect {
+  readonly kind: 'pipe' | 'ladder';
+}
+
+/** Events of a climbing cat that `stepCat` never emits. Positions are the cat's feet. */
+export type ClimbEvent =
+  | {
+      readonly type: 'grabbed';
+      readonly x: number;
+      readonly y: number;
+      readonly kind: Climbable['kind'];
+    }
+  | { readonly type: 'letGo'; readonly x: number; readonly y: number };
+
+export type ClimberEvent = CatEvent | ClimbEvent;
+
+/**
+ * The index of the climbable the cat could grab now, or -1: its centre at most `grabReach` beside
+ * it, its hitbox overlapping it vertically, its feet below its top.
+ */
+export function grabbable(cat: Cat, climbables: readonly Climbable[]): number {
+  const x = catFeetX(cat);
+  const feet = catFeetY(cat);
+  const reach = CLIMB.grabReach;
+  return climbables.findIndex(
+    (c) => x >= c.x - reach && x <= c.x + c.w + reach && cat.body.y < c.y + c.h && feet > c.y,
+  );
+}
+
+function grab(cat: Cat, index: number, c: Climbable, events: ClimberEvent[]): void {
+  const { body } = cat;
+  body.vx = 0;
+  body.vy = 0;
+  body.grounded = false;
+  body.ground = null;
+  cat.grip = index;
+  cat.mode = 'climb';
+  cat.rising = false;
+  cat.jumpAge = null;
+  cat.canCoyote = false;
+  cat.landSteps = 0;
+  events.push({ type: 'grabbed', x: catFeetX(cat), y: catFeetY(cat), kind: c.kind });
+}
+
+/** Stops holding on; the cat cannot grab again for `regrabSteps`. */
+export function releaseGrip(cat: Cat): void {
+  cat.grip = undefined;
+  cat.regrab = CLIMB.regrabSteps;
+}
+
+function letGo(cat: Cat, events: ClimberEvent[]): void {
+  releaseGrip(cat);
+  events.push({ type: 'letGo', x: catFeetX(cat), y: catFeetY(cat) });
+}
+
+/** One step holding `c`: jump off, or climb up or down it (stopping level with its top). */
+function stepClinging(
+  cat: Cat,
+  c: Climbable,
+  input: GameInput,
+  solids: Solids,
+  justGrabbed: boolean,
+): ClimberEvent[] {
+  const events: ClimberEvent[] = [];
+  const { body } = cat;
+  cat.mode = 'climb';
+  cat.airSteps = 0;
+  const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (dir !== 0) cat.facing = dir > 0 ? 1 : -1;
+
+  if (input.jumpPressed && !justGrabbed) {
+    releaseGrip(cat);
+    body.vx = cat.facing * CLIMB.jumpOffSpeed;
+    body.vy = -(CLIMB_MOVE.jump?.speed ?? 0);
+    cat.rising = true;
+    events.push({ type: 'jumped', x: catFeetX(cat), y: catFeetY(cat) });
+    const landing = moveBody(body, solids);
+    if (landing) events.push(landing);
+    cat.anim = chooseAnim(cat);
+    return events;
+  }
+
+  // Slide sideways onto the middle line, climb with up and down.
+  const offset = c.x + c.w / 2 - catFeetX(cat);
+  body.vx = Math.max(-CLIMB.snapSpeed, Math.min(CLIMB.snapSpeed, offset));
+  const vertical = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  const feet = catFeetY(cat);
+  let vy = vertical < 0 ? -CLIMB.upSpeed : vertical > 0 ? CLIMB.downSpeed : 0;
+  if (feet + vy < c.y) vy = c.y - feet;
+  const offTheBottom = feet + vy > c.y + c.h;
+  body.vy = vy;
+  // Climbing is no fall: a step onto the floor below lands from where the cat was.
+  body.airTop = feet;
+  const landing = moveBody(body, solids);
+  if (offTheBottom || body.grounded) letGo(cat, events);
+  if (landing) {
+    cat.landSteps = LAND_STEPS;
+    events.push(landing);
+  }
+  cat.anim = cat.grip === undefined ? chooseAnim(cat) : 'climb';
+  return events;
+}
+
+/**
+ * Advances a cat that may climb by one step: like `stepCat`, plus grabbing, climbing and jumping
+ * off the pipes and ladders in `climbables` while its standing mode is `climb`.
+ */
+export function stepClimber(
+  cat: Cat,
+  input: GameInput,
+  solids: Solids,
+  climbables: readonly Climbable[],
+): ClimberEvent[] {
+  const events: ClimberEvent[] = [];
+  if (cat.regrab !== undefined) cat.regrab = cat.regrab > 1 ? cat.regrab - 1 : undefined;
+  let justGrabbed = false;
+  const wantsGrab = input.up || (input.down && !cat.body.grounded);
+  if (
+    cat.grip === undefined &&
+    cat.baseMode === 'climb' &&
+    cat.regrab === undefined &&
+    !cat.crouched &&
+    wantsGrab
+  ) {
+    const index = grabbable(cat, climbables);
+    const c = climbables[index];
+    if (c !== undefined) {
+      grab(cat, index, c, events);
+      justGrabbed = true;
+    }
+  }
+  const held = cat.grip === undefined ? undefined : climbables[cat.grip];
+  if (held === undefined) {
+    cat.grip = undefined;
+    events.push(...stepCat(cat, input, solids));
+    return events;
+  }
+  events.push(...stepClinging(cat, held, input, solids, justGrabbed));
   return events;
 }
