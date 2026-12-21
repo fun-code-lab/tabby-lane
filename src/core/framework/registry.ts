@@ -4,6 +4,7 @@ import { capGolf } from '../minigames/cap-golf';
 import { kitchen } from '../minigames/kitchen';
 import { kittens } from '../minigames/kittens';
 import { kneading } from '../minigames/kneading';
+import { library } from '../minigames/library';
 import { risingWater } from '../minigames/rising-water';
 import type { AnyMinigameDef, MinigameId } from './minigame';
 
@@ -42,6 +43,7 @@ const MINIGAMES: readonly AnyMinigameDef[] = [
   kneading,
   capGolf,
   risingWater,
+  library,
 ];
 
 export const registry: Registry = createRegistry(MINIGAMES);

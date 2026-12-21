@@ -228,5 +228,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'library-relaxed',
+    kind: 'minigame',
+    minigame: 'library',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where the librarian goes "shh!" twice (back to the checkpoint
+    // each time) and it still clears: covers the full meter, the put-back and the checkpoints.
+    name: 'library-normal',
+    kind: 'minigame',
+    minigame: 'library',
+    difficulty: 'normal',
+    seed: 9,
+    skill: 'reasonable',
+  },
+  {
+    name: 'library-challenge',
+    kind: 'minigame',
+    minigame: 'library',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];
