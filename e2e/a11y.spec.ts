@@ -179,3 +179,61 @@ test('the save notice and the rotate notice have no serious axe violations eithe
   }
   expect(problems).toEqual([]);
 });
+
+/** The places of the minigames that are built (P2–P3), in street order. */
+const PLAYABLE_PLACES = [
+  'lobby-door',
+  'kitchen-window',
+  'courtyard-gate',
+  'bedroom-window',
+  'hallway-cat-flap',
+  'manhole',
+] as const;
+
+/** Opens the intro card and the results card of every playable minigame and audits both. */
+async function auditEveryMinigameCard(page: Page, label: string): Promise<string[]> {
+  const problems: string[] = [];
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__tabbylane?.holdIntro(true);
+  });
+  for (const place of PLAYABLE_PLACES) {
+    const where = `${label} › ${place}`;
+    await page.evaluate((target) => {
+      window.__tabbylane?.writeSave([
+        'box-trip',
+        'kitchen',
+        'kittens',
+        'kneading',
+        'cap-golf',
+        'rising-water',
+      ]);
+      window.__tabbylane?.startStreet({ seed: 1, at: target, live: true });
+    }, place);
+    await waitUi(page, null);
+    await page.keyboard.press('KeyE');
+    await waitUi(page, 'place-card');
+    await page.keyboard.press('Enter');
+    await waitUi(page, 'intro');
+    await audit(page, `${where} › intro`, problems);
+    await checkFits(page, `${where} › intro`, problems);
+    await page.keyboard.press('Enter');
+    await waitUi(page, null);
+    await runOutOfTime(page);
+    await waitUi(page, 'results');
+    await audit(page, `${where} › results`, problems);
+    await checkFits(page, `${where} › results`, problems);
+  }
+  return problems;
+}
+
+test('intro and results cards of every minigame', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const problems: string[] = [];
+  for (const locale of Object.keys(NAMES) as (keyof typeof NAMES)[]) {
+    problems.push(
+      ...(await inLanguage(browser, locale, (page) => auditEveryMinigameCard(page, locale))),
+    );
+  }
+  expect(problems).toEqual([]);
+});

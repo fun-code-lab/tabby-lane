@@ -6,8 +6,8 @@ short minigame. TypeScript, Phaser 4 (drawing only), Vite. No backend.
 ## How to play
 
 Walk the cat along the street. A paw above a door or a window means you can go in; a padlock means
-it is still shut. Stand there and press **Action** to open the place's card, then **Play**. In this
-version one place is open, the building lobby; the others are coming.
+it is still shut. Stand there and press **Action** to open the place's card, then **Play**. Six places are open
+in this version; the others are coming.
 
 ### Controls
 
@@ -23,12 +23,19 @@ version one place is open, the building lobby; the others are coming.
 Menus work with the arrows and `Enter`, the D-pad, or a tap. A browser does not count a gamepad
 press as a gesture, so with only a pad there is no sound until a key, click or tap.
 
-### The Travelling Box
+### The minigames
 
-Reach the lift at the far end of the lobby without being seen. The concierge, a neighbour and a
-courier look around; the light in front of each shows what they can see, and a meter fills while
-they see you. Hide behind things, or use a box or a basket. If you are caught, the concierge carries
-you back to the last checkpoint.
+| Place            | Minigame           | One verb | What to do                                                         |
+| ---------------- | ------------------ | -------- | ------------------------------------------------------------------ |
+| Lobby door       | The Travelling Box | sneak    | Reach the lift without being seen: hide, or use a box or a basket. |
+| Kitchen window   | Kitchen Chaos      | jump     | Cross the kitchen; every hazard warns before it strikes.           |
+| Courtyard gate   | Kitten Daycare     | herd     | Carry the kittens, one at a time, to the basket.                   |
+| Bedroom window   | Biscuit Making     | rhythm   | Knead to the beat without waking the owner.                        |
+| Hallway cat flap | Bottle-Cap Golf    | aim      | Flick the cap into the holes in as few strokes as you can.         |
+| Manhole          | Rising Water       | climb    | Climb the shaft before the water reaches you.                      |
+
+More places open as you clear minigames. Measured clear rates per difficulty are in
+[`docs/difficulty.md`](docs/difficulty.md).
 
 ### Stars, cans and difficulty
 

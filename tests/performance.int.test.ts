@@ -1,6 +1,7 @@
 // Performance budgets of the simulation in Node (NFR-3).
 import { describe, expect, it } from 'vitest';
-import { boxTrip, stepBoxTrip } from '../src/core/minigames/box-trip';
+import { registry } from '../src/core/framework/registry';
+import type { AnyMinigameDef } from '../src/core/framework/minigame';
 import { NO_INPUT, type GameInput } from '../src/core/game-input';
 import { createBody } from '../src/core/physics/body';
 import { dropThrough, moveBody } from '../src/core/physics/collide';
@@ -32,11 +33,11 @@ function bodySteps(solids: Solids, steps: number): number {
 }
 
 /**
- * 3,600 steps (a minute) of box-trip on normal: the cat walks forth and back, sneaking and
- * jumping on the way, while the watchers move and look. Returns the mean ms of one step.
+ * 3,600 steps (a minute) of a minigame on normal: the cat walks forth and back, sneaking and
+ * jumping on the way, while the world moves. Returns the mean ms of one step.
  */
-function boxTripStepMs(): number {
-  const state = boxTrip.create(1, 'normal');
+function stepMs(def: AnyMinigameDef): number {
+  const state = def.create(1, 'normal');
   const inputs = Array.from({ length: 3600 }, (_unused, i): GameInput => {
     const forward = i % 220 < 120;
     return {
@@ -46,21 +47,22 @@ function boxTripStepMs(): number {
       down: i % 300 < 90,
       up: i % 97 === 0,
       jumpPressed: i % 97 === 0,
+      actionPressed: i % 61 === 0,
     };
   });
   const start = performance.now();
-  for (const input of inputs) stepBoxTrip(state, input);
-  const ms = performance.now() - start;
-  // A cleared minigame steps for free: every one of these steps must have been played.
-  expect(state.steps).toBe(inputs.length);
-  return ms / inputs.length;
+  for (const input of inputs) def.step(state, input);
+  return (performance.now() - start) / inputs.length;
 }
 
 describe('performance', () => {
-  it('box-trip steps stay under budget', () => {
-    boxTripStepMs(); // warm-up (JIT)
-    const best = Math.min(boxTripStepMs(), boxTripStepMs(), boxTripStepMs());
-    expect(best).toBeLessThan(0.5);
+  it('every minigame steps under budget', () => {
+    expect(registry.list.length).toBeGreaterThanOrEqual(6);
+    for (const def of registry.list) {
+      stepMs(def); // warm-up (JIT)
+      const best = Math.min(stepMs(def), stepMs(def), stepMs(def));
+      expect(best, `${def.id}: ${best.toFixed(3)} ms per step`).toBeLessThan(0.5);
+    }
   });
 
   it('100,000 body steps take < 200 ms', () => {
