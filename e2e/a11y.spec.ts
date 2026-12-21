@@ -180,7 +180,7 @@ test('the save notice and the rotate notice have no serious axe violations eithe
   expect(problems).toEqual([]);
 });
 
-/** The places of the minigames that are built (P2–P3), in street order. */
+/** The places of the minigames that are built (P2–P4), in street order. */
 const PLAYABLE_PLACES = [
   'lobby-door',
   'kitchen-window',
@@ -188,6 +188,7 @@ const PLAYABLE_PLACES = [
   'bedroom-window',
   'hallway-cat-flap',
   'manhole',
+  'library-door',
 ] as const;
 
 /** Opens the intro card and the results card of every playable minigame and audits both. */

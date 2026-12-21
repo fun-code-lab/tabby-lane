@@ -21,6 +21,7 @@ import type { KitchenState } from '../core/minigames/kitchen';
 import type { KittensState } from '../core/minigames/kittens';
 import { judgedCount } from '../core/minigames/kneading';
 import type { KneadingState } from '../core/minigames/kneading';
+import type { LibraryState } from '../core/minigames/library';
 import type { RisingWaterState } from '../core/minigames/rising-water';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
@@ -117,6 +118,21 @@ export interface HookState {
     cans: number;
     /** Top of the camera's view, in shaft pixels. */
     cameraY: number;
+    steps: number;
+  } | null;
+  /** The same for a running `library`. */
+  library: {
+    catX: number;
+    catY: number;
+    phase: string;
+    /** The hush meter, 0 to 1, and the highest it has been. */
+    hush: number;
+    peak: number;
+    shushes: number;
+    checkpoint: number;
+    cans: number;
+    /** Indices of the paper slots that have a stack this attempt. */
+    paper: number[];
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -244,6 +260,21 @@ function capGolfDetail(s: CapGolfState): NonNullable<HookState['capGolf']> {
   };
 }
 
+function libraryDetail(s: LibraryState): NonNullable<HookState['library']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    phase: s.phase,
+    hush: s.hush.level,
+    peak: s.hush.peak,
+    shushes: s.shushes,
+    checkpoint: s.checkpoint,
+    cans: s.cans.filter(Boolean).length,
+    paper: [...s.paper],
+    steps: s.steps,
+  };
+}
+
 function risingWaterDetail(
   s: RisingWaterState,
   cameraY: number,
@@ -295,6 +326,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         kneading: null,
         capGolf: null,
         risingWater: null,
+        library: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -337,6 +369,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
                   game.scene.getScene('minigame').cameras.main.scrollY,
                 )
               : null,
+          library:
+            attempt.def.id === 'library' ? libraryDetail(attempt.state as LibraryState) : null,
         };
       }
       return base;

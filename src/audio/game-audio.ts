@@ -13,6 +13,7 @@ import { herding } from './songs/herding';
 import { kneadingTrack, type Track } from './songs/kneading';
 import { platform } from './songs/platform';
 import { puzzle } from './songs/puzzle';
+import { quiet } from './songs/quiet';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
 import { streetEvening } from './songs/street-evening';
@@ -25,6 +26,7 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   herd: herding,
   aim: puzzle,
   climb,
+  hush: quiet,
 };
 
 /** Above this tension the music slows down. */
@@ -87,6 +89,7 @@ export interface GameAudio {
       | 'kneading'
       | 'puzzle'
       | 'climb'
+      | 'quiet'
       | null;
   };
   dispose(): void;
@@ -181,7 +184,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
                           ? 'puzzle'
                           : song === climb
                             ? 'climb'
-                            : null,
+                            : song === quiet
+                              ? 'quiet'
+                              : null,
       };
     },
     dispose() {

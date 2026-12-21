@@ -9,6 +9,7 @@ import type { CapGolfEvent } from '../core/minigames/cap-golf';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
 import type { KneadingEvent } from '../core/minigames/kneading';
+import type { LibraryEvent } from '../core/minigames/library';
 import type { RisingWaterEvent } from '../core/minigames/rising-water';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
@@ -506,6 +507,28 @@ export const SOUNDS = {
     pitchJump: 90,
     pitchJumpTime: 0.12,
   }),
+  // Quiet, Please: a soft knock for every landing that made noise, the librarian's "tsk" as the
+  // meter passes half, and her long "shhh" when it is full.
+  knock: zz({ volume: 0.2, frequency: 150, sustain: 0.01, release: 0.06, shape: 1, slide: -3 }),
+  tsk: zz({
+    volume: 0.3,
+    frequency: 2400,
+    release: 0.04,
+    shape: 4,
+    noise: 1,
+    filter: 3000,
+    repeatTime: 0.08,
+  }),
+  shh: zz({
+    volume: 0.45,
+    frequency: 1600,
+    attack: 0.08,
+    sustain: 0.35,
+    release: 0.3,
+    shape: 4,
+    noise: 2,
+    filter: 1800,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -528,6 +551,7 @@ export type SoundedEventType =
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
+  | LibraryEvent['type']
   | RisingWaterEvent['type']
   | StreetEvent['type']
   | TimeLostEvent['type'];
@@ -618,6 +642,11 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   catTossed: 'toss',
   soaked: 'glug',
   hatchReached: 'hatch',
+  noise: 'knock',
+  heard: 'tsk',
+  hushed: 'shh',
+  putBack: 'toss',
+  radiatorReached: 'purr',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

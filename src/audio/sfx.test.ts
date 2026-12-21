@@ -9,6 +9,7 @@ import { KITTENS_EVENT_TYPES } from '../core/minigames/kittens';
 import { BAR_KINDS } from '../core/balance/kneading';
 import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
+import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { createSfxPlayer, HEARING_PX, MAX_VOICES, soundFor, SOUNDS } from './sfx';
@@ -106,6 +107,17 @@ describe('sfx', () => {
       new Set(BAR_KINDS.map((kind) => soundFor({ type: 'barStart', kind } as never))).size,
     ).toBe(BAR_KINDS.length);
     expect(soundFor({ type: 'barStart' })).toBeNull();
+  });
+
+  it("every library event has a sound, the librarian's three told apart", () => {
+    for (const type of LIBRARY_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    // A noisy landing, the warning at half the meter and the "shh!" at the top sound different.
+    const names = ['noise', 'heard', 'hushed'].map((type) => soundFor({ type }));
+    expect(new Set(names).size).toBe(3);
   });
 
   it('the simulation hash is the same with sound on or off', () => {

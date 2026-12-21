@@ -1,6 +1,7 @@
 // The base human and its variants (P1.S5, FR-10, FR-29): one 32×48 body facing right (the renderer
 // flips it to face left) and the three watchers of the lobby made from it: the concierge, the
-// neighbour and the courier. Follows docs/art-style.md ("Humans: palette swaps and overlays").
+// neighbour and the courier (the cook and the librarian are made the same way, further down).
+// Follows docs/art-style.md ("Humans: palette swaps and overlays").
 //
 // The base is drawn once with one canonical colour per material:
 //   skin  `d` light, `c` base, `b` shade      hair  `3` base, `2` shade (also the eyebrow)
@@ -688,6 +689,106 @@ function cookSheet(): SpriteSheet {
 
 export const cook: SpriteSheet = cookSheet();
 
+// --- The librarian of Quiet, Please ---------------------------------------------------------------
+
+/**
+ * Librarian: round glasses with a thin temple, a tall dark bun, a green cardigan open over a white
+ * blouse, and a book held at the chest while she reads. When the cat is noisy she looks up, and
+ * then raises a finger to her lips ("shh!").
+ */
+const GLASSES = paint(9, 4, [
+  [4, 0, 5, 1, 'f'],
+  [0, 1, 5, 1, 'f'],
+  [5, 1, 3, 1, 'u'],
+  [4, 1, 1, 3, 'f'],
+  [8, 1, 1, 3, 'f'],
+  [5, 2, 1, 1, 'u'],
+  [6, 2, 1, 1, '0'],
+  [7, 2, 1, 1, 'u'],
+  [4, 3, 5, 1, 'f'],
+]);
+const LIBRARIAN_BUN = paint(8, 5, [
+  [2, 0, 4, 1, 'k'],
+  [1, 1, 6, 3, 'k'],
+  [2, 4, 4, 1, 'k'],
+  [5, 1, 2, 3, '2'],
+]);
+const CARDIGAN = paint(5, 13, [
+  [0, 0, 5, 4, 'u'],
+  [1, 4, 4, 2, 'u'],
+  [2, 6, 3, 1, 'u'],
+  [3, 2, 1, 1, 'f'],
+  [3, 7, 2, 2, 'f'],
+  [3, 10, 2, 2, 'f'],
+]);
+const BOOK = paint(10, 7, [
+  [0, 0, 10, 7, 'e'],
+  [0, 6, 10, 1, 'k'],
+  [9, 0, 1, 7, 'k'],
+  [1, 1, 8, 1, 'f'],
+  [1, 5, 8, 1, 'u'],
+]);
+const FINGER = paint(2, 6, [[0, 0, 2, 6, 'd']]);
+
+const LIBRARIAN: HumanVariant = {
+  id: 'librarian',
+  // Fair skin, dark hair, a green cardigan over a brown skirt.
+  swap: { ...FAIR, '3': 'k', e: 'j', k: 'r', h: 'm', p: 'l' },
+  overlays: [
+    { name: 'bun', attach: 'head', part: LIBRARIAN_BUN, place: everywhere(3, -3) },
+    { name: 'glasses', attach: 'head', part: GLASSES, place: everywhere(4, 5) },
+    { name: 'cardigan', attach: 'torso', part: CARDIGAN, place: everywhere(6, 1) },
+    {
+      name: 'book',
+      attach: 'torso',
+      part: BOOK,
+      place: (animation, index) =>
+        animation === 'idle' ? [5, 4 + (index === 1 ? 1 : 0)] : undefined,
+    },
+    {
+      name: 'finger',
+      attach: 'head',
+      part: FINGER,
+      place: (animation, index) => (animation === 'shush' ? [13, 7 + index] : undefined),
+    },
+  ],
+};
+
+/** Reading, looking up at a noise, and the finger to the lips. Two frames each. */
+const LIBRARIAN_POSES: Readonly<Record<string, readonly Pose[]>> = {
+  idle: [
+    { stance: 'side', sink: 0, head: [1, 1], near: 'carry', far: 'carry', ...STAND },
+    { stance: 'side', sink: 1, head: [1, 1], near: 'carry', far: 'carry', ...STAND },
+  ],
+  listen: [
+    { stance: 'side', sink: 0, head: [1, 0], near: 'forward', far: 'down', ...STAND },
+    { stance: 'side', sink: 1, head: [1, 0], near: 'forward', far: 'down', ...STAND },
+  ],
+  shush: [
+    { stance: 'side', sink: 0, head: [1, 0], open: true, near: 'up', far: 'down', ...STAND },
+    { stance: 'side', sink: 0, head: [2, 0], open: true, near: 'up', far: 'down', ...STAND },
+  ],
+};
+
+function librarianSheet(): SpriteSheet {
+  const animations: Record<string, Animation> = {};
+  for (const [name, poses] of Object.entries(LIBRARIAN_POSES)) {
+    const frames = poses.map((pose, index) =>
+      placeOverlays(LIBRARIAN, name, index, { ...drawPose(pose), mirrored: false }),
+    );
+    animations[name] = anim(name === 'shush' ? 6 : 3, true, frames);
+  }
+  return {
+    id: 'librarian',
+    frameW: HUMAN_WIDTH,
+    frameH: HUMAN_HEIGHT,
+    anchor: HUMAN_ANCHOR,
+    animations,
+  };
+}
+
+export const librarian: SpriteSheet = librarianSheet();
+
 // --- The sleeper of Biscuit Making -------------------------------------------------------------
 
 export const SLEEPER_WIDTH = HUMAN_HEIGHT;
@@ -764,5 +865,12 @@ export const concierge: SpriteSheet = variantSheet(CONCIERGE);
 export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);
 export const courier: SpriteSheet = variantSheet(COURIER);
 
-/** The base human, the three watchers of the lobby and the cook. */
-export const humanSheets: readonly SpriteSheet[] = [human, concierge, neighbour, courier, cook];
+/** The base human, the three watchers of the lobby, the cook and the librarian. */
+export const humanSheets: readonly SpriteSheet[] = [
+  human,
+  concierge,
+  neighbour,
+  courier,
+  cook,
+  librarian,
+];
