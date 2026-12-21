@@ -84,8 +84,8 @@ describe('street', () => {
     const state = createStreet({ seed: 1, at: 'kitchen-window' });
     expect(catFeetX(state.cat)).toBe(placeById('kitchen-window').x);
     expect(state.nearPlace).toBe('kitchen-window');
-    // A place of a longer street (not built here) falls back to the start.
-    const missing = createStreet({ seed: 1, at: 'vet-clinic-door' });
+    // A place that is not on a shorter street falls back to the start.
+    const missing = createStreet({ seed: 1, at: 'vet-clinic-door', width: 1920 });
     expect(catFeetX(missing.cat)).toBe(START_X);
     expect(createStreet({ seed: 1, at: null }).cat.body.x).toBe(
       createStreet({ seed: 1 }).cat.body.x,

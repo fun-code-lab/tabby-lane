@@ -57,7 +57,11 @@ test('the golden hashes match in Chromium and Firefox', async ({ page }) => {
     const state = await hookState(page);
     if (run.kind === 'street') {
       const { steps, catX, catY, nearPlace, entered } = run.result;
-      expect(state.street, name).toEqual({ steps, catX, catY, nearPlace, entered });
+      // `night` is the hook's own extra (how dark it is where the cat stands), not part of the result.
+      const { night, ...result } = state.street ?? { night: Number.NaN };
+      expect(result, name).toEqual({ steps, catX, catY, nearPlace, entered });
+      expect(night, name).toBeGreaterThanOrEqual(0);
+      expect(night, name).toBeLessThanOrEqual(1);
     } else {
       expect(state.result, name).toEqual(run.result);
     }

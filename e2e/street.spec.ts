@@ -1,6 +1,6 @@
 import type { MinigameId } from '../src/core/framework/minigame';
 import type { PlaceId } from '../src/core/street/places';
-import { frames, waitUi } from './support/flow';
+import { frames, hookState, waitUi } from './support/flow';
 import { expect, openGame, test } from './support/page';
 
 // Trace recording makes WebGL tests 10-30 times slower in software GL (DECISIONS #37).
@@ -51,13 +51,15 @@ test('the street scrolls to its far end and the cat stays inside it', async ({
   await openGame(page);
   await page.evaluate(() => {
     window.__tabbylane?.startStreet({ seed: 2 });
-    window.__tabbylane?.input({ right: true }, 1500);
-    window.__tabbylane?.input({ right: true }, 100);
+    window.__tabbylane?.input({ right: true }, 2000);
+    window.__tabbylane?.input({ right: true }, 300);
   });
   const state = await page.evaluate(() => window.__tabbylane?.state());
-  // The cat stops against the end of the street (1920 px) and never goes past it.
-  expect(state?.street?.catX).toBeGreaterThan(1860);
-  expect(state?.street?.catX).toBeLessThanOrEqual(1920);
+  // The cat stops against the end of the street (7 screens, 3360 px) and never goes past it.
+  expect(state?.street?.catX).toBeGreaterThan(3300);
+  expect(state?.street?.catX).toBeLessThanOrEqual(3360);
+  // It is night there (the evening falls from x 2200 to x 2900).
+  expect(state?.street?.night).toBe(1);
   await page.screenshot({ path: testInfo.outputPath('street-end.png') });
 });
 
@@ -137,4 +139,120 @@ test('clearing minigames opens places by count', async ({ page }, testInfo) => {
       }
     }
   }
+});
+
+test('every place of the seven screens stands where the street draws it', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await openGame(page);
+  const places: readonly PlaceId[] = [
+    'lobby-door',
+    'kitchen-window',
+    'hallway-cat-flap',
+    'manhole',
+    'courtyard-gate',
+    'bedroom-window',
+    'library-door',
+    'toy-shop-window',
+    'living-room-window',
+    'car-park-ramp',
+    'building-site-fence',
+    'street-lamp',
+    'vet-clinic-door',
+  ];
+  let lastX = 0;
+  for (const place of places) {
+    await page.evaluate((at) => {
+      window.__tabbylane?.startStreet({ seed: 1, at });
+    }, place);
+    await frames(page, 2);
+    const street = (await hookState(page)).street;
+    expect(street?.nearPlace, place).toBe(place);
+    // West to east, as listed.
+    expect(street?.catX ?? 0, place).toBeGreaterThan(lastX);
+    lastX = street?.catX ?? 0;
+    // The place card opens, locked or not: the street never judges (FR-3).
+    await page.evaluate(() => {
+      window.__tabbylane?.input({ action: true, actionPressed: true }, 1);
+    });
+    await waitUi(page, 'place-card');
+    await page.keyboard.press('Escape');
+    await waitUi(page, null);
+    // Day at the start, night at the lamp and the vet clinic: the place as it looks at x1.
+    if (['library-door', 'street-lamp', 'vet-clinic-door', 'car-park-ramp'].includes(place)) {
+      await page.screenshot({ path: testInfo.outputPath(`${place}.png`) });
+    }
+  }
+  expect((await hookState(page)).street?.night).toBe(1);
+});
+
+test('fast travel reaches every unlocked place', async ({ page }) => {
+  test.setTimeout(180_000);
+  await openGame(page);
+  const cleared: readonly MinigameId[] = [
+    'box-trip',
+    'kitchen',
+    'kittens',
+    'kneading',
+    'cap-golf',
+    'rising-water',
+  ];
+  await page.evaluate((ids) => {
+    window.__tabbylane?.writeSave(ids);
+    window.__tabbylane?.gotoPlace('lobby-door');
+  }, cleared);
+  await frames(page);
+
+  await page.keyboard.press('Escape');
+  await waitUi(page, 'pause');
+  const listed = await page
+    .locator('[data-role="travel"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-place')));
+  // Six minigames cleared open every gate of the places built so far; a place whose minigame
+  // does not exist yet ("Coming soon") is not listed.
+  expect(listed).toEqual(
+    expect.arrayContaining([
+      'lobby-door',
+      'kitchen-window',
+      'manhole',
+      'courtyard-gate',
+      'bedroom-window',
+      'hallway-cat-flap',
+    ]),
+  );
+  // The list is grouped by the part of the street.
+  const areas = await page.locator('.menu-area').allTextContents();
+  expect(areas.slice(0, 2)).toEqual(['The block', 'Gardens']);
+
+  for (const place of listed) {
+    await page.locator(`[data-role="travel"][data-place="${place ?? ''}"]`).click();
+    await waitUi(page, null);
+    await expect.poll(async () => (await hookState(page)).street?.nearPlace).toBe(place);
+    await page.keyboard.press('Escape');
+    await waitUi(page, 'pause');
+  }
+});
+
+test('the evening falls as the cat walks east', async ({ page }, testInfo) => {
+  await openGame(page);
+  const levels: number[] = [];
+  for (const place of [
+    'bedroom-window',
+    'library-door',
+    'living-room-window',
+    'street-lamp',
+  ] as const) {
+    await page.evaluate((at) => {
+      window.__tabbylane?.startStreet({ seed: 1, at });
+    }, place);
+    await frames(page, 2);
+    levels.push((await hookState(page)).street?.night ?? -1);
+    await page.screenshot({ path: testInfo.outputPath(`evening-${place}.png`) });
+  }
+  // Day in the first half, night at the lamp, and never darker towards the west.
+  expect(levels[0]).toBe(0);
+  expect(levels[1]).toBe(0);
+  expect(levels[2]).toBeGreaterThan(0);
+  expect(levels[3]).toBe(1);
 });

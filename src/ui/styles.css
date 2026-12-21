@@ -297,6 +297,16 @@ h1.screen-title {
 /* A scrolling card makes the browser composite the canvas behind it again and again, which is
    very slow in software GL (tests, old machines): cards are built to fit instead, and only a
    long list of places scrolls. */
+/* The name of a part of the street between the fast-travel buttons. */
+.menu-area {
+  margin: 8px 0 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  grid-column: 1 / -1;
+}
+
 .menu-wrap.scrolls {
   max-height: 55vh;
   overflow-y: auto;

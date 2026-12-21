@@ -7,7 +7,7 @@
 // Every step's events go to `onEvent` (P2.S11 opens the place card on `enterPlace`) and to the
 // effects. P2.S11 puts the menus around this scene.
 
-import { artRegistry } from '../art';
+import { artRegistry, hexToRgb, paletteEntry } from '../art';
 import { laundryRig } from '../art/rigs/laundry';
 import {
   LAUNDRY_ORIGIN,
@@ -18,10 +18,12 @@ import {
   LAYER_WORLD,
   PARALLAX,
   STREET_FRONTS,
+  STREET_LAMPS,
   STREET_PROPS,
   STREET_WINDOWS,
 } from '../art/tiles/street';
 import { catFeetX, catFeetY } from '../core/cat/controller';
+import { LAMP_GLOW, NIGHT_DARKNESS } from '../core/balance/street';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
 import { createFixedStep, type FixedStep } from '../core/math/fixed-step';
@@ -33,15 +35,18 @@ import { followScroll } from './camera';
 import type { MotionSettings } from './effects';
 import { DEPTH } from './layers';
 import { RigPlayer } from './rig-player';
-import { BASE_WIDTH } from './scaling';
+import { BASE_HEIGHT, BASE_WIDTH } from './scaling';
 import type { Actor } from './scene-base';
 import { SceneBase } from './scene-base';
 import {
   glowAlpha,
   markerAnimation,
   markerBob,
+  nightLevel,
+  nightTint,
   pigeonAnimation,
   streetCueFor,
+  windowShown,
 } from './street-cues';
 import { buildTextures } from './textures';
 
@@ -58,7 +63,10 @@ export interface StreetSceneData {
   /** Called with every event of every step, after the effects. */
   readonly onEvent?: (event: StreetEvent) => void;
   readonly motion?: MotionSettings;
-  /** Which sky to show; the day by default. */
+  /**
+   * Which sky to show: always the day or always the night (the moth minigame's street), or, when
+   * omitted, the evening that falls as the cat walks east (`nightLevel`).
+   */
   readonly time?: 'day' | 'night';
 }
 
@@ -66,6 +74,10 @@ export interface StreetSceneData {
 const DEPTH_WINDOW = DEPTH.middle + 1;
 const DEPTH_LAUNDRY = DEPTH.middle + 2;
 const DEPTH_GLOW = DEPTH.floor;
+/** The night: its sky between the day sky and the skyline, its dimming over the walls, and the lamp light over the dimming. */
+const DEPTH_SKY_NIGHT = DEPTH.far + 0.5;
+const DEPTH_DIM = DEPTH.middle + 0.5;
+const DEPTH_LIGHT = DEPTH.middle + 3;
 const DEPTH_MARKER = DEPTH.overlay;
 
 /** Steps (in px) beyond which two positions are a jump, not a move: drawn without interpolation. */
@@ -82,6 +94,13 @@ interface MarkerDrawing {
   readonly animation: 'open' | 'locked';
 }
 
+/** What the night adds, built the first time the cat gets that far east (or at once, for a night street). */
+interface NightLayers {
+  readonly sky: Phaser.GameObjects.Image;
+  readonly dim: Phaser.GameObjects.Rectangle;
+  readonly cones: readonly Actor[];
+}
+
 export class StreetScene extends SceneBase {
   private config: StreetSceneData | null = null;
   private fixed: FixedStep = createFixedStep();
@@ -90,6 +109,9 @@ export class StreetScene extends SceneBase {
   private cat!: Actor;
   private pigeons: Actor[] = [];
   private windows: Actor[] = [];
+  private props: Actor[] = [];
+  private night: NightLayers | null = null;
+  private level = -1;
   private markers: MarkerDrawing[] = [];
   private laundry: RigPlayer | null = null;
   private beforeCat = { x: 0, y: 0 };
@@ -126,20 +148,24 @@ export class StreetScene extends SceneBase {
     this.scroll = 0;
     this.pigeons = [];
     this.windows = [];
+    this.props = [];
+    this.night = null;
+    this.level = -1;
     this.markers = [];
     this.laundry = null;
     const street = data.street;
 
     // Background: sky and skyline scroll slower than the world; the poles pass in front.
-    const night = data.time === 'night';
-    this.addMapLayer('street', night ? LAYER_SKY_NIGHT : LAYER_SKY_DAY, DEPTH.far, PARALLAX.sky);
-    if (!night) this.addMapLayer('street', LAYER_SKYLINE, DEPTH.far + 1, PARALLAX.skyline);
+    this.addMapLayer('street', LAYER_SKY_DAY, DEPTH.far, PARALLAX.sky);
+    this.addMapLayer('street', LAYER_SKYLINE, DEPTH.far + 1, PARALLAX.skyline);
     this.addMapLayer('street', LAYER_WORLD, DEPTH.middle, PARALLAX.world);
     this.addMapLayer('street', LAYER_FOREGROUND, DEPTH.foreground, PARALLAX.foreground);
 
     // Furniture against the buildings, and the windows whose light comes and goes.
     for (const prop of STREET_PROPS) {
-      if (prop.x < street.width) this.addActor(prop.sheet, 'still').place(prop.x, prop.y, prop.y);
+      if (prop.x < street.width) {
+        this.props.push(this.addActor(prop.sheet, 'still').place(prop.x, prop.y, prop.y));
+      }
     }
     for (const window of STREET_WINDOWS) {
       this.windows.push(
@@ -191,6 +217,35 @@ export class StreetScene extends SceneBase {
       });
     }
     this.drawFrame(alpha, deltaMs);
+  }
+
+  /** The sky, the dimming and the lamps of the night, built when they are first needed. */
+  private buildNight(): NightLayers {
+    const { hex } = paletteEntry('1') ?? { hex: '#000000' };
+    const [r, g, b] = hexToRgb(hex);
+    const sky = this.addMapLayer('street', LAYER_SKY_NIGHT, DEPTH_SKY_NIGHT, PARALLAX.sky);
+    const dim = this.add
+      .rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, (r << 16) | (g << 8) | b)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH_DIM);
+    const cones = STREET_LAMPS.map((lamp) =>
+      this.addActor('lampCone', 'still').place(lamp.x, lamp.y, DEPTH_LIGHT),
+    );
+    return { sky, dim, cones };
+  }
+
+  /** Shows the night at `level` (0..1): the one place the day and the night differ. */
+  private applyNight(level: number): void {
+    if (level === this.level) return;
+    this.level = level;
+    const night = level > 0 ? (this.night ??= this.buildNight()) : this.night;
+    night?.sky.setAlpha(level);
+    night?.dim.setAlpha(NIGHT_DARKNESS * level);
+    for (const cone of night?.cones ?? [])
+      cone.sprite.setAlpha(LAMP_GLOW * level).setVisible(level > 0);
+    const tint = nightTint(level);
+    for (const actor of [...this.props, ...this.pigeons]) actor.sprite.setTint(tint);
   }
 
   /** One simulation step with `input`; the effects and `onEvent` see the events. */
@@ -254,9 +309,12 @@ export class StreetScene extends SceneBase {
       actor.place(x, pigeon.y - pigeon.lift, pigeon.y);
     });
 
-    // Windows with the light on.
+    // The evening, and the windows with the light on.
+    const level =
+      data.time === 'night' ? 1 : data.time === 'day' ? 0 : nightLevel(catFeetX(street.cat));
+    this.applyNight(level);
     street.windows.forEach((window, index) => {
-      this.windows[index]?.setVisible(window.lit);
+      this.windows[index]?.setVisible(windowShown(window.lit, index, level));
     });
 
     // Markers float and bob; the glow under an open place brightens as the cat comes close.

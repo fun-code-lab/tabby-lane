@@ -1,8 +1,8 @@
 // The pause menu (FR-5, FR-3): resume, restart (in a minigame), settings and back to the street.
 // In the street it also lists every unlocked place and moves the cat there (fast travel, #19).
-import type { PlaceId } from '../../core/street/places';
+import { placeById, type AreaId, type PlaceId } from '../../core/street/places';
 import type { I18n } from '../../i18n';
-import { button, el, menu, shell } from '../dom';
+import { button, el, shell } from '../dom';
 import type { Screen } from '../screen-manager';
 
 export interface PauseOptions {
@@ -31,11 +31,25 @@ export function createPauseScreen(o: PauseOptions): Screen {
           attrs: { 'data-role': 'resume' },
         }),
       ];
+      // What the menu holds, in order: the buttons, and between them the names of the areas.
+      const nodes: Node[] = [...items];
+      const add = (node: HTMLButtonElement): void => {
+        items.push(node);
+        nodes.push(node);
+      };
       if (o.context === 'minigame') {
-        items.push(button(t('pause.restart'), o.onRestart, { attrs: { 'data-role': 'restart' } }));
+        add(button(t('pause.restart'), o.onRestart, { attrs: { 'data-role': 'restart' } }));
       } else {
+        // Places are grouped by the part of the street they are in (when there is more than one).
+        const areas = new Set(o.places.map((place) => placeById(place).area));
+        let current: AreaId | null = null;
         for (const place of o.places) {
-          items.push(
+          const area = placeById(place).area;
+          if (areas.size > 1 && area !== current) {
+            current = area;
+            nodes.push(el('p', { className: 'menu-area', text: t(`area.${area}`) }));
+          }
+          add(
             button(
               t('pause.travel', { place: t(`placeName.${place}`) }),
               () => {
@@ -46,15 +60,15 @@ export function createPauseScreen(o: PauseOptions): Screen {
           );
         }
       }
-      items.push(button(t('pause.settings'), o.onSettings, { attrs: { 'data-role': 'settings' } }));
-      items.push(
+      add(button(t('pause.settings'), o.onSettings, { attrs: { 'data-role': 'settings' } }));
+      add(
         o.context === 'minigame'
           ? button(t('pause.street'), o.onStreet, { attrs: { 'data-role': 'street' } })
           : button(t('pause.title-screen'), o.onTitle, { attrs: { 'data-role': 'title' } }),
       );
       const { root } = shell({ kind: 'dialog', title: t('pause.title'), className: 'pause' }, [
         el('div', { className: items.length > 6 ? 'menu-wrap scrolls' : 'menu-wrap' }, [
-          menu(items),
+          el('div', { className: 'menu' }, nodes),
         ]),
       ]);
       return root;

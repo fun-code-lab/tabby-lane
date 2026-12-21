@@ -130,6 +130,12 @@ export const en = {
   'pause.title-screen': 'Quit to title',
   'pause.travel': 'Go to {place}',
 
+  'area.home-block': 'The block',
+  'area.gardens': 'Gardens',
+  'area.high-street': 'High street',
+  'area.works': 'The works',
+  'area.night': 'After dark',
+
   'results.cleared': 'Cleared!',
   'results.failed': 'Not this time',
   'results.timeOut': "Time's up",

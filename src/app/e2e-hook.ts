@@ -26,6 +26,7 @@ import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
 import { isPlaceId } from '../core/street/places';
 import { hashStreet } from '../core/street/street';
+import { nightLevel } from '../render/street-cues';
 import type { Settings } from '../platform/settings';
 import type { Session } from './session';
 
@@ -124,6 +125,8 @@ export interface HookState {
     catY: number;
     steps: number;
     nearPlace: PlaceId | null;
+    /** How far the evening has fallen where the cat stands: 0 (day) to 1 (night). */
+    night: number;
     /** `enterPlace` events so far, oldest first. */
     entered: PlaceId[];
   } | null;
@@ -303,6 +306,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
             catY: catFeetY(street.cat),
             steps: street.steps,
             nearPlace: street.nearPlace,
+            night: nightLevel(catFeetX(street.cat)),
             entered: [...session.entered],
           },
         };

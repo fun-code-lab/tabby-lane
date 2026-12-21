@@ -130,6 +130,12 @@ export const es: Readonly<Record<MessageKey, string>> = {
   'pause.title-screen': 'Salir al título',
   'pause.travel': 'Ir a {place}',
 
+  'area.home-block': 'El bloque',
+  'area.gardens': 'Los jardines',
+  'area.high-street': 'La calle mayor',
+  'area.works': 'Las obras',
+  'area.night': 'Al anochecer',
+
   'results.cleared': '¡Superado!',
   'results.failed': 'Esta vez no',
   'results.timeOut': 'Se acabó el tiempo',

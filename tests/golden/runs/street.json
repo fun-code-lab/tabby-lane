@@ -27,7 +27,19 @@
     ["", 20],
     ["Aa", 1],
     ["", 20],
-    ["L", 665],
+    ["R", 255],
+    ["", 20],
+    ["Aa", 1],
+    ["", 20],
+    ["R", 675],
+    ["", 20],
+    ["Aa", 1],
+    ["", 20],
+    ["R", 145],
+    ["", 20],
+    ["Aa", 1],
+    ["", 20],
+    ["L", 1740],
     ["", 20],
     ["Aa", 1],
     ["", 20],
@@ -38,10 +50,10 @@
     ["Uj", 1],
     ["", 640]
   ],
-  "hash": "15881c3ce4ce4688",
+  "hash": "e6c43fde6e9d1c2a",
   "result": {
-    "steps": 3092,
-    "catX": 406.4000000000008,
+    "steps": 5365,
+    "catX": 404.60000000000093,
     "catY": 244,
     "nearPlace": "kitchen-window",
     "entered": [
@@ -49,9 +61,12 @@
       "manhole",
       "courtyard-gate",
       "bedroom-window",
+      "library-door",
+      "street-lamp",
+      "vet-clinic-door",
       "hallway-cat-flap",
       "kitchen-window"
     ],
-    "flights": 76
+    "flights": 796
   }
 }

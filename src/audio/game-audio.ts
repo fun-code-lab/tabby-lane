@@ -2,6 +2,7 @@
 // let the browser play them.
 import type { SimEvent } from '../core/framework/events';
 import type { Verb } from '../core/framework/minigame';
+import { NIGHT_MUSIC_X } from '../core/balance/street';
 import type { Chart } from '../core/minigames/kneading';
 import { createMusicPlayer, createTrackPlayer } from './music';
 import { createAudioOutput, type AudioOutput } from './output';
@@ -15,6 +16,7 @@ import { puzzle } from './songs/puzzle';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
 import { streetEvening } from './songs/street-evening';
+import { streetNight } from './songs/street-night';
 
 /** The music of each family of minigames; later phases add theirs. */
 const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
@@ -40,11 +42,15 @@ export function tempoFor(verb: Verb, tension: number): number {
   return tension > TENSE_LEVEL ? TENSE_TEMPO : 1;
 }
 /**
- * East of this x (px) the street plays its evening variant. The song changes only after the cat is
- * the margin past it, so standing on the line does not restart the music over and over.
+ * East of this x (px) the street plays its evening variant, and east of `NIGHT_MUSIC_X` its night
+ * one. The song changes only after the cat is the margin past a line (or the margin short of it, on
+ * the way back), so standing on a line does not restart the music over and over.
  */
 export const EVENING_X = 960;
 export const EVENING_MARGIN = 48;
+/** The street's songs from the west: day, evening, night, each starting at the line before it. */
+const STREET_LINES = [EVENING_X, NIGHT_MUSIC_X] as const;
+const STREET_SONGS = [streetDay, streetEvening, streetNight] as const;
 /** Seconds between the star sounds of the results card. */
 const STAR_GAP = 0.25;
 
@@ -74,6 +80,7 @@ export interface GameAudio {
     song:
       | 'street-day'
       | 'street-evening'
+      | 'street-night'
       | 'stealth'
       | 'platform'
       | 'herding'
@@ -102,12 +109,20 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
     output.unlock();
   };
   for (const type of GESTURES) win.addEventListener(type, unlock, true);
-  let evening = false;
+  /** 0 day, 1 evening, 2 night: the line it is on only moves once the cat is clear of it. */
+  let part = 0;
   const streetSong = (catX: number | undefined): Song => {
-    if (catX === undefined) evening = false;
-    else if (catX > EVENING_X + EVENING_MARGIN) evening = true;
-    else if (catX < EVENING_X - EVENING_MARGIN) evening = false;
-    return evening ? streetEvening : streetDay;
+    if (catX === undefined) part = 0;
+    else {
+      STREET_LINES.forEach((line, i) => {
+        if (catX > line + EVENING_MARGIN && part < i + 1) part = i + 1;
+      });
+      [...STREET_LINES].reverse().forEach((line, j) => {
+        const i = STREET_LINES.length - 1 - j;
+        if (catX < line - EVENING_MARGIN && part > i) part = i;
+      });
+    }
+    return STREET_SONGS[part] ?? streetDay;
   };
 
   return {
@@ -154,17 +169,19 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
               ? 'street-day'
               : song === streetEvening
                 ? 'street-evening'
-                : song === stealth
-                  ? 'stealth'
-                  : song === platform
-                    ? 'platform'
-                    : song === herding
-                      ? 'herding'
-                      : song === puzzle
-                        ? 'puzzle'
-                        : song === climb
-                          ? 'climb'
-                          : null,
+                : song === streetNight
+                  ? 'street-night'
+                  : song === stealth
+                    ? 'stealth'
+                    : song === platform
+                      ? 'platform'
+                      : song === herding
+                        ? 'herding'
+                        : song === puzzle
+                          ? 'puzzle'
+                          : song === climb
+                            ? 'climb'
+                            : null,
       };
     },
     dispose() {

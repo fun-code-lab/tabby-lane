@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PLACE_REACH, SCREEN_W, STREET_W } from '../balance/street';
+import { PLACE_REACH, SCREEN_W, STREET_SCREENS, STREET_W } from '../balance/street';
 import { MINIGAME_IDS } from '../framework/minigame';
-import { PLACES, PLACE_IDS, placeById, placesOnStreet } from './places';
+import { AREAS, PLACES, PLACE_IDS, placeById, placesOnStreet, type PlaceId } from './places';
 
 /** The street of the whole game: 7 screens of 480 px (SPEC §7.4). */
 const FULL_STREET_W = 7 * 480;
+/** The street of the MVP build (P3): 4 screens. */
+const MVP_STREET_W = 4 * SCREEN_W;
 
 describe('places', () => {
   it('every place of the table has a minigame id or den, a gate and a position', () => {
@@ -37,16 +39,15 @@ describe('places', () => {
       'courtyard-gate',
       'bedroom-window',
     ] as const;
-    expect(STREET_W).toBe(4 * SCREEN_W);
     expect(
-      placesOnStreet(STREET_W)
+      placesOnStreet(MVP_STREET_W)
         .map((p) => p.id)
         .sort(),
     ).toEqual([...inOrder].sort());
     const xs = inOrder.map((id) => placeById(id).x);
     xs.forEach((x, i) => {
       expect(x - PLACE_REACH).toBeGreaterThanOrEqual(0);
-      expect(x + PLACE_REACH).toBeLessThanOrEqual(STREET_W);
+      expect(x + PLACE_REACH).toBeLessThanOrEqual(MVP_STREET_W);
       // Left to right, and the reach of one never touches the next.
       if (i > 0) expect(x - (xs[i - 1] ?? 0)).toBeGreaterThan(2 * PLACE_REACH);
     });
@@ -61,8 +62,64 @@ describe('places', () => {
       'manhole',
       'hallway-cat-flap',
     ]);
-    expect(placesOnStreet(FULL_STREET_W)).toHaveLength(PLACES.length);
+    // Every place but the den, which P5 builds.
+    expect(placesOnStreet(FULL_STREET_W).map((p) => p.id)).toEqual(
+      PLACES.map((p) => p.id).filter((id) => id !== 'alley-box'),
+    );
     expect(placeById('lobby-door').gate).toBe(0);
     expect(() => placeById('nowhere' as never)).toThrow();
+  });
+
+  it('all places sit in order without overlap within 7 screens', () => {
+    expect(STREET_SCREENS).toBe(7);
+    expect(STREET_W).toBe(FULL_STREET_W);
+    // West to east, as the street is drawn (PLAN P4.S1): the vet clinic is at the very end.
+    const inOrder: readonly PlaceId[] = [
+      'lobby-door',
+      'kitchen-window',
+      'hallway-cat-flap',
+      'manhole',
+      'courtyard-gate',
+      'bedroom-window',
+      'library-door',
+      'toy-shop-window',
+      'living-room-window',
+      'car-park-ramp',
+      'building-site-fence',
+      'street-lamp',
+      'vet-clinic-door',
+    ];
+    expect([...placesOnStreet(STREET_W)].sort((a, b) => a.x - b.x).map((p) => p.id)).toEqual(
+      inOrder,
+    );
+    const xs = inOrder.map((id) => placeById(id).x);
+    xs.forEach((x, i) => {
+      expect(x - PLACE_REACH).toBeGreaterThanOrEqual(0);
+      expect(x + PLACE_REACH).toBeLessThanOrEqual(STREET_W);
+      // The reaches of two neighbours never touch, and the street keeps its order.
+      if (i > 0) expect(x - (xs[i - 1] ?? 0)).toBeGreaterThan(2 * PLACE_REACH);
+    });
+    // Every one of the seven screens has a place, and the vet clinic is on the last one.
+    expect(new Set(xs.map((x) => Math.floor(x / SCREEN_W)))).toEqual(
+      new Set([0, 1, 2, 3, 4, 5, 6]),
+    );
+    expect(Math.floor(placeById('vet-clinic-door').x / SCREEN_W)).toBe(STREET_SCREENS - 1);
+    // The den is not on the street until P5, and the lamp and the vet are the night places.
+    expect(placesOnStreet(STREET_W).some((p) => p.id === 'alley-box')).toBe(false);
+  });
+
+  it('every place has an area, and the areas run from west to east', () => {
+    const lastX = new Map<string, number>();
+    const firstX = new Map<string, number>();
+    for (const place of PLACES) {
+      expect(AREAS).toContain(place.area);
+      lastX.set(place.area, Math.max(lastX.get(place.area) ?? 0, place.x));
+      firstX.set(place.area, Math.min(firstX.get(place.area) ?? Infinity, place.x));
+    }
+    // Areas are contiguous stretches: the next one starts after the previous one ends.
+    AREAS.slice(1).forEach((area, i) => {
+      const before = AREAS[i] ?? area;
+      expect(firstX.get(area) ?? 0, area).toBeGreaterThan(lastX.get(before) ?? Infinity);
+    });
   });
 });

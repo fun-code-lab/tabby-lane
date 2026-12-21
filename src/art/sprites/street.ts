@@ -178,6 +178,36 @@ export const placeGlow: SpriteSheet = sheet('placeGlow', 48, 16, {
 });
 
 // ---------------------------------------------------------------------------------------------
+// The light of a street lamp at night (96×184): a cone from the bulb (top middle) to a pool on the
+// pavement, in lamp yellow. The scene draws it translucent over the dimmed street, so the cat is
+// brightest under a lamp; the anchor is the bulb. 171 px is the drop from the bulb to the pavement.
+
+export const LAMP_CONE_W = 96;
+export const LAMP_CONE_H = 184;
+/** The drop from the bulb to the middle of the pool of light on the pavement. */
+export const LAMP_DROP = 171;
+
+function lampConeFrame(): Frame {
+  return paintFrame(LAMP_CONE_W, LAMP_CONE_H, (p) => {
+    const cx = LAMP_CONE_W / 2;
+    // The cone widens from 8 px at the bulb to 88 px at the pavement (integers only).
+    for (let y = 0; y < 168; y++) {
+      const half = 4 + Math.floor((y * 40) / 168);
+      p.hline(cx - half, y, half * 2, 'v');
+    }
+    p.ellipse(4, LAMP_DROP - 6, 88, 12, 'v');
+  });
+}
+
+export const lampCone: SpriteSheet = sheet(
+  'lampCone',
+  LAMP_CONE_W,
+  LAMP_CONE_H,
+  { still: still(lampConeFrame()) },
+  { x: LAMP_CONE_W / 2, y: 0 },
+);
+
+// ---------------------------------------------------------------------------------------------
 // Windows of the buildings (32×32): dark glass, or lit. The tilemap carries the dark one and the
 // scene puts the lit one over it, so the same piece is drawn by both.
 
@@ -260,5 +290,6 @@ export const streetSprites: readonly SpriteSheet[] = [
   placeMarker,
   placeGlow,
   windowLit,
+  lampCone,
   laundry,
 ];

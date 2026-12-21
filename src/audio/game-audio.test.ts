@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KNEADING_BALANCE } from '../core/balance/kneading';
 import { buildChart } from '../core/minigames/kneading';
+import { NIGHT_MUSIC_X } from '../core/balance/street';
 import { createGameAudio, EVENING_MARGIN, EVENING_X, tempoFor } from './game-audio';
 import type { AudioOutput } from './output';
 
@@ -32,6 +33,28 @@ describe('street music', () => {
     expect(at(EVENING_X + 1)).toBe('street-day');
     expect(at(1800)).toBe('street-evening');
     // The title screen always has the day theme.
+    expect(at()).toBe('street-day');
+  });
+});
+
+describe('street music at night', () => {
+  it('plays the night song east of the night line, with the same hysteresis', () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    const at = (catX?: number): string | null => {
+      audio.update({ kind: 'street', catX });
+      return audio.summary().song;
+    };
+    expect(at(2400)).toBe('street-evening');
+    expect(at(NIGHT_MUSIC_X + EVENING_MARGIN)).toBe('street-evening');
+    expect(at(NIGHT_MUSIC_X + EVENING_MARGIN + 1)).toBe('street-night');
+    expect(at(NIGHT_MUSIC_X)).toBe('street-night');
+    expect(at(NIGHT_MUSIC_X - EVENING_MARGIN)).toBe('street-night');
+    expect(at(NIGHT_MUSIC_X - EVENING_MARGIN - 1)).toBe('street-evening');
+    // Straight from the far end back to the first screen (fast travel): the day song.
+    expect(at(3300)).toBe('street-night');
+    expect(at(100)).toBe('street-day');
+    // And straight to the night from the start.
+    expect(at(3000)).toBe('street-night');
     expect(at()).toBe('street-day');
   });
 });

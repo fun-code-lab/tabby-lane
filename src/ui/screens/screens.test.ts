@@ -193,4 +193,32 @@ describe('pause menu', () => {
     manager.handle('action');
     expect(log).toEqual(['travel:kitchen-window']);
   });
+
+  it('in the street: groups the places by the part of the street they are in', () => {
+    const log: string[] = [];
+    const { root } = make(
+      'street',
+      ['lobby-door', 'kitchen-window', 'courtyard-gate', 'library-door', 'street-lamp'],
+      log,
+    );
+    const rows = Array.from(root.querySelectorAll('.menu > *')).map((node) =>
+      node.tagName === 'P' ? `# ${node.textContent}` : node.textContent,
+    );
+    expect(rows).toEqual([
+      'Resume',
+      '# The block',
+      'Go to Building lobby',
+      'Go to Kitchen window',
+      '# Gardens',
+      'Go to Courtyard gate',
+      '# High street',
+      'Go to Library door',
+      '# After dark',
+      'Go to Street lamp',
+      'Settings',
+      'Quit to title',
+    ]);
+    // The names are not buttons: the arrows only visit the buttons.
+    expect(root.querySelectorAll('button')).toHaveLength(8);
+  });
 });

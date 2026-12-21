@@ -9,24 +9,28 @@ import {
   type SpriteSheet,
 } from '../format';
 import { laundryRig } from '../rigs/laundry';
-import { windowPiece } from '../sprites/street';
+import { LAMP_DROP, windowPiece } from '../sprites/street';
 import {
+  LAMP_POLE_COL,
   LAUNDRY_ORIGIN,
   LAYER_FOREGROUND,
   LAYER_SKYLINE,
   LAYER_SKY_DAY,
   LAYER_SKY_NIGHT,
   LAYER_WORLD,
+  POLE_COLS,
   SIDEWALK_ROW,
   STREET_COLS,
   STREET_FRONTS,
   STREET_HEIGHT,
+  STREET_LAMPS,
   STREET_PROPS,
   STREET_ROWS,
   STREET_WIDTH,
   STREET_WINDOWS,
   streetMap,
   streetTiles,
+  WALK_Y,
 } from './street';
 
 const sheet = (id: string): SpriteSheet => {
@@ -39,7 +43,7 @@ const at = (layer: readonly number[], col: number, row: number): number =>
   layer[row * STREET_COLS + col] ?? NO_TILE;
 
 describe('street background', () => {
-  it('the layers cover 1920×270 and use only tiles of the tileset, all of them', () => {
+  it('the layers cover 3360×270 and use only tiles of the tileset, all of them', () => {
     expect(streetMap.tileset).toBe(streetTiles.id);
     expect(streetMap.width * TILE_SIZE).toBe(STREET_WIDTH);
     expect(streetMap.height * TILE_SIZE).toBeGreaterThanOrEqual(STREET_HEIGHT);
@@ -91,12 +95,25 @@ describe('street background', () => {
       'courtyard-gate',
       'bedroom-window',
       'hallway-cat-flap',
+      'library-door',
+      'toy-shop-window',
+      'living-room-window',
+      'car-park-ramp',
+      'building-site-fence',
+      'street-lamp',
+      'vet-clinic-door',
     ]);
     for (const front of STREET_FRONTS) {
       const col = Math.floor(front.x / TILE_SIZE);
       if (front.kind === 'manhole') {
         // The lid lies in the pavement rows, under the cat's feet line.
         expect(at(world, col, STREET_ROWS - 2)).not.toBe(NO_TILE);
+      } else if (front.kind === 'lamp') {
+        // The marker floats at the lamp post, which is in the foreground layer.
+        const row = Math.floor(front.markerY / TILE_SIZE);
+        expect(at(streetMap.layers[LAYER_FOREGROUND] ?? [], col, row + 1), front.place).not.toBe(
+          NO_TILE,
+        );
       } else {
         // The marker floats above the building tile at the place's column.
         const row = Math.floor(front.markerY / TILE_SIZE);
@@ -160,5 +177,42 @@ describe('street background', () => {
     expect(Object.keys(marker.animations).sort()).toEqual(['locked', 'open']);
     expect(marker.animations.open?.frames[0]).not.toEqual(marker.animations.locked?.frames[0]);
     expect(sheet('placeGlow').animations.still).toBeDefined();
+  });
+
+  it('the street lamps have a cone of light that reaches from the bulb to the pavement', () => {
+    const cone = sheet('lampCone');
+    expect(cone.anchor).toEqual({ x: cone.frameW / 2, y: 0 });
+    const frame = cone.animations.still?.frames[0] ?? [];
+    // The light is a cone: narrow at the bulb, wide at the pavement, and it is not empty.
+    const width = (row: string): number => row.replaceAll('.', '').length;
+    expect(width(frame[0] ?? '')).toBeLessThan(width(frame[100] ?? ''));
+    expect(width(frame[100] ?? '')).toBeLessThan(width(frame[167] ?? ''));
+    // One lamp per pole, on the pole's column; the lamp place has its own pole, near its place.
+    expect(STREET_LAMPS).toHaveLength(POLE_COLS.length);
+    STREET_LAMPS.forEach((lamp, i) => {
+      expect(lamp.x).toBe((POLE_COLS[i] ?? 0) * TILE_SIZE + 8);
+      // The bulb is the pole's lamp head (the lit part of the foreground tiles above it).
+      const col = Math.floor(lamp.x / TILE_SIZE);
+      expect(
+        at(streetMap.layers[LAYER_FOREGROUND] ?? [], col, Math.floor(lamp.y / TILE_SIZE)),
+      ).not.toBe(NO_TILE);
+      // The pool of light lands on the pavement where the cat walks.
+      expect(lamp.y + LAMP_DROP).toBe(WALK_Y);
+      expect(width(frame[LAMP_DROP] ?? '')).toBeGreaterThan(60);
+    });
+    const lampPlace = STREET_FRONTS.find((f) => f.place === 'street-lamp');
+    expect(Math.abs((lampPlace?.x ?? 0) - (LAMP_POLE_COL * TILE_SIZE + 8))).toBeLessThanOrEqual(16);
+  });
+
+  it('every building of the long street stands on the pavement and no two overlap', () => {
+    // Walk the world layer's wall rows: each non-empty column of row 12 has a tile in row 11 too.
+    for (let col = 0; col < STREET_COLS; col++) {
+      if (at(world, col, SIDEWALK_ROW - 1) !== NO_TILE) {
+        expect(at(world, col, SIDEWALK_ROW - 2), `col ${String(col)}`).not.toBe(NO_TILE);
+      }
+    }
+    // The vet clinic is at the end: its door is in the last 2 columns of the sign and wall.
+    const vet = STREET_FRONTS.find((f) => f.place === 'vet-clinic-door');
+    expect((vet?.x ?? 0) + 32).toBeLessThanOrEqual(STREET_WIDTH);
   });
 });
