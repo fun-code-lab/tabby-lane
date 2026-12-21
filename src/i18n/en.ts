@@ -104,7 +104,8 @@ export const en = {
     'Knead on each breath, left and right in turn, without waking the owner.',
   'minigame.cap-golf.goal':
     'Aim up or down, hold action and let go to swat the cap under the furniture.',
-  'minigame.rising-water.goal': 'Climb to the hatch before the water reaches you.',
+  'minigame.rising-water.goal':
+    'Climb the pipes and ladders up to the hatch. When the shaft rumbles, get above the dashed line.',
   'minigame.library.goal': 'Reach the warm radiator without making a noise.',
   'minigame.plush-shop.goal': 'Freeze in the right pose when the clerk looks.',
   'minigame.cushion-stack.goal': 'Push and stack the cushions to reach the treat.',

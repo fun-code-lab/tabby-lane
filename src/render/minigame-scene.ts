@@ -25,6 +25,13 @@ import { buildTextures } from './textures';
 export interface MinigameView<S> {
   /** Width of the world in px, for the camera. */
   readonly worldWidth: number;
+  /** Height of the world in px when it is taller than the screen. */
+  readonly worldHeight?: number;
+  /**
+   * A view taller than the screen scrolls vertically: `scrollY` gives the scroll (the top of the
+   * view, in world px) for `state`, from the `current` one. Without it the view stays at the top.
+   */
+  scrollY?(state: S, current: number): number;
   /** Called before every step: remember where things are, so `render` can interpolate. */
   capture(state: S): void;
   /** Called after every step with what happened in it. `nowMs` is the scene clock. */
@@ -58,6 +65,7 @@ export class MinigameScene<S = unknown> extends SceneBase {
   private view: MinigameView<S> | null = null;
   private fixed: FixedStep = createFixedStep();
   private scroll = 0;
+  private scrollY = 0;
   private clockMs = 0;
   /** Events of the most recent step (for tests and the debug state). */
   lastEvents: readonly SimEvent[] = [];
@@ -93,6 +101,7 @@ export class MinigameScene<S = unknown> extends SceneBase {
     this.fixed = createFixedStep();
     this.view = data.view(this, data.attempt);
     this.scroll = 0;
+    this.scrollY = 0;
     this.cameras.main.setBackgroundColor('#000000').setRoundPixels(true);
     this.drawFrame(1, 0);
     this.events.once('shutdown', () => {
@@ -149,7 +158,8 @@ export class MinigameScene<S = unknown> extends SceneBase {
     const target = this.view.render(attempt.state, alpha, deltaMs);
     this.scroll = followScroll(this.scroll, target, BASE_WIDTH, this.view.worldWidth);
     const shake = this.currentShake(this.clockMs);
-    this.cameras.main.setScroll(this.scroll + shake.x, shake.y);
+    this.scrollY = this.view.scrollY?.(attempt.state, this.scrollY) ?? 0;
+    this.cameras.main.setScroll(this.scroll + shake.x, this.scrollY + shake.y);
     this.effects.update(deltaMs);
   }
 }

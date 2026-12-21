@@ -13,6 +13,7 @@ import {
   frameFromRows,
   outlineFrame,
   overlay,
+  paintFrame,
   type Animation,
   type Frame,
   type SpriteSheet,
@@ -868,5 +869,90 @@ export const catSwat: SpriteSheet = {
   animations: {
     ready: anim(1, false, [swatReady]),
     swat: anim(12, false, [swatHit, swatThrough], true),
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Climbing (FR-15, `climb` mode): the cat clings upright to a pipe or a ladder, facing right, its
+// chest on the pipe (which the view draws behind it, on the anchor's column). Two arms and two
+// hind legs take turns: the near arm reaches up while the far one pulls, then the other way round.
+
+/** Upright torso (10×16): the striped back on the left, the cream chest against the pipe. */
+const CLIMB_TORSO = paintFrame(10, 16, (p) => {
+  p.ellipse(0, 0, 10, 16, '4').ellipse(6, 2, 4, 12, '6');
+  p.hline(2, 0, 3, '5').vline(1, 2, 6, '5');
+  for (const y of [4, 7, 10, 13]) p.hline(y < 8 ? 2 : 1, y, 3, '3');
+  p.hline(3, 15, 4, '3');
+});
+
+/** Hanging tail (6×10), its base at the top left. */
+const CLIMB_TAIL = (sway: number): Frame =>
+  rows(
+    '54....',
+    '54....',
+    '.33...',
+    '.54...',
+    '.54...',
+    '..33..',
+    '..54..',
+    '..544.',
+    sway === 0 ? '...54.' : '..54..',
+    sway === 0 ? '....44' : '...44.',
+  );
+
+/** A front leg reaching up along the pipe: the paw (cream) on top of `length` rows of arm. */
+function climbArm(length: number, near: boolean): Frame {
+  return paintFrame(3, length + 2, (p) => {
+    p.rect(0, 0, 3, 2, '6');
+    p.rect(near ? 1 : 0, 2, 2, length, near ? '4' : '3');
+    if (near) p.vline(1, 2, length, '5');
+  });
+}
+
+/** A hind leg: the thigh, a shin of `reach` rows and the paw flat on the pipe. */
+function climbLeg(reach: number, near: boolean): Frame {
+  return paintFrame(6, 6 + reach, (p) => {
+    p.rect(0, 0, 4, 4, near ? '4' : '3');
+    if (near) p.hline(0, 0, 3, '5');
+    p.rect(1, 4, 2, reach + 1, near ? '4' : '3');
+    p.rect(1, 5 + reach, 5, 1, '6');
+  });
+}
+
+/**
+ * One climbing pose: the rows where the paw of each arm is (a higher paw is a higher reach) and
+ * how far each hind leg is stretched down (the lowest one always stands on row 30).
+ */
+function climbFrame(arms: readonly [number, number], hind: readonly [number, number]): Frame {
+  const [near, far] = arms;
+  const [hindNear, hindFar] = hind;
+  const shoulder = 17;
+  const hip = 22;
+  return stack([
+    silhouette([at(CLIMB_TAIL(near < far ? 0 : 1), 1, 20)]),
+    silhouette([
+      at(climbArm(shoulder - far - 1, false), 19, far),
+      at(climbLeg(hindFar, false), 9, hip),
+      at(CLIMB_TORSO, 5, 10),
+      at(HEAD, 4, 2),
+      at(climbArm(shoulder - near - 1, true), 16, near),
+      at(climbLeg(hindNear, true), 6, hip),
+    ]),
+  ]);
+}
+
+export const catClimb: SpriteSheet = {
+  id: 'cat-climb',
+  frameW: CAT_SIZE,
+  frameH: CAT_SIZE,
+  anchor: CAT_ANCHOR,
+  animations: {
+    // Near arm up and far leg up, both mid, far arm up and near leg up, both mid.
+    climb: anim(8, true, [
+      climbFrame([6, 11], [3, 0]),
+      climbFrame([8, 9], [3, 2]),
+      climbFrame([11, 6], [0, 3]),
+      climbFrame([9, 8], [2, 3]),
+    ]),
   },
 };

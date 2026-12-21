@@ -7,6 +7,7 @@ import { HAZARD_KINDS } from '../core/balance/kitchen';
 import { KITCHEN_EVENT_TYPES } from '../core/minigames/kitchen';
 import { KITTENS_EVENT_TYPES } from '../core/minigames/kittens';
 import { BAR_KINDS } from '../core/balance/kneading';
+import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
@@ -40,6 +41,7 @@ describe('sfx', () => {
       ...BOX_TRIP_EVENT_TYPES,
       ...CAP_GOLF_EVENT_TYPES,
       ...KITTENS_EVENT_TYPES,
+      ...RISING_WATER_EVENT_TYPES,
       ...STREET_EVENT_TYPES,
       'timeLost',
     ]) {

@@ -113,13 +113,14 @@ test('every screen is reachable with keyboard only and with a gamepad only', asy
   await waitUi(page, null);
   expect((await hookState(page)).screen).toBe('street');
 
-  // A place whose minigame is not built yet: the card says so and names its gate.
+  // A place that is still locked (every minigame is built): the card names its gate.
   await page.evaluate(() => {
     window.__tabbylane?.gotoPlace('manhole');
   });
   await page.keyboard.press('KeyE');
   await waitUi(page, 'place-card');
-  await expect(page.getByText('Coming soon')).toBeVisible();
+  await expect(page.getByText('Clear 2 minigames')).toBeVisible();
+  await expect(page.getByText('Coming soon')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await waitUi(page, null);
 

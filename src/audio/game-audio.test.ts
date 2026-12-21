@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KNEADING_BALANCE } from '../core/balance/kneading';
 import { buildChart } from '../core/minigames/kneading';
-import { createGameAudio, EVENING_MARGIN, EVENING_X } from './game-audio';
+import { createGameAudio, EVENING_MARGIN, EVENING_X, tempoFor } from './game-audio';
 import type { AudioOutput } from './output';
 
 const output: AudioOutput = {
@@ -44,10 +44,24 @@ describe('minigame music', () => {
       ['jump', 'platform'],
       ['herd', 'herding'],
       ['aim', 'puzzle'],
+      ['climb', 'climb'],
     ] as const) {
       audio.update({ kind: 'minigame', verb, tension: 0 });
       expect(audio.summary().song).toBe(song);
     }
+  });
+});
+
+describe('tempo', () => {
+  it('slows the tense songs and speeds the climb up with the water', () => {
+    expect(tempoFor('jump', 0.2)).toBe(1);
+    expect(tempoFor('jump', 0.9)).toBe(0.75);
+    const climb = [0, 0.1, 0.4, 0.7, 1, 2].map((tension) => tempoFor('climb', tension));
+    [1, 1, 1.1, 1.2, 1.3, 1.3].forEach((want, i) => {
+      expect(climb[i]).toBeCloseTo(want, 5);
+    });
+    for (let i = 1; i < climb.length; i++)
+      expect(climb[i]).toBeGreaterThanOrEqual(climb[i - 1] ?? 0);
   });
 });
 

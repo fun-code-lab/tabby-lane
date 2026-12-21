@@ -104,7 +104,8 @@ export const es: Readonly<Record<MessageKey, string>> = {
     'Amasa en cada respiración, izquierda y derecha por turnos, sin despertar a la dueña.',
   'minigame.cap-golf.goal':
     'Apunta arriba o abajo, mantén acción y suelta para colar el tapón bajo el mueble.',
-  'minigame.rising-water.goal': 'Sube hasta la trampilla antes de que te alcance el agua.',
+  'minigame.rising-water.goal':
+    'Sube por tuberías y escaleras hasta la trampilla. Cuando retumbe, ponte por encima de la línea de rayas.',
   'minigame.library.goal': 'Llega al radiador caliente sin hacer ruido.',
   'minigame.plush-shop.goal': 'Quédate quieto en la postura correcta cuando ella mire.',
   'minigame.cushion-stack.goal': 'Empuja y apila los cojines para llegar al premio.',

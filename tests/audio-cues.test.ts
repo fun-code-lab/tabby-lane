@@ -8,6 +8,7 @@ import { CAP_GOLF_CUES } from '../src/render/views/cap-golf';
 import { HAZARD_CUES, KITCHEN_CUES } from '../src/render/views/kitchen';
 import { KITTENS_CUES } from '../src/render/views/kittens';
 import { BAR_CUES, KNEADING_CUES } from '../src/render/views/kneading';
+import { RISING_WATER_CUES } from '../src/render/views/rising-water';
 
 describe('audio and cues', () => {
   it('every cue names the sound its event plays', () => {
@@ -17,6 +18,7 @@ describe('audio and cues', () => {
       KITTENS_CUES,
       KNEADING_CUES,
       CAP_GOLF_CUES,
+      RISING_WATER_CUES,
       STREET_CUES,
     ]) {
       for (const [type, cue] of Object.entries(cues)) {

@@ -63,12 +63,12 @@ async function auditEveryScreen(page: Page, label: string, names: Names): Promis
   await page.keyboard.press('Escape');
   await waitUi(page, null);
 
-  // A place that cannot be played yet, with its gate; then the one that can.
+  // A place that is still locked, with its gate; then the one that can be played.
   await page.evaluate(() => {
     window.__tabbylane?.gotoPlace('manhole');
   });
   await page.keyboard.press('KeyE');
-  await at('place-card', 'place card (coming soon)');
+  await at('place-card', 'place card (locked)');
   await page.keyboard.press('Escape');
   await waitUi(page, null);
   await page.evaluate(() => {

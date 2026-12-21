@@ -21,6 +21,7 @@ import type { KitchenState } from '../core/minigames/kitchen';
 import type { KittensState } from '../core/minigames/kittens';
 import { judgedCount } from '../core/minigames/kneading';
 import type { KneadingState } from '../core/minigames/kneading';
+import type { RisingWaterState } from '../core/minigames/rising-water';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
 import { isPlaceId } from '../core/street/places';
@@ -101,6 +102,20 @@ export interface HookState {
     strokes: number;
     cans: number;
     dog: string;
+    steps: number;
+  } | null;
+  /** The same for a running `rising-water`. */
+  risingWater: {
+    catX: number;
+    catY: number;
+    waterY: number;
+    wave: string;
+    waveIndex: number;
+    lifebuoys: number;
+    touches: number;
+    cans: number;
+    /** Top of the camera's view, in shaft pixels. */
+    cameraY: number;
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -226,6 +241,24 @@ function capGolfDetail(s: CapGolfState): NonNullable<HookState['capGolf']> {
   };
 }
 
+function risingWaterDetail(
+  s: RisingWaterState,
+  cameraY: number,
+): NonNullable<HookState['risingWater']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    waterY: s.wave.waterY,
+    wave: s.wave.phase,
+    waveIndex: s.wave.index,
+    lifebuoys: s.lifebuoys,
+    touches: s.touches,
+    cans: s.cans.filter(Boolean).length,
+    cameraY,
+    steps: s.steps,
+  };
+}
+
 export function installE2eHook(game: Phaser.Game, session: Session): void {
   const stepper = (): { advance: (steps: number, input?: (i: number) => GameInput) => void } => {
     const found = session.steppable();
@@ -258,6 +291,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         kittens: null,
         kneading: null,
         capGolf: null,
+        risingWater: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -292,6 +326,13 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
             attempt.def.id === 'kneading' ? kneadingDetail(attempt.state as KneadingState) : null,
           capGolf:
             attempt.def.id === 'cap-golf' ? capGolfDetail(attempt.state as CapGolfState) : null,
+          risingWater:
+            attempt.def.id === 'rising-water'
+              ? risingWaterDetail(
+                  attempt.state as RisingWaterState,
+                  game.scene.getScene('minigame').cameras.main.scrollY,
+                )
+              : null,
         };
       }
       return base;

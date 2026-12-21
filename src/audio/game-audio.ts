@@ -7,6 +7,7 @@ import { createMusicPlayer, createTrackPlayer } from './music';
 import { createAudioOutput, type AudioOutput } from './output';
 import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
+import { climb } from './songs/climb';
 import { herding } from './songs/herding';
 import { kneadingTrack, type Track } from './songs/kneading';
 import { platform } from './songs/platform';
@@ -21,11 +22,23 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   jump: platform,
   herd: herding,
   aim: puzzle,
+  climb,
 };
 
 /** Above this tension the music slows down. */
 export const TENSE_LEVEL = 0.5;
 export const TENSE_TEMPO = 0.75;
+/** The climb does the opposite: its music speeds up by up to 30 %, in steps of 10 %. */
+export const CLIMB_SPEEDUP = 0.3;
+
+/** The tempo scale of the music of `verb` at `tension` (0..1). */
+export function tempoFor(verb: Verb, tension: number): number {
+  if (verb === 'climb') {
+    const level = Math.min(1, Math.max(0, tension));
+    return 1 + Math.round(level * 3) * (CLIMB_SPEEDUP / 3);
+  }
+  return tension > TENSE_LEVEL ? TENSE_TEMPO : 1;
+}
 /**
  * East of this x (px) the street plays its evening variant. The song changes only after the cat is
  * the margin past it, so standing on the line does not restart the music over and over.
@@ -66,6 +79,7 @@ export interface GameAudio {
       | 'herding'
       | 'kneading'
       | 'puzzle'
+      | 'climb'
       | null;
   };
   dispose(): void;
@@ -117,8 +131,7 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       if (scene.kind === 'silence') music.update(null);
       else if (scene.kind === 'street') music.update(streetSong(scene.catX));
       else {
-        const tempo = scene.tension > TENSE_LEVEL ? TENSE_TEMPO : 1;
-        music.update(VERB_SONGS[scene.verb] ?? null, tempo);
+        music.update(VERB_SONGS[scene.verb] ?? null, tempoFor(scene.verb, scene.tension));
       }
     },
     setVolumes(musicVolume, effects) {
@@ -149,7 +162,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
                       ? 'herding'
                       : song === puzzle
                         ? 'puzzle'
-                        : null,
+                        : song === climb
+                          ? 'climb'
+                          : null,
       };
     },
     dispose() {

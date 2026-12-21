@@ -8,6 +8,7 @@ import { createCapGolfView } from './cap-golf';
 import { createKitchenView } from './kitchen';
 import { createKittensView } from './kittens';
 import { createKneadingView } from './kneading';
+import { createRisingWaterView } from './rising-water';
 
 /** A view factory that reads the state as `unknown` (the registry stores minigames that way). */
 const erase = <S>(factory: ViewFactory<S>): ViewFactory<unknown> =>
@@ -19,6 +20,7 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
   kittens: erase(createKittensView),
   kneading: erase(createKneadingView),
   'cap-golf': erase(createCapGolfView),
+  'rising-water': erase(createRisingWaterView),
 };
 
 export function hasView(id: MinigameId): boolean {

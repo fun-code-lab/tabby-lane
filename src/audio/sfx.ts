@@ -9,6 +9,7 @@ import type { CapGolfEvent } from '../core/minigames/cap-golf';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
 import type { KneadingEvent } from '../core/minigames/kneading';
+import type { RisingWaterEvent } from '../core/minigames/rising-water';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { zz, type ZzfxParams } from './params';
@@ -421,6 +422,90 @@ export const SOUNDS = {
     release: 0.25,
     slide: -2,
   }),
+  // Rising Water: the shaft's metal, and the water that comes up it.
+  grab: zz({
+    volume: 0.35,
+    frequency: 900,
+    release: 0.05,
+    shape: 1,
+    pitchJump: 200,
+    pitchJumpTime: 0.02,
+  }),
+  slip: zz({ volume: 0.2, frequency: 500, release: 0.06, shape: 1, slide: -7 }),
+  // A low rumble in the pipes, then the gush of the rise, and a soft lap when it stops.
+  rumble: zz({
+    volume: 0.5,
+    frequency: 55,
+    attack: 0.15,
+    sustain: 0.5,
+    release: 0.3,
+    shape: 4,
+    noise: 1,
+    modulation: 12,
+    filter: -500,
+  }),
+  gush: zz({
+    volume: 0.35,
+    frequency: 300,
+    attack: 0.1,
+    sustain: 0.7,
+    release: 0.4,
+    shape: 4,
+    noise: 2,
+    slide: 1,
+    filter: 900,
+  }),
+  lap: zz({
+    volume: 0.15,
+    frequency: 220,
+    attack: 0.04,
+    release: 0.2,
+    shape: 4,
+    noise: 1,
+    filter: 600,
+  }),
+  splash: zz({
+    volume: 0.55,
+    frequency: 400,
+    sustain: 0.05,
+    release: 0.3,
+    shape: 4,
+    noise: 2,
+    slide: -3,
+    filter: 1200,
+  }),
+  // The lifebuoy: a rubber squeak and a "boing" as the cat is thrown clear.
+  ring: zz({
+    volume: 0.45,
+    frequency: 380,
+    sustain: 0.06,
+    release: 0.2,
+    shape: 1,
+    slide: 8,
+    pitchJump: -120,
+    pitchJumpTime: 0.1,
+  }),
+  toss: zz({ volume: 0.4, frequency: 260, sustain: 0.08, release: 0.2, shape: 1, slide: 10 }),
+  glug: zz({
+    volume: 0.5,
+    frequency: 180,
+    attack: 0.02,
+    sustain: 0.25,
+    release: 0.3,
+    shape: 2,
+    slide: -6,
+    modulation: 30,
+    noise: 0.4,
+  }),
+  hatch: zz({
+    volume: 0.5,
+    frequency: 120,
+    sustain: 0.1,
+    release: 0.25,
+    shape: 1,
+    pitchJump: 90,
+    pitchJumpTime: 0.12,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -443,6 +528,7 @@ export type SoundedEventType =
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
+  | RisingWaterEvent['type']
   | StreetEvent['type']
   | TimeLostEvent['type'];
 
@@ -522,6 +608,16 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   dogNudge: 'boop',
   dogLeave: 'pant',
   outOfStrokes: 'groan',
+  grabbed: 'grab',
+  letGo: 'slip',
+  waveRumble: 'rumble',
+  waveRise: 'gush',
+  wavePause: 'lap',
+  splash: 'splash',
+  lifebuoyUsed: 'ring',
+  catTossed: 'toss',
+  soaked: 'glug',
+  hatchReached: 'hatch',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {
