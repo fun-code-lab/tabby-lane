@@ -306,5 +306,32 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'moth-relaxed',
+    kind: 'minigame',
+    minigame: 'moth',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it takes falling leaves for moths and knocks many away,
+    // misses jumps and still reaches the target by the end: covers the decoys and chains that run
+    // out.
+    name: 'moth-normal',
+    kind: 'minigame',
+    minigame: 'moth',
+    difficulty: 'normal',
+    seed: 3,
+    skill: 'reasonable',
+  },
+  {
+    name: 'moth-challenge',
+    kind: 'minigame',
+    minigame: 'moth',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

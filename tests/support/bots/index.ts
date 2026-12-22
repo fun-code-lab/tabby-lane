@@ -7,6 +7,7 @@ import { kitchenBot } from './kitchen';
 import { kittensBot } from './kittens';
 import { kneadingBot } from './kneading';
 import { libraryBot } from './library';
+import { mothBot } from './moth';
 import { plushShopBot } from './plush-shop';
 import { risingWaterBot } from './rising-water';
 import type { MinigameBot } from './types';
@@ -28,6 +29,7 @@ export const BOTS: readonly MinigameBot<unknown>[] = [
   erase(libraryBot),
   erase(plushShopBot),
   erase(cushionStackBot),
+  erase(mothBot),
 ];
 
 export function botFor(id: MinigameId): MinigameBot<unknown> | undefined {

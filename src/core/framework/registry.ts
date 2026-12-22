@@ -6,6 +6,7 @@ import { kitchen } from '../minigames/kitchen';
 import { kittens } from '../minigames/kittens';
 import { kneading } from '../minigames/kneading';
 import { library } from '../minigames/library';
+import { moth } from '../minigames/moth';
 import { plushShop } from '../minigames/plush-shop';
 import { risingWater } from '../minigames/rising-water';
 import type { AnyMinigameDef, MinigameId } from './minigame';
@@ -48,6 +49,7 @@ const MINIGAMES: readonly AnyMinigameDef[] = [
   library,
   plushShop,
   cushionStack,
+  moth,
 ];
 
 export const registry: Registry = createRegistry(MINIGAMES);
