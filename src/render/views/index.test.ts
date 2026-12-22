@@ -14,8 +14,13 @@ describe('views', () => {
     // Registered rules alone are not enough (a core subtask lands before its view).
     const rulesOnly = MINIGAME_IDS.filter((id) => registry.has(id) && !hasView(id));
     for (const id of rulesOnly) expect(isPlayable(id), id).toBe(false);
-    // Nor is a minigame that is not built yet.
-    expect(registry.has('vet-escape')).toBe(false);
-    expect(isPlayable('vet-escape')).toBe(false);
+    // Nor is a minigame that is not built yet (none is left since P5.S3 registered vet-escape).
+    for (const id of MINIGAME_IDS.filter((x) => !registry.has(x))) {
+      expect(isPlayable(id), id).toBe(false);
+    }
+    // vet-escape's rules land in P5.S3 and its view in P5.S4: until the view exists, the vet
+    // clinic door stays "Coming soon".
+    expect(registry.has('vet-escape')).toBe(true);
+    expect(isPlayable('vet-escape')).toBe(hasView('vet-escape'));
   });
 });

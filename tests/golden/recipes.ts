@@ -386,5 +386,32 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'vet-escape-relaxed',
+    kind: 'minigame',
+    minigame: 'vet-escape',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it is caught in every section (the parrot twice and the
+    // receptionist once in the waiting room, a box in the storeroom, a bucket in the corridor), each
+    // section restarting on its own, and it still reaches the front door.
+    name: 'vet-escape-normal',
+    kind: 'minigame',
+    minigame: 'vet-escape',
+    difficulty: 'normal',
+    seed: 15,
+    skill: 'reasonable',
+  },
+  {
+    name: 'vet-escape-challenge',
+    kind: 'minigame',
+    minigame: 'vet-escape',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

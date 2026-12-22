@@ -13,6 +13,7 @@ import { mothBot } from './moth';
 import { plushShopBot } from './plush-shop';
 import { risingWaterBot } from './rising-water';
 import type { MinigameBot } from './types';
+import { vetEscapeBot } from './vet-escape';
 
 export * from './types';
 
@@ -34,6 +35,7 @@ export const BOTS: readonly MinigameBot<unknown>[] = [
   erase(mothBot),
   erase(cartRunBot),
   erase(hoistBot),
+  erase(vetEscapeBot),
 ];
 
 export function botFor(id: MinigameId): MinigameBot<unknown> | undefined {

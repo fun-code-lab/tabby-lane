@@ -11,6 +11,7 @@ import { library } from '../minigames/library';
 import { moth } from '../minigames/moth';
 import { plushShop } from '../minigames/plush-shop';
 import { risingWater } from '../minigames/rising-water';
+import { vetEscape } from '../minigames/vet-escape';
 import type { AnyMinigameDef, MinigameId } from './minigame';
 
 export interface Registry {
@@ -54,6 +55,7 @@ const MINIGAMES: readonly AnyMinigameDef[] = [
   moth,
   cartRun,
   hoist,
+  vetEscape,
 ];
 
 export const registry: Registry = createRegistry(MINIGAMES);
