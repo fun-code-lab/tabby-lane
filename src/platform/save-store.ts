@@ -1,5 +1,6 @@
 // The one save on the device (FR-27, SPEC §7.5), under `tabbylane.save`. A save that fails
 // validation is rejected whole, replaced by a new game and reported once (NFR-5).
+import { isDenItemId } from '../core/den/catalogue';
 import { isDifficulty } from '../core/balance/difficulty';
 import { isMinigameId } from '../core/framework/minigame';
 import { newSave, type BestResult, type SaveV1 } from '../core/progress/progress';
@@ -54,17 +55,26 @@ function parseIdList(v: unknown): string[] | undefined {
 /** A valid `SaveV1` from stored data, or `undefined` when anything is unknown or out of range. */
 export function parseSave(data: unknown): SaveV1 | undefined {
   if (!isRecord(data)) return undefined;
-  if (!hasExactKeys(data, ['results', 'cansSpent', 'den', 'endingSeen', 'lastPlace'])) {
+  // Saves from before the den (P5) have no `cansSpent` and no `den`: they load with an empty den.
+  const known = ['results', 'cansSpent', 'den', 'endingSeen', 'lastPlace'];
+  if (!Object.keys(data).every((k) => known.includes(k))) return undefined;
+  if (!['results', 'endingSeen', 'lastPlace'].every((k) => Object.hasOwn(data, k))) {
     return undefined;
   }
-  const { results, cansSpent, den, endingSeen, lastPlace } = data;
+  const { results, endingSeen, lastPlace } = data;
+  const cansSpent = Object.hasOwn(data, 'cansSpent') ? data.cansSpent : 0;
+  const den = Object.hasOwn(data, 'den') ? data.den : { owned: [], hidden: [] };
   if (!isRecord(results) || !isRecord(den)) return undefined;
   if (!isInt(cansSpent, 0, MAX_COUNT) || typeof endingSeen !== 'boolean') return undefined;
   if (lastPlace !== null && !isPlaceId(lastPlace)) return undefined;
   if (!hasExactKeys(den, ['owned', 'hidden'])) return undefined;
-  const owned = parseIdList(den.owned);
-  const hidden = parseIdList(den.hidden);
-  if (owned === undefined || hidden === undefined) return undefined;
+  const ownedIds = parseIdList(den.owned);
+  const hiddenIds = parseIdList(den.hidden);
+  if (ownedIds === undefined || hiddenIds === undefined) return undefined;
+  // Well-formed ids of items this version does not know are dropped; no duplicates; only an
+  // owned item can be hidden.
+  const owned = ownedIds.filter((id, i) => isDenItemId(id) && ownedIds.indexOf(id) === i);
+  const hidden = hiddenIds.filter((id, i) => owned.includes(id) && hiddenIds.indexOf(id) === i);
 
   const save = newSave();
   for (const [id, byLevel] of Object.entries(results)) {

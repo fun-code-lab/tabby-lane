@@ -91,3 +91,29 @@ describe('save store', () => {
     expect(writeSave(storage, newSave())).toBe('unavailable');
   });
 });
+
+describe('den fields', () => {
+  it('den fields are validated', () => {
+    // An old save without den fields loads with an empty den.
+    const old = { results: {}, endingSeen: false, lastPlace: null };
+    const loaded = parseSave(old);
+    expect(loaded?.den).toEqual({ owned: [], hidden: [] });
+    expect(loaded?.cansSpent).toBe(0);
+    // Valid den: kept; unknown ids, duplicates and hidden-but-not-owned are dropped.
+    const den = { owned: ['lamp', 'lamp', 'rug', 'bowl'], hidden: ['bowl', 'bowl', 'plant'] };
+    expect(parseSave({ ...good(), den })?.den).toEqual({
+      owned: ['lamp', 'bowl'],
+      hidden: ['bowl'],
+    });
+    // Malformed den fields reject the whole save.
+    for (const bad of [
+      { ...good(), den: 'x' },
+      { ...good(), den: { owned: 'lamp', hidden: [] } },
+      { ...good(), den: { owned: [3], hidden: [] } },
+      { ...good(), den: { owned: ['lamp'] } },
+      { ...good(), cansSpent: '3' },
+    ]) {
+      expect(parseSave(bad)).toBeUndefined();
+    }
+  });
+});
