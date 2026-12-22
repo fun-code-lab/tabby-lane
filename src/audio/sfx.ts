@@ -11,6 +11,7 @@ import type { KittensEvent } from '../core/minigames/kittens';
 import type { CushionStackEvent } from '../core/minigames/cushion-stack';
 import type { KneadingEvent } from '../core/minigames/kneading';
 import type { LibraryEvent } from '../core/minigames/library';
+import type { MothEvent } from '../core/minigames/moth';
 import type { PlushShopEvent } from '../core/minigames/plush-shop';
 import type { RisingWaterEvent } from '../core/minigames/rising-water';
 import type { StreetEvent } from '../core/street/street';
@@ -586,6 +587,45 @@ export const SOUNDS = {
     pitchJumpTime: 0.03,
     repeatTime: 0.07,
   }),
+  // Moth and Lamp: a moth coming in, a catch, a leaf drifting, a chain ending, the target reached.
+  mothWing: zz({
+    volume: 0.12,
+    frequency: 1400,
+    sustain: 0.03,
+    release: 0.05,
+    shape: 0,
+    slide: 2,
+    repeatTime: 0.03,
+  }),
+  snatch: zz({
+    volume: 0.4,
+    frequency: 900,
+    sustain: 0.03,
+    release: 0.12,
+    shape: 0,
+    pitchJump: 450,
+    pitchJumpTime: 0.04,
+  }),
+  drift: zz({
+    volume: 0.08,
+    frequency: 380,
+    attack: 0.02,
+    sustain: 0.04,
+    release: 0.1,
+    shape: 4,
+    noise: 1,
+    filter: -1200,
+  }),
+  comboEnd: zz({ volume: 0.2, frequency: 520, release: 0.12, shape: 1, slide: -5 }),
+  goalChime: zz({
+    volume: 0.4,
+    frequency: 660,
+    sustain: 0.06,
+    release: 0.3,
+    shape: 0,
+    pitchJump: 330,
+    pitchJumpTime: 0.08,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -609,6 +649,7 @@ export type SoundedEventType =
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
   | LibraryEvent['type']
+  | MothEvent['type']
   | CushionStackEvent['type']
   | PlushShopEvent['type']
   | RisingWaterEvent['type']
@@ -721,6 +762,13 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   ownerFootsteps: 'footsteps',
   ownerKeys: 'keys',
   treatGrabbed: 'munch',
+  mothArrived: 'mothWing',
+  mothCaught: 'snatch',
+  leafFell: 'drift',
+  leafSwiped: 'rustle',
+  leafLanded: 'drift',
+  comboEnded: 'comboEnd',
+  goalReached: 'goalChime',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

@@ -36,6 +36,7 @@ press as a gesture, so with only a pad there is no sound until a key, click or t
 | Library door       | Quiet, Please      | hush     | Cross the bookcases to the radiator; every landing makes noise.    |
 | Toy shop window    | Strike a Pose      | freeze   | Freeze in the pose of the plush cats when the clerk looks.         |
 | Living-room window | Cushion Tower      | stack    | Push cushions, a basket and a stool into a stair to the treat.     |
+| Street lamp        | Moth and Lamp      | chase    | Jump from the street furniture to catch the moths round the lamp.  |
 
 More places open as you clear minigames. Measured clear rates per difficulty are in
 [`docs/difficulty.md`](docs/difficulty.md).

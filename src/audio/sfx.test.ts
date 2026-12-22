@@ -10,6 +10,7 @@ import { BAR_KINDS } from '../core/balance/kneading';
 import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
+import { MOTH_EVENT_TYPES } from '../core/minigames/moth';
 import { CUSHION_STACK_EVENT_TYPES } from '../core/minigames/cushion-stack';
 import { PLUSH_SHOP_EVENT_TYPES } from '../core/minigames/plush-shop';
 import { STREET_EVENT_TYPES } from '../core/street/street';
@@ -141,6 +142,18 @@ describe('sfx', () => {
     }
     // A push, a refused push and the footsteps and the keys at the door sound different.
     const names = ['pushed', 'pushRefused', 'ownerFootsteps', 'ownerKeys'].map((type) =>
+      soundFor({ type }),
+    );
+    expect(new Set(names).size).toBe(4);
+  });
+
+  it('every moth event has a sound; a catch, a leaf and the end of a chain sound apart', () => {
+    for (const type of MOTH_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    const names = ['mothCaught', 'leafSwiped', 'comboEnded', 'goalReached'].map((type) =>
       soundFor({ type }),
     );
     expect(new Set(names).size).toBe(4);

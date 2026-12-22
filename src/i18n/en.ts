@@ -111,7 +111,8 @@ export const en = {
     'Walk to the stockroom. When the humming stops, freeze in the pose shown: up sits, down lies, action raises a paw.',
   'minigame.cushion-stack.goal':
     'Push the cushions, the basket and the stool along the floor, and over the edges to stack a stair up to the treat. They cannot be pulled. Count the pushes, and be quick: the owner comes home.',
-  'minigame.moth.goal': 'Catch the moths round the lamp.',
+  'minigame.moth.goal':
+    'Jump from the bench, the bins and the postbox to touch the pale moths round the lamp. Catches less than 3 seconds apart make a chain. Falling leaves are not moths: touching one catches nothing.',
   'minigame.cart-run.goal': 'Ride the trolley down the ramp to the gate.',
   'minigame.hoist.goal': 'Climb the scaffolding to the top.',
   'minigame.vet-escape.goal': 'Sneak, jump and dash out of the vet clinic.',

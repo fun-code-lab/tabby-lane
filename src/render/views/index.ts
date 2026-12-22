@@ -10,6 +10,7 @@ import { createKitchenView } from './kitchen';
 import { createKittensView } from './kittens';
 import { createKneadingView } from './kneading';
 import { createLibraryView } from './library';
+import { createMothView } from './moth';
 import { createPlushShopView } from './plush-shop';
 import { createRisingWaterView } from './rising-water';
 
@@ -27,6 +28,7 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
   library: erase(createLibraryView),
   'plush-shop': erase(createPlushShopView),
   'cushion-stack': erase(createCushionStackView),
+  moth: erase(createMothView),
 };
 
 export function hasView(id: MinigameId): boolean {

@@ -10,6 +10,7 @@ import { HAZARD_CUES, KITCHEN_CUES } from '../src/render/views/kitchen';
 import { KITTENS_CUES } from '../src/render/views/kittens';
 import { BAR_CUES, KNEADING_CUES } from '../src/render/views/kneading';
 import { LIBRARY_CUES } from '../src/render/views/library';
+import { MOTH_CUES } from '../src/render/views/moth';
 import { PLUSH_SHOP_CUES } from '../src/render/views/plush-shop';
 import { RISING_WATER_CUES } from '../src/render/views/rising-water';
 
@@ -25,6 +26,7 @@ describe('audio and cues', () => {
       LIBRARY_CUES,
       PLUSH_SHOP_CUES,
       CUSHION_STACK_CUES,
+      MOTH_CUES,
       STREET_CUES,
     ]) {
       for (const [type, cue] of Object.entries(cues)) {
