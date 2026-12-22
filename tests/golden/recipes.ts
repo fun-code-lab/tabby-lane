@@ -254,5 +254,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'plush-shop-relaxed',
+    kind: 'minigame',
+    minigame: 'plush-shop',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where the clerk sees it walk once and in the wrong pose once
+    // and it still reaches the stockroom: covers both kinds of suspicion.
+    name: 'plush-shop-normal',
+    kind: 'minigame',
+    minigame: 'plush-shop',
+    difficulty: 'normal',
+    seed: 7,
+    skill: 'reasonable',
+  },
+  {
+    name: 'plush-shop-challenge',
+    kind: 'minigame',
+    minigame: 'plush-shop',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

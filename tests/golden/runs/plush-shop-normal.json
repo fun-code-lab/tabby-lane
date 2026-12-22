@@ -1,0 +1,36 @@
+{
+  "kind": "minigame",
+  "minigame": "plush-shop",
+  "difficulty": "normal",
+  "seed": 7,
+  "inputs": [
+    ["R", 150],
+    ["", 20],
+    ["D", 92],
+    ["R", 93],
+    ["", 55],
+    ["A", 76],
+    ["R", 93],
+    ["", 32],
+    ["D", 93],
+    ["R", 105],
+    ["", 26],
+    ["D", 90],
+    ["R", 93],
+    ["", 32],
+    ["D", 94],
+    ["R", 35]
+  ],
+  "hash": "48eabbedb6eb3c91",
+  "result": {
+    "cleared": true,
+    "cans": 0,
+    "cansTotal": 3,
+    "mastery": false,
+    "steps": 1179,
+    "score": 2,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 1
+  }
+}

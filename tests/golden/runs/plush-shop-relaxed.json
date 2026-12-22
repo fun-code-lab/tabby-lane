@@ -1,0 +1,29 @@
+{
+  "kind": "minigame",
+  "minigame": "plush-shop",
+  "difficulty": "relaxed",
+  "seed": 1,
+  "inputs": [
+    ["R", 177],
+    ["A", 24],
+    ["R", 171],
+    ["A", 24],
+    ["R", 13],
+    ["D", 100],
+    ["R", 130],
+    ["A", 24],
+    ["R", 82]
+  ],
+  "hash": "f4f3ae5eb69bd7d2",
+  "result": {
+    "cleared": true,
+    "cans": 3,
+    "cansTotal": 3,
+    "mastery": true,
+    "steps": 745,
+    "score": 0,
+    "status": "cleared",
+    "endReason": "goal",
+    "stars": 3
+  }
+}
