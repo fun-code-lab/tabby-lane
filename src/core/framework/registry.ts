@@ -3,6 +3,7 @@ import { boxTrip } from '../minigames/box-trip';
 import { capGolf } from '../minigames/cap-golf';
 import { cartRun } from '../minigames/cart-run';
 import { cushionStack } from '../minigames/cushion-stack';
+import { hoist } from '../minigames/hoist';
 import { kitchen } from '../minigames/kitchen';
 import { kittens } from '../minigames/kittens';
 import { kneading } from '../minigames/kneading';
@@ -52,6 +53,7 @@ const MINIGAMES: readonly AnyMinigameDef[] = [
   cushionStack,
   moth,
   cartRun,
+  hoist,
 ];
 
 export const registry: Registry = createRegistry(MINIGAMES);

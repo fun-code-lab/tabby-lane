@@ -105,31 +105,45 @@ export function movePlatforms(
   platforms.forEach((p, i) => {
     const path = paths[i];
     if (path === undefined) throw new Error(`platform ${i} has no path`);
-    const next = platformAt(path, t);
-    const dx = next.x - p.x;
-    const dy = next.y - p.y;
-    for (const body of bodies) {
-      if (carried.has(body)) continue;
-      const feet = body.y + body.h;
-      const riding = isRiding(body, p);
-      const caught =
-        !riding &&
-        dy < 0 &&
-        !body.grounded &&
-        body.vy >= 0 &&
-        body.dropY === null &&
-        feet >= next.y - CONTACT_EPS &&
-        feet <= p.y + CONTACT_EPS &&
-        overlapsX(body, next.x, p.w);
-      if (!riding && !caught) continue;
-      carried.add(body);
-      displaceBody(body, dx, next.y - feet, solids);
-      // Keep the feet exactly on the top while nothing stopped them (no drift over many steps).
-      if (Math.abs(body.y + body.h - next.y) <= 2 * CONTACT_EPS) body.y = next.y - body.h;
-    }
-    p.x = next.x;
-    p.y = next.y;
-    p.dx = dx;
-    p.dy = dy;
+    movePlatformTo(p, platformAt(path, t), bodies, solids, carried);
   });
+}
+
+/**
+ * Moves one platform to `next` (its new top-left corner) and carries bodies with it, as
+ * `movePlatforms` does for each of its platforms. For a platform that follows a schedule of its
+ * own (a hoist with stops). Bodies in `carried` are left alone; those it carries are added to it.
+ */
+export function movePlatformTo(
+  p: Platform,
+  next: Vec2,
+  bodies: readonly Body[],
+  solids: Solids,
+  carried: Set<Body> = new Set<Body>(),
+): void {
+  const dx = next.x - p.x;
+  const dy = next.y - p.y;
+  for (const body of bodies) {
+    if (carried.has(body)) continue;
+    const feet = body.y + body.h;
+    const riding = isRiding(body, p);
+    const caught =
+      !riding &&
+      dy < 0 &&
+      !body.grounded &&
+      body.vy >= 0 &&
+      body.dropY === null &&
+      feet >= next.y - CONTACT_EPS &&
+      feet <= p.y + CONTACT_EPS &&
+      overlapsX(body, next.x, p.w);
+    if (!riding && !caught) continue;
+    carried.add(body);
+    displaceBody(body, dx, next.y - feet, solids);
+    // Keep the feet exactly on the top while nothing stopped them (no drift over many steps).
+    if (Math.abs(body.y + body.h - next.y) <= 2 * CONTACT_EPS) body.y = next.y - body.h;
+  }
+  p.x = next.x;
+  p.y = next.y;
+  p.dx = dx;
+  p.dy = dy;
 }

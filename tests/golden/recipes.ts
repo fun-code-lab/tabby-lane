@@ -359,5 +359,32 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'hoist-relaxed',
+    kind: 'minigame',
+    minigame: 'hoist',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it misses the cage at deck 1 (and waits a cycle for it),
+    // stays on past deck 6 (and takes the ladder up from deck 5) and is hit twice, and still
+    // reaches the top: covers the missed stops, the ladders and the knock-back.
+    name: 'hoist-normal',
+    kind: 'minigame',
+    minigame: 'hoist',
+    difficulty: 'normal',
+    seed: 17,
+    skill: 'reasonable',
+  },
+  {
+    name: 'hoist-challenge',
+    kind: 'minigame',
+    minigame: 'hoist',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];
