@@ -37,6 +37,7 @@ press as a gesture, so with only a pad there is no sound until a key, click or t
 | Toy shop window    | Strike a Pose      | freeze   | Freeze in the pose of the plush cats when the clerk looks.         |
 | Living-room window | Cushion Tower      | stack    | Push cushions, a basket and a stool into a stair to the treat.     |
 | Street lamp        | Moth and Lamp      | chase    | Jump from the street furniture to catch the moths round the lamp.  |
+| Car park ramp      | Trolley Dash       | dash     | Ride the trolley down the ramp: hop, duck, brake for cars.         |
 
 More places open as you clear minigames. Measured clear rates per difficulty are in
 [`docs/difficulty.md`](docs/difficulty.md).

@@ -4,6 +4,7 @@ import type { MinigameId } from '../../core/framework/minigame';
 import { registry } from '../../core/framework/registry';
 import type { ViewFactory } from '../minigame-scene';
 import { createBoxTripView } from './box-trip';
+import { createCartRunView } from './cart-run';
 import { createCapGolfView } from './cap-golf';
 import { createCushionStackView } from './cushion-stack';
 import { createKitchenView } from './kitchen';
@@ -29,6 +30,7 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
   'plush-shop': erase(createPlushShopView),
   'cushion-stack': erase(createCushionStackView),
   moth: erase(createMothView),
+  'cart-run': erase(createCartRunView),
 };
 
 export function hasView(id: MinigameId): boolean {

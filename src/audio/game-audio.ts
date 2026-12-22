@@ -10,6 +10,7 @@ import { createAudioOutput, type AudioOutput } from './output';
 import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
 import { climb } from './songs/climb';
+import { dash } from './songs/dash';
 import { herding } from './songs/herding';
 import { kneadingTrack, type Track } from './songs/kneading';
 import { nightChase } from './songs/night-chase';
@@ -32,6 +33,7 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   hush: quiet,
   stack: puzzle,
   chase: nightChase,
+  dash,
 };
 
 /** Above this tension the music slows down. */
@@ -103,6 +105,7 @@ export interface GameAudio {
       | 'climb'
       | 'quiet'
       | 'night-chase'
+      | 'dash'
       | 'shop'
       | null;
   };
@@ -216,7 +219,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
                               ? 'quiet'
                               : song === nightChase
                                 ? 'night-chase'
-                                : null,
+                                : song === dash
+                                  ? 'dash'
+                                  : null,
       };
     },
     dispose() {

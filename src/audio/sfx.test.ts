@@ -10,6 +10,7 @@ import { BAR_KINDS } from '../core/balance/kneading';
 import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
+import { CART_RUN_EVENT_TYPES } from '../core/minigames/cart-run';
 import { MOTH_EVENT_TYPES } from '../core/minigames/moth';
 import { CUSHION_STACK_EVENT_TYPES } from '../core/minigames/cushion-stack';
 import { PLUSH_SHOP_EVENT_TYPES } from '../core/minigames/plush-shop';
@@ -157,6 +158,18 @@ describe('sfx', () => {
       soundFor({ type }),
     );
     expect(new Set(names).size).toBe(4);
+  });
+
+  it('every trolley event has a sound; the beeper, a wobble and a tip sound apart', () => {
+    for (const type of CART_RUN_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    const names = ['carLights', 'carReversing', 'wobbled', 'tipped', 'splashed'].map((type) =>
+      soundFor({ type }),
+    );
+    expect(new Set(names).size).toBe(5);
   });
 
   it('the simulation hash is the same with sound on or off', () => {

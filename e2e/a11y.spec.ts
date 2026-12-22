@@ -192,6 +192,7 @@ const PLAYABLE_PLACES = [
   'toy-shop-window',
   'living-room-window',
   'street-lamp',
+  'car-park-ramp',
 ] as const;
 
 /** Opens the intro card and the results card of every playable minigame and audits both. */

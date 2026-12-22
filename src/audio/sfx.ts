@@ -5,6 +5,7 @@ import type { HazardKind } from '../core/balance/kitchen';
 import type { BarKind } from '../core/balance/kneading';
 import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framework/events';
 import type { BoxTripEvent } from '../core/minigames/box-trip';
+import type { CartRunEvent } from '../core/minigames/cart-run';
 import type { CapGolfEvent } from '../core/minigames/cap-golf';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
@@ -626,6 +627,48 @@ export const SOUNDS = {
     pitchJump: 330,
     pitchJumpTime: 0.08,
   }),
+  // Trolley Dash: a reversing car's beeper, its engine, a trolley rattling and tipping over.
+  beepBeep: zz({
+    volume: 0.35,
+    frequency: 1050,
+    sustain: 0.05,
+    release: 0.04,
+    shape: 0,
+    repeatTime: 0.1,
+  }),
+  engineBack: zz({
+    volume: 0.3,
+    frequency: 70,
+    attack: 0.04,
+    sustain: 0.2,
+    release: 0.2,
+    shape: 2,
+    slide: 2,
+    modulation: 14,
+    noise: 0.2,
+  }),
+  rattle: zz({
+    volume: 0.5,
+    frequency: 260,
+    sustain: 0.06,
+    release: 0.18,
+    shape: 4,
+    noise: 1.2,
+    slide: -4,
+    filter: 900,
+    repeatTime: 0.05,
+  }),
+  tipOver: zz({
+    volume: 0.6,
+    frequency: 150,
+    sustain: 0.12,
+    release: 0.45,
+    shape: 4,
+    noise: 1.6,
+    slide: -6,
+    filter: 600,
+    repeatTime: 0.09,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -644,6 +687,7 @@ export type SoundName = keyof typeof SOUNDS;
 /** Event types with a single sound; how an attempt ended picks its own (`soundFor`). */
 export type SoundedEventType =
   | BoxTripEvent['type']
+  | CartRunEvent['type']
   | CapGolfEvent['type']
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
@@ -769,6 +813,14 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   leafLanded: 'drift',
   comboEnded: 'comboEnd',
   goalReached: 'goalChime',
+  carLights: 'beepBeep',
+  carReversing: 'engineBack',
+  carReturning: 'engineBack',
+  carParked: 'settle',
+  splashed: 'splash',
+  wobbled: 'rattle',
+  tipped: 'tipOver',
+  gateReached: 'goalChime',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

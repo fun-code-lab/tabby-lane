@@ -113,7 +113,8 @@ export const es: Readonly<Record<MessageKey, string>> = {
     'Empuja los cojines, la cesta y el taburete por el suelo y por los bordes para apilar una escalera hasta el premio. No se pueden tirar hacia ti. Cuenta los empujones y date prisa: el dueño vuelve a casa.',
   'minigame.moth.goal':
     'Salta desde el banco, los contenedores y el buzón para tocar las polillas pálidas que rodean la farola. Dos capturas con menos de 3 segundos de diferencia forman una cadena. Las hojas que caen no son polillas: tocarlas no captura nada.',
-  'minigame.cart-run.goal': 'Baja la rampa en el carrito hasta la puerta.',
+  'minigame.cart-run.goal':
+    'Baja la rampa en el carrito hasta la puerta. Derecha empuja e izquierda frena; salta conos, bordillos y charcos; abajo te agacha bajo las barras. Cuando se enciendan las luces de un coche, frena: va a salir marcha atrás. Tres bandazos vuelcan el carrito.',
   'minigame.hoist.goal': 'Trepa por el andamio hasta arriba.',
   'minigame.vet-escape.goal': 'Escápate de la clínica con sigilo, saltos y una carrera final.',
 

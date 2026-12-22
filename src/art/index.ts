@@ -3,6 +3,7 @@
 import type { ArtRegistry } from './format';
 import { catIdle } from './rigs/cat-idle';
 import { laundryRig } from './rigs/laundry';
+import { carParkSprites } from './sprites/car-park';
 import { breathingRig } from './rigs/breathing';
 import { bedroomSprites } from './sprites/bedroom';
 import { poseSheets } from './sprites/cat-pose';
@@ -22,6 +23,7 @@ import { streetSprites } from './sprites/street';
 import { bedroomMap, bedroomTiles } from './tiles/bedroom';
 import { courtyardMap, courtyardTiles } from './tiles/courtyard';
 import { hallwayMaps, hallwayTiles } from './tiles/hallway';
+import { carParkMap, carParkTiles } from './tiles/car-park';
 import { kitchenMap, kitchenTiles } from './tiles/kitchen';
 import { libraryMap, libraryTiles } from './tiles/library';
 import { livingRoomMaps, livingRoomTiles } from './tiles/living-room';
@@ -57,6 +59,7 @@ export const artRegistry: ArtRegistry = {
     ...plushShopSprites,
     ...cushionStackSprites,
     ...mothSprites,
+    ...carParkSprites,
   ],
   tilesets: [
     lobbyTiles,
@@ -70,6 +73,7 @@ export const artRegistry: ArtRegistry = {
     shopTiles,
     livingRoomTiles,
     nightLampTiles,
+    carParkTiles,
   ],
   tilemaps: [
     lobbyMap,
@@ -83,6 +87,7 @@ export const artRegistry: ArtRegistry = {
     shopMap,
     ...livingRoomMaps,
     nightLampMap,
+    carParkMap,
   ],
   rigs: [catIdle, laundryRig, breathingRig],
 };
