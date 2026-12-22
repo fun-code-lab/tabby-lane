@@ -1,6 +1,7 @@
 // Every playable minigame (SPEC §6.3). Adding one is one line in `MINIGAMES`.
 import { boxTrip } from '../minigames/box-trip';
 import { capGolf } from '../minigames/cap-golf';
+import { cushionStack } from '../minigames/cushion-stack';
 import { kitchen } from '../minigames/kitchen';
 import { kittens } from '../minigames/kittens';
 import { kneading } from '../minigames/kneading';
@@ -46,6 +47,7 @@ const MINIGAMES: readonly AnyMinigameDef[] = [
   risingWater,
   library,
   plushShop,
+  cushionStack,
 ];
 
 export const registry: Registry = createRegistry(MINIGAMES);

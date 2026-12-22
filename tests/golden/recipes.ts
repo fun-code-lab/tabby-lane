@@ -280,5 +280,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'cushion-stack-relaxed',
+    kind: 'minigame',
+    minigame: 'cushion-stack',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it pushes two cells off the plan and still builds the
+    // tower: covers pushes past par (no mastery) and a recovered mistake.
+    name: 'cushion-stack-normal',
+    kind: 'minigame',
+    minigame: 'cushion-stack',
+    difficulty: 'normal',
+    seed: 35,
+    skill: 'reasonable',
+  },
+  {
+    name: 'cushion-stack-challenge',
+    kind: 'minigame',
+    minigame: 'cushion-stack',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];
