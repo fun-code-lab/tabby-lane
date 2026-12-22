@@ -24,15 +24,21 @@ function reused(run: GoldenRun): Playback {
 }
 
 /**
- * The test plays every golden run three times with a hash per step, so it grows with each minigame
- * added: about 2 s alone with two minigames, past Vitest's 5 s default when the whole suite runs
- * in parallel (DECISIONS #45).
+ * Each test plays one golden run three times with a hash per step: well under a second alone, a few
+ * times that when the whole suite runs in parallel, past Vitest's 5 s default (DECISIONS #45). One
+ * test per run, so the time a test takes no longer grows with each minigame added (DECISIONS #70).
  */
 const REPLAY_TIMEOUT_MS = 30_000;
 
 describe('determinism', () => {
-  it('two runs with the same inputs match step by step', { timeout: REPLAY_TIMEOUT_MS }, () => {
-    for (const { name, run } of loadGoldenRuns()) {
+  const runs = loadGoldenRuns();
+
+  it('has golden runs to replay', () => {
+    expect(runs.length).toBeGreaterThan(0);
+  });
+
+  describe.each(runs)('$name', ({ name, run }) => {
+    it('two runs with the same inputs match step by step', { timeout: REPLAY_TIMEOUT_MS }, () => {
       const first = playbackOf(run);
       const second = reused(run);
       const other = playbackOf({ ...run, seed: run.seed + 1 });
@@ -49,6 +55,6 @@ describe('determinism', () => {
       });
       expect(second.result(), name).toEqual(first.result());
       expect(other.hash(), `${name}: another seed`).not.toBe(first.hash());
-    }
+    });
   });
 });
