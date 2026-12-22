@@ -333,5 +333,31 @@ export const RECIPES: readonly Recipe[] = [
     seed: 1,
     skill: 'perfect',
   },
+  {
+    name: 'cart-run-relaxed',
+    kind: 'minigame',
+    minigame: 'cart-run',
+    difficulty: 'relaxed',
+    seed: 1,
+    skill: 'perfect',
+  },
+  {
+    // The reasonable bot, on a seed where it brakes for a car too late and rolls into a cone,
+    // wobbling twice, and still reaches the gate: covers the cars, wobbles and the loss of speed.
+    name: 'cart-run-normal',
+    kind: 'minigame',
+    minigame: 'cart-run',
+    difficulty: 'normal',
+    seed: 14,
+    skill: 'reasonable',
+  },
+  {
+    name: 'cart-run-challenge',
+    kind: 'minigame',
+    minigame: 'cart-run',
+    difficulty: 'challenge',
+    seed: 1,
+    skill: 'perfect',
+  },
   { name: 'street', kind: 'street', seed: 1, script: STREET_WALK },
 ];

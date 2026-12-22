@@ -100,6 +100,47 @@ export const CLIMB: ClimbTuning = {
   regrabSteps: 10,
 };
 
+/**
+ * Hop of a vehicle with the cat in it (FR-20): apex ≈ 34 px, ≈ 26 steps in the air from the ground
+ * back to the ground; a one-step tap rises ≈ 9 px. Gravity and the fall cap are the cat's.
+ */
+const RIDE_JUMP: JumpTuning = { speed: 5, cutSpeed: 2 };
+
+/**
+ * `ride` (SPEC §6.4, FR-20): on a vehicle. Input changes the vehicle, not the cat: the cat never
+ * walks (left and right speed the vehicle up or slow it down, `RIDE`), jump hops the vehicle with
+ * the cat in it and down ducks the cat into it.
+ */
+export const RIDE_MOVE: MoveTuning = {
+  walkSpeed: 0,
+  accel: 0,
+  airAccel: 0,
+  brake: 0,
+  airBrake: 0,
+  jump: RIDE_JUMP,
+};
+
+export interface RideTuning {
+  /** Speed gained per step while pushing (right), lost per step while braking (left). */
+  readonly push: number;
+  readonly brake: number;
+  /** Speed gained or lost per step towards the cruising speed without input (rolling downhill). */
+  readonly roll: number;
+  /** The cat's feet sit this many px below the top of the vehicle's box (inside its basket). */
+  readonly seat: number;
+}
+
+/** The speeds a ridden vehicle keeps to (px/step); each minigame that rides has its own. */
+export interface SpeedBand {
+  readonly min: number;
+  /** Where it rolls to without input. */
+  readonly cruise: number;
+  readonly max: number;
+}
+
+/** On the ground only: in the air the wheels are off the ground and the speed holds. */
+export const RIDE: RideTuning = { push: 0.05, brake: 0.08, roll: 0.02, seat: 6 };
+
 /** `sneak`: crouched; half the walking speed; it must stand up to jump. */
 export const SNEAK_MOVE: MoveTuning = {
   walkSpeed: PLATFORM_MOVE.walkSpeed / 2,

@@ -11,11 +11,22 @@ import {
   COYOTE_STEPS,
   JUMP_BUFFER_STEPS,
   PLATFORM_MOVE,
+  RIDE,
 } from '../balance/cat';
 import { NO_INPUT } from '../game-input';
 import type { GameInput } from '../game-input';
-import type { Cat, Climbable, ClimberEvent } from './controller';
-import { catFeetX, catFeetY, createCat, grabbable, stepCat, stepClimber } from './controller';
+import type { Cat, Climbable, ClimberEvent, Vehicle } from './controller';
+import {
+  catFeetX,
+  catFeetY,
+  createCat,
+  createRider,
+  createVehicle,
+  grabbable,
+  stepCat,
+  stepClimber,
+  stepRider,
+} from './controller';
 
 const FLOOR = 200;
 const input = (held: Partial<GameInput>): GameInput => ({ ...NO_INPUT, ...held });
@@ -311,3 +322,95 @@ function runClimb(
 ): ClimberEvent[][] {
   return Array.from({ length: steps }, () => stepClimber(cat, held, solids, climbables));
 }
+
+describe('ride mode', () => {
+  const BAND = { min: 1.5, cruise: 2, max: 3 };
+  const SIZE = { w: 24, h: 18 };
+  const road = world().floor(FLOOR, -100, 4000).build();
+  const ride = (speed = BAND.cruise): { cat: Cat; vehicle: Vehicle } => {
+    const vehicle = createVehicle(100, FLOOR, SIZE, road, speed);
+    return { cat: createRider(vehicle), vehicle };
+  };
+  /** The cat sits centred in the vehicle, feet `RIDE.seat` below its top. */
+  const seated = (cat: Cat, vehicle: Vehicle): void => {
+    expect(catFeetX(cat)).toBeCloseTo(vehicle.body.x + vehicle.body.w / 2, 9);
+    expect(catFeetY(cat)).toBeCloseTo(vehicle.body.y + RIDE.seat, 9);
+  };
+
+  it('input changes the vehicle, not the cat: speed within the band, hops and ducks', () => {
+    // Without input it rolls to the cruising speed; right pushes up to the top of the band and
+    // left brakes down to its bottom, at the `RIDE` rates; the cat never walks.
+    const slow = ride(BAND.min);
+    stepRider(slow.cat, slow.vehicle, BAND, NO_INPUT, road);
+    expect(slow.vehicle.speed).toBeCloseTo(BAND.min + RIDE.roll, 9);
+    for (let i = 0; i < 200; i++) stepRider(slow.cat, slow.vehicle, BAND, NO_INPUT, road);
+    expect(slow.vehicle.speed).toBe(BAND.cruise);
+    const { cat, vehicle } = ride();
+    stepRider(cat, vehicle, BAND, RIGHT, road);
+    expect(vehicle.speed).toBeCloseTo(BAND.cruise + RIDE.push, 9);
+    for (let i = 0; i < 200; i++) stepRider(cat, vehicle, BAND, RIGHT, road);
+    expect(vehicle.speed).toBe(BAND.max);
+    const x = vehicle.body.x;
+    stepRider(cat, vehicle, BAND, input({ left: true }), road);
+    expect(vehicle.speed).toBeCloseTo(BAND.max - RIDE.brake, 9);
+    expect(vehicle.body.x - x).toBeCloseTo(vehicle.speed, 9);
+    for (let i = 0; i < 200; i++) stepRider(cat, vehicle, BAND, input({ left: true }), road);
+    expect(vehicle.speed).toBe(BAND.min);
+    expect(cat.mode).toBe('ride');
+    expect(cat.facing).toBe(1);
+    expect(cat.anim).toBe('ride');
+    seated(cat, vehicle);
+
+    // Jump hops the vehicle with the cat in it; the speed holds in the air.
+    const hop = ride();
+    const events = stepRider(hop.cat, hop.vehicle, BAND, JUMP, road);
+    expect(events.map((e) => e.type)).toEqual(['jumped']);
+    let top = FLOOR;
+    let landed = 0;
+    for (let i = 0; i < 60; i++) {
+      const e = stepRider(hop.cat, hop.vehicle, BAND, input({ up: true, right: true }), road);
+      seated(hop.cat, hop.vehicle);
+      if (!hop.vehicle.body.grounded) expect(hop.vehicle.speed).toBe(BAND.cruise);
+      top = Math.min(top, hop.vehicle.body.y + hop.vehicle.body.h);
+      landed += e.filter((ev) => ev.type === 'landed').length;
+    }
+    expect(landed).toBe(1);
+    const fullRise = FLOOR - top;
+    expect(fullRise).toBeGreaterThan(30);
+    // Letting go of jump early cuts the hop.
+    const tap = ride();
+    stepRider(tap.cat, tap.vehicle, BAND, JUMP, road);
+    let tapTop = FLOOR;
+    for (let i = 0; i < 40; i++) {
+      stepRider(tap.cat, tap.vehicle, BAND, NO_INPUT, road);
+      tapTop = Math.min(tapTop, tap.vehicle.body.y + tap.vehicle.body.h);
+    }
+    expect(FLOOR - tapTop).toBeLessThan(fullRise / 2);
+
+    // Down ducks the cat into the vehicle (a lower box, the same seat), in the air too; a ducked
+    // cat lets go of the handle and cannot hop: the press waits (buffered) until it sits up.
+    const duck = ride();
+    const ducked = stepRider(duck.cat, duck.vehicle, BAND, input({ down: true }), road);
+    expect(ducked.map((e) => e.type)).toEqual(['crouched']);
+    expect(duck.cat.body.h).toBe(CAT_CROUCH_HEIGHT);
+    expect(duck.cat.anim).toBe('crouch');
+    expect(duck.cat.mode).toBe('ride');
+    seated(duck.cat, duck.vehicle);
+    stepRider(duck.cat, duck.vehicle, BAND, input({ down: true, right: true }), road);
+    expect(duck.vehicle.speed).toBe(BAND.cruise);
+    stepRider(
+      duck.cat,
+      duck.vehicle,
+      BAND,
+      input({ down: true, up: true, jumpPressed: true }),
+      road,
+    );
+    expect(duck.vehicle.body.grounded).toBe(true);
+    const up = stepRider(duck.cat, duck.vehicle, BAND, input({ up: true }), road);
+    expect(up.map((e) => e.type)).toEqual(['jumped']);
+    expect(duck.cat.body.h).toBe(CAT_HEIGHT);
+    stepRider(duck.cat, duck.vehicle, BAND, input({ up: true, down: true }), road);
+    expect(duck.cat.crouched).toBe(true);
+    expect(duck.vehicle.body.grounded).toBe(false);
+  });
+});

@@ -17,7 +17,10 @@ import {
   COYOTE_STEPS,
   JUMP_BUFFER_STEPS,
   LAND_STEPS,
+  RIDE,
+  RIDE_MOVE,
 } from '../balance/cat';
+import type { SpeedBand } from '../balance/cat';
 import type { GameInput } from '../game-input';
 import type { Rect } from '../math/rect';
 import type { Body } from '../physics/body';
@@ -34,7 +37,8 @@ export type Facing = 1 | -1;
  * What the renderer shows (the cat sheet has an animation of each name; `climb`, on a pipe or a
  * ladder, comes with the minigame that climbs).
  */
-export type CatAnim = 'idle' | 'walk' | 'sneak' | 'jumpUp' | 'fall' | 'land' | 'crouch' | 'climb';
+export type CatAnim =
+  'idle' | 'walk' | 'sneak' | 'jumpUp' | 'fall' | 'land' | 'crouch' | 'climb' | 'ride';
 
 /** Events carry the cat's feet: the centre of the bottom edge of its hitbox. */
 export type CatEvent =
@@ -359,5 +363,159 @@ export function stepClimber(
     return events;
   }
   events.push(...stepClinging(cat, held, input, solids, justGrabbed));
+  return events;
+}
+
+// ---------------------------------------------------------------------------------------------
+// `ride` mode (SPEC §6.4, FR-20): the cat rides a vehicle that rolls towards +x. Input changes the
+// vehicle, not the cat: right pushes it faster and left brakes it, within a speed band, and with
+// neither it rolls towards its cruising speed (all on the ground only); jump hops the vehicle with
+// the cat in it, with the same coyote time, jump buffer and cut as a jump; down ducks the cat into
+// the vehicle, in the air too. A ducked cat has let go of the handle (left and right do nothing)
+// and cannot hop: a jump press stays buffered until it sits up.
+
+export type { SpeedBand } from '../balance/cat';
+
+export interface Vehicle {
+  /** The vehicle's own box, moved by the platform physics. */
+  readonly body: Body;
+  /** Forward speed in px/step. */
+  speed: number;
+}
+
+/** A vehicle whose bottom edge is centred at `x`, `y`, rolling at `speed`; contacts probed. */
+export function createVehicle(
+  x: number,
+  y: number,
+  size: { readonly w: number; readonly h: number },
+  solids: Solids,
+  speed: number,
+): Vehicle {
+  const body = createBody(x - size.w / 2, y - size.h, size.w, size.h);
+  moveBody(body, solids);
+  return { body, speed };
+}
+
+/** Puts the cat in its seat: centred on the vehicle, feet `RIDE.seat` below its top. */
+export function seatRider(cat: Cat, vehicle: Vehicle): void {
+  const { body } = cat;
+  const v = vehicle.body;
+  body.x = v.x + v.w / 2 - body.w / 2;
+  body.y = v.y + RIDE.seat - body.h;
+  body.vx = v.vx;
+  body.vy = v.vy;
+  body.grounded = v.grounded;
+  body.ground = v.ground;
+  body.airTop = v.airTop + RIDE.seat - v.h;
+}
+
+/** A cat sitting in `vehicle`, in `ride` mode, facing the way it rolls. */
+export function createRider(vehicle: Vehicle): Cat {
+  const v = vehicle.body;
+  const cat: Cat = {
+    body: createBody(
+      v.x + v.w / 2 - CAT_WIDTH / 2,
+      v.y + RIDE.seat - CAT_HEIGHT,
+      CAT_WIDTH,
+      CAT_HEIGHT,
+    ),
+    baseMode: 'ride',
+    mode: 'ride',
+    facing: 1,
+    crouched: false,
+    anim: 'ride',
+    airSteps: 0,
+    canCoyote: false,
+    jumpAge: null,
+    rising: false,
+    landSteps: 0,
+  };
+  seatRider(cat, vehicle);
+  return cat;
+}
+
+/**
+ * Advances a riding cat and its vehicle by one step (`ride` mode). Mutates both and returns what
+ * happened; landings are the vehicle's (its feet), the other events carry the cat's feet.
+ */
+export function stepRider(
+  cat: Cat,
+  vehicle: Vehicle,
+  band: SpeedBand,
+  input: GameInput,
+  solids: Solids,
+): CatEvent[] {
+  const events: CatEvent[] = [];
+  const v = vehicle.body;
+  cat.mode = 'ride';
+
+  if (input.jumpPressed) cat.jumpAge = 0;
+  else if (cat.jumpAge !== null)
+    cat.jumpAge = cat.jumpAge < JUMP_BUFFER_STEPS ? cat.jumpAge + 1 : null;
+  if (v.grounded) {
+    cat.airSteps = 0;
+    cat.canCoyote = true;
+  } else {
+    cat.airSteps++;
+  }
+
+  // Duck into the vehicle, or sit up again (the seat keeps the cat's feet where they are).
+  if (input.down && !cat.crouched) {
+    setHeight(cat.body, CAT_CROUCH_HEIGHT);
+    cat.crouched = true;
+    events.push({ type: 'crouched', x: catFeetX(cat), y: catFeetY(cat) });
+  } else if (!input.down && cat.crouched) {
+    setHeight(cat.body, CAT_HEIGHT);
+    cat.crouched = false;
+  }
+
+  // Speed: push, brake or roll, on the ground only.
+  if (v.grounded) {
+    const dir = cat.crouched ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const target = dir > 0 ? band.max : dir < 0 ? band.min : band.cruise;
+    const rate = dir > 0 ? RIDE.push : dir < 0 ? RIDE.brake : RIDE.roll;
+    const next = approach(vehicle.speed, target, rate);
+    vehicle.speed = Math.max(band.min, Math.min(band.max, next));
+  }
+
+  // Hop, with coyote time and the jump buffer; never while ducked.
+  const hop = RIDE_MOVE.jump;
+  let hopped = false;
+  if (
+    hop !== null &&
+    cat.jumpAge !== null &&
+    !cat.crouched &&
+    (v.grounded || (cat.canCoyote && cat.airSteps <= COYOTE_STEPS))
+  ) {
+    v.vy = -hop.speed;
+    cat.jumpAge = null;
+    cat.canCoyote = false;
+    cat.rising = true;
+    cat.landSteps = 0;
+    hopped = true;
+    events.push({ type: 'jumped', x: catFeetX(cat), y: catFeetY(cat) });
+  }
+  if (cat.rising && v.vy >= 0) cat.rising = false;
+  if (cat.rising && !input.up) {
+    v.vy = Math.max(v.vy, -(hop?.cutSpeed ?? 0));
+    cat.rising = false;
+  }
+  if (!hopped) v.vy = Math.min(CAT_MAX_FALL, v.vy + CAT_GRAVITY);
+
+  v.vx = vehicle.speed;
+  const landing = moveBody(v, solids);
+  if (!v.grounded || v.vy < 0) cat.landSteps = 0;
+  else if (cat.landSteps > 0) cat.landSteps--;
+  if (landing) {
+    cat.rising = false;
+    cat.landSteps = LAND_STEPS;
+    events.push(landing);
+  }
+  seatRider(cat, vehicle);
+
+  if (input.actionPressed) {
+    events.push({ type: 'action', x: catFeetX(cat), y: catFeetY(cat), facing: cat.facing });
+  }
+  cat.anim = !v.grounded ? (v.vy < 0 ? 'jumpUp' : 'fall') : cat.crouched ? 'crouch' : 'ride';
   return events;
 }
