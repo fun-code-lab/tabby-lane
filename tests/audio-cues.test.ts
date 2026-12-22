@@ -7,6 +7,7 @@ import { BOX_TRIP_CUES, cueFor } from '../src/render/views/box-trip';
 import { CAP_GOLF_CUES } from '../src/render/views/cap-golf';
 import { CUSHION_STACK_CUES } from '../src/render/views/cushion-stack';
 import { HAZARD_CUES, KITCHEN_CUES } from '../src/render/views/kitchen';
+import { HOIST_CUES } from '../src/render/views/hoist';
 import { KITTENS_CUES } from '../src/render/views/kittens';
 import { BAR_CUES, KNEADING_CUES } from '../src/render/views/kneading';
 import { LIBRARY_CUES } from '../src/render/views/library';
@@ -29,6 +30,7 @@ describe('audio and cues', () => {
       CUSHION_STACK_CUES,
       MOTH_CUES,
       CART_RUN_CUES,
+      HOIST_CUES,
       STREET_CUES,
     ]) {
       for (const [type, cue] of Object.entries(cues)) {

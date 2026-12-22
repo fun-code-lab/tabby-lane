@@ -115,7 +115,8 @@ export const es: Readonly<Record<MessageKey, string>> = {
     'Salta desde el banco, los contenedores y el buzón para tocar las polillas pálidas que rodean la farola. Dos capturas con menos de 3 segundos de diferencia forman una cadena. Las hojas que caen no son polillas: tocarlas no captura nada.',
   'minigame.cart-run.goal':
     'Baja la rampa en el carrito hasta la puerta. Derecha empuja e izquierda frena; salta conos, bordillos y charcos; abajo te agacha bajo las barras. Cuando se enciendan las luces de un coche, frena: va a salir marcha atrás. Tres bandazos vuelcan el carrito.',
-  'minigame.hoist.goal': 'Trepa por el andamio hasta arriba.',
+  'minigame.hoist.goal':
+    'Trepa por el andamio hasta la bandera, por las escaleras o en el montacargas: la luz que parpadea es su próxima parada. Agáchate bajo los tablones y huye de la sombra que crece en una plataforma: ahí cae un cubo. Cada golpe cuesta 2 segundos.',
   'minigame.vet-escape.goal': 'Escápate de la clínica con sigilo, saltos y una carrera final.',
 
   'intro.inputs': 'Usas',

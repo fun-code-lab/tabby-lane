@@ -919,6 +919,64 @@ function clerkSheet(): SpriteSheet {
 
 export const clerk: SpriteSheet = clerkSheet();
 
+// --- The builder of The Hoist -------------------------------------------------------------
+
+/**
+ * Builder: a yellow hard hat with a ridge and a brim, a mustard work jacket and dark trousers. He
+ * stands at the foot of the site watching the climb (`idle`), looks up at it with his head back
+ * (`look`) and throws both arms up when the cat reaches the top (`cheer`).
+ */
+const HARD_HAT = paint(15, 6, [
+  [4, 0, 6, 1, 'f'],
+  [2, 1, 10, 1, 'v'],
+  [1, 2, 12, 2, 'v'],
+  [11, 1, 1, 3, 'f'],
+  [6, 1, 2, 3, 'u'],
+  [0, 4, 15, 2, 'f'],
+]);
+
+const BUILDER: HumanVariant = {
+  id: 'builder',
+  // Deep skin, a mustard jacket, dusk-blue trousers.
+  swap: { ...DEEP, '3': 'm', e: 'f', k: 'n', h: 'p', p: 'o' },
+  overlays: [{ name: 'hardhat', attach: 'head', part: HARD_HAT, place: everywhere(-1, -3) }],
+};
+
+const BUILDER_POSES: Readonly<Record<string, readonly Pose[]>> = {
+  idle: [
+    { stance: 'side', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'side', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // Face to the camera: looking up at the scaffold.
+  look: [
+    { stance: 'front', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'front', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  cheer: [
+    { stance: 'side', sink: 0, head: [0, 0], open: true, near: 'up', far: 'up', ...STAND },
+    { stance: 'side', sink: 1, head: [0, 0], open: true, near: 'up', far: 'up', ...STAND },
+  ],
+};
+
+function builderSheet(): SpriteSheet {
+  const animations: Record<string, Animation> = {};
+  for (const [name, poses] of Object.entries(BUILDER_POSES)) {
+    const frames = poses.map((pose, index) =>
+      placeOverlays(BUILDER, name, index, { ...drawPose(pose), mirrored: false }),
+    );
+    animations[name] = anim(name === 'cheer' ? 5 : 2, true, frames);
+  }
+  return {
+    id: 'builder',
+    frameW: HUMAN_WIDTH,
+    frameH: HUMAN_HEIGHT,
+    anchor: HUMAN_ANCHOR,
+    animations,
+  };
+}
+
+export const builder: SpriteSheet = builderSheet();
+
 // --- The sleeper of Biscuit Making -------------------------------------------------------------
 
 export const SLEEPER_WIDTH = HUMAN_HEIGHT;
@@ -995,7 +1053,7 @@ export const concierge: SpriteSheet = variantSheet(CONCIERGE);
 export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);
 export const courier: SpriteSheet = variantSheet(COURIER);
 
-/** The base human, the three watchers of the lobby, the cook, the librarian and the clerk. */
+/** The base human, the three watchers of the lobby, the cook, the librarian, the clerk and the builder. */
 export const humanSheets: readonly SpriteSheet[] = [
   human,
   concierge,
@@ -1004,4 +1062,5 @@ export const humanSheets: readonly SpriteSheet[] = [
   cook,
   librarian,
   clerk,
+  builder,
 ];

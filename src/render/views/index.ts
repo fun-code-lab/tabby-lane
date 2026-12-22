@@ -7,6 +7,7 @@ import { createBoxTripView } from './box-trip';
 import { createCartRunView } from './cart-run';
 import { createCapGolfView } from './cap-golf';
 import { createCushionStackView } from './cushion-stack';
+import { createHoistView } from './hoist';
 import { createKitchenView } from './kitchen';
 import { createKittensView } from './kittens';
 import { createKneadingView } from './kneading';
@@ -31,6 +32,7 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
   'cushion-stack': erase(createCushionStackView),
   moth: erase(createMothView),
   'cart-run': erase(createCartRunView),
+  hoist: erase(createHoistView),
 };
 
 export function hasView(id: MinigameId): boolean {

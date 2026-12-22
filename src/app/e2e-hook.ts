@@ -25,6 +25,8 @@ import type { LibraryState } from '../core/minigames/library';
 import { layoutOf } from '../core/minigames/cushion-stack';
 import type { CushionStackState } from '../core/minigames/cushion-stack';
 import type { CartRunState } from '../core/minigames/cart-run';
+import { floorOf } from '../core/minigames/hoist';
+import type { HoistState } from '../core/minigames/hoist';
 import type { MothState } from '../core/minigames/moth';
 import type { PlushShopState } from '../core/minigames/plush-shop';
 import type { RisingWaterState } from '../core/minigames/rising-water';
@@ -197,6 +199,25 @@ export interface HookState {
     gateX: number;
     /** Each car's stage and how far out of its bay it is. */
     cars: { x: number; phase: string; depth: number }[];
+    steps: number;
+  } | null;
+  /** The same for a running `hoist`. */
+  hoist: {
+    catX: number;
+    catY: number;
+    /** The floor the cat's feet are on or just above (0 the ground … 8 the top deck). */
+    floor: number;
+    phase: string;
+    riding: boolean;
+    hits: number;
+    stun: number;
+    cans: number;
+    /** The cage: its floor line, whether it runs and which floor it stands at or heads for. */
+    cageY: number;
+    cageMotion: string;
+    cageFloor: number;
+    /** Each bucket's stage. */
+    buckets: string[];
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -392,6 +413,24 @@ function cartRunDetail(s: CartRunState): NonNullable<HookState['cartRun']> {
   };
 }
 
+function hoistDetail(s: HoistState): NonNullable<HookState['hoist']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    floor: floorOf(s),
+    phase: s.phase,
+    riding: s.riding,
+    hits: s.hits,
+    stun: s.stun,
+    cans: s.cans.filter(Boolean).length,
+    cageY: s.cage.y,
+    cageMotion: s.hoist.motion,
+    cageFloor: s.hoist.floor,
+    buckets: s.buckets.map((b) => b.phase),
+    steps: s.steps,
+  };
+}
+
 function plushShopDetail(s: PlushShopState): NonNullable<HookState['plushShop']> {
   return {
     catX: s.cat.x,
@@ -463,6 +502,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         cushionStack: null,
         moth: null,
         cartRun: null,
+        hoist: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -514,6 +554,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
           moth: attempt.def.id === 'moth' ? mothDetail(attempt.state as MothState) : null,
           cartRun:
             attempt.def.id === 'cart-run' ? cartRunDetail(attempt.state as CartRunState) : null,
+          hoist: attempt.def.id === 'hoist' ? hoistDetail(attempt.state as HoistState) : null,
           plushShop:
             attempt.def.id === 'plush-shop'
               ? plushShopDetail(attempt.state as PlushShopState)

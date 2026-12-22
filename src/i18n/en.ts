@@ -115,7 +115,8 @@ export const en = {
     'Jump from the bench, the bins and the postbox to touch the pale moths round the lamp. Catches less than 3 seconds apart make a chain. Falling leaves are not moths: touching one catches nothing.',
   'minigame.cart-run.goal':
     "Ride the trolley down the ramp to the gate. Right pushes and left brakes; jump hops cones, kerbs and puddles; down ducks under the bars. When a car's lights come on, brake: it is about to back out. Three wobbles tip the trolley.",
-  'minigame.hoist.goal': 'Climb the scaffolding to the top.',
+  'minigame.hoist.goal':
+    'Climb the scaffold to the flag, by the ladders or by riding the hoist: the blinking lamp is its next stop. Duck under swinging planks and keep off a deck where a shadow grows: a bucket falls there. A hit costs 2 seconds.',
   'minigame.vet-escape.goal': 'Sneak, jump and dash out of the vet clinic.',
 
   'intro.inputs': 'You use',

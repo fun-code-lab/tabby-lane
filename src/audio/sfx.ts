@@ -7,6 +7,7 @@ import type { AttemptEndedEvent, SimEvent, TimeLostEvent } from '../core/framewo
 import type { BoxTripEvent } from '../core/minigames/box-trip';
 import type { CartRunEvent } from '../core/minigames/cart-run';
 import type { CapGolfEvent } from '../core/minigames/cap-golf';
+import type { HoistEvent } from '../core/minigames/hoist';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
 import type { CushionStackEvent } from '../core/minigames/cushion-stack';
@@ -669,6 +670,29 @@ export const SOUNDS = {
     filter: 600,
     repeatTime: 0.09,
   }),
+  // The Hoist: the cage stopping with a clank, its winch starting, a bucket's warning and fall.
+  clank: zz({
+    volume: 0.45,
+    frequency: 190,
+    sustain: 0.04,
+    release: 0.2,
+    shape: 4,
+    noise: 0.9,
+    slide: -3,
+    filter: 1400,
+  }),
+  winch: zz({
+    volume: 0.3,
+    frequency: 85,
+    attack: 0.03,
+    sustain: 0.2,
+    release: 0.18,
+    shape: 2,
+    slide: 2,
+    modulation: 18,
+    noise: 0.15,
+    repeatTime: 0.07,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -689,6 +713,7 @@ export type SoundedEventType =
   | BoxTripEvent['type']
   | CartRunEvent['type']
   | CapGolfEvent['type']
+  | HoistEvent['type']
   | Exclude<KitchenEvent['type'], HazardEvent['type']>
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
@@ -821,6 +846,14 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   wobbled: 'rattle',
   tipped: 'tipOver',
   gateReached: 'goalChime',
+  hoistArrived: 'clank',
+  hoistDeparted: 'winch',
+  boarded: 'thud',
+  alighted: 'land',
+  bucketShadow: 'whistle',
+  bucketFall: 'whoosh',
+  bucketLanded: 'clang',
+  topReached: 'goalChime',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

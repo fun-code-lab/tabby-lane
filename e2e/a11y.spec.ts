@@ -193,6 +193,7 @@ const PLAYABLE_PLACES = [
   'living-room-window',
   'street-lamp',
   'car-park-ramp',
+  'building-site-fence',
 ] as const;
 
 /** Opens the intro card and the results card of every playable minigame and audits both. */
@@ -212,6 +213,7 @@ async function auditEveryMinigameCard(page: Page, label: string): Promise<string
         'kneading',
         'cap-golf',
         'rising-water',
+        'library',
       ]);
       window.__tabbylane?.startStreet({ seed: 1, at: target, live: true });
     }, place);

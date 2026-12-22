@@ -34,6 +34,7 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   stack: puzzle,
   chase: nightChase,
   dash,
+  ride: climb,
 };
 
 /** Above this tension the music slows down. */

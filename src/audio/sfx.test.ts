@@ -11,6 +11,7 @@ import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
 import { CART_RUN_EVENT_TYPES } from '../core/minigames/cart-run';
+import { HOIST_EVENT_TYPES } from '../core/minigames/hoist';
 import { MOTH_EVENT_TYPES } from '../core/minigames/moth';
 import { CUSHION_STACK_EVENT_TYPES } from '../core/minigames/cushion-stack';
 import { PLUSH_SHOP_EVENT_TYPES } from '../core/minigames/plush-shop';
@@ -170,6 +171,23 @@ describe('sfx', () => {
       soundFor({ type }),
     );
     expect(new Set(names).size).toBe(5);
+  });
+
+  it('every hoist event has a sound; the cage, a bucket warning, its fall and a hit sound apart', () => {
+    for (const type of HOIST_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    const names = [
+      'hoistArrived',
+      'hoistDeparted',
+      'bucketShadow',
+      'bucketFall',
+      'bucketLanded',
+      'hit',
+    ].map((type) => soundFor({ type }));
+    expect(new Set(names).size).toBe(6);
   });
 
   it('the simulation hash is the same with sound on or off', () => {
