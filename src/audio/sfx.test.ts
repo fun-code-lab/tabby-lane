@@ -10,6 +10,7 @@ import { BAR_KINDS } from '../core/balance/kneading';
 import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
+import { PLUSH_SHOP_EVENT_TYPES } from '../core/minigames/plush-shop';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { createSfxPlayer, HEARING_PX, MAX_VOICES, soundFor, SOUNDS } from './sfx';
@@ -117,6 +118,17 @@ describe('sfx', () => {
     }
     // A noisy landing, the warning at half the meter and the "shh!" at the top sound different.
     const names = ['noise', 'heard', 'hushed'].map((type) => soundFor({ type }));
+    expect(new Set(names).size).toBe(3);
+  });
+
+  it('every plush-shop event has a sound, the humming breaking off told from a look', () => {
+    for (const type of PLUSH_SHOP_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    // The humming stopping, the clerk's glance and the suspicion sound different.
+    const names = ['humStop', 'look', 'suspicion'].map((type) => soundFor({ type }));
     expect(new Set(names).size).toBe(3);
   });
 

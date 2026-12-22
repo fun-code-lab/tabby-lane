@@ -34,6 +34,7 @@ press as a gesture, so with only a pad there is no sound until a key, click or t
 | Hallway cat flap | Bottle-Cap Golf    | aim      | Flick the cap into the holes in as few strokes as you can.         |
 | Manhole          | Rising Water       | climb    | Climb the shaft before the water reaches you.                      |
 | Library door     | Quiet, Please      | hush     | Cross the bookcases to the radiator; every landing makes noise.    |
+| Toy shop window  | Strike a Pose      | freeze   | Freeze in the pose of the plush cats when the clerk looks.         |
 
 More places open as you clear minigames. Measured clear rates per difficulty are in
 [`docs/difficulty.md`](docs/difficulty.md).

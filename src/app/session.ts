@@ -18,6 +18,7 @@ import {
 import type { SimEvent } from '../core/framework/events';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import type { KneadingState } from '../core/minigames/kneading';
+import type { PlushShopState } from '../core/minigames/plush-shop';
 import { registry } from '../core/framework/registry';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
@@ -298,6 +299,10 @@ export class Session {
     if (attempt.def.id === 'kneading') {
       const { chart, steps } = attempt.state as KneadingState;
       return { kind: 'beats', chart, step: steps };
+    }
+    if (attempt.def.id === 'plush-shop') {
+      const { seed, difficulty, steps } = attempt.state as PlushShopState;
+      return { kind: 'shop', seed, difficulty, step: steps };
     }
     const tension = attempt.def.tension?.(attempt.state) ?? 0;
     return { kind: 'minigame', verb: attempt.def.verb, tension };

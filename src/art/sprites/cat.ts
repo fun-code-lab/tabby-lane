@@ -956,3 +956,25 @@ export const catClimb: SpriteSheet = {
     ]),
   },
 };
+
+// ---------------------------------------------------------------------------------------------
+// The parts other sheets of the same cat are built from (`./cat-pose.ts`: the three poses of
+// Strike a Pose, FR-17, and the plush cats that copy them).
+
+export type { Placed };
+
+export const catKit = {
+  at,
+  silhouette,
+  stack,
+  rows,
+  anim,
+  HEAD,
+  HEAD_BLINK,
+  HEAD_STARTLED,
+  TORSO,
+  TAIL_UP,
+  TAIL_SWAY_BACK,
+  TAIL_SWAY_FORWARD,
+  TAIL_LOW,
+} as const;

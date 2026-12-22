@@ -160,6 +160,24 @@ const HEAD_WIDE = rows(
 /** Asleep and mumbling: eyes shut, mouth open. */
 const HEAD_MUMBLE = rows(...HEAD_CLOSED.slice(0, 10), ...HEAD_OPEN.slice(10));
 
+/** The back of the head (the clerk with her back turned): hair all over, a strip of neck. */
+const HEAD_BACK = rows(
+  '...33333333...',
+  '..3333333333..',
+  '.333333333333.',
+  '.333333333333.',
+  '.332333333233.',
+  '.333333333333.',
+  '.333333333333.',
+  '.332333333233.',
+  '.333333333333.',
+  '.333333333333.',
+  '..3333333333..',
+  '..3333333333..',
+  '...33333333...',
+  '.....bbbb.....',
+);
+
 const HEAD_AT = { x: 9, y: 4 } as const;
 const TORSO_AT = { x: 10, y: 18 } as const;
 
@@ -241,6 +259,8 @@ interface Pose {
   /** Eyes shut, or startled wide open (the sleeper). */
   readonly closed?: true;
   readonly wide?: true;
+  /** Seen from behind: only with the `front` stance. */
+  readonly back?: true;
   readonly near: ArmPose;
   readonly far: ArmPose;
   /** Horizontal offset and lift of each foot. */
@@ -300,15 +320,17 @@ function drawPose(pose: Pose): Drawn {
   // The soles end on row 46; the outline under them is the anchor row.
   const groundY = HUMAN_HEIGHT - 14;
   const headPart =
-    pose.closed === true
-      ? pose.open === true
-        ? HEAD_MUMBLE
-        : HEAD_CLOSED
-      : pose.wide === true
-        ? HEAD_WIDE
-        : pose.open === true
-          ? HEAD_OPEN
-          : HEAD;
+    pose.back === true
+      ? HEAD_BACK
+      : pose.closed === true
+        ? pose.open === true
+          ? HEAD_MUMBLE
+          : HEAD_CLOSED
+        : pose.wide === true
+          ? HEAD_WIDE
+          : pose.open === true
+            ? HEAD_OPEN
+            : HEAD;
 
   let behind: Frame;
   let front: Frame;
@@ -789,6 +811,114 @@ function librarianSheet(): SpriteSheet {
 
 export const librarian: SpriteSheet = librarianSheet();
 
+// --- The clerk of Strike a Pose -------------------------------------------------------------
+
+/**
+ * Clerk: a red beret with a pompom, blond hair in a ponytail (seen when her back is turned), a
+ * purple smock and a yellow bow tie. She hums with her back to the window (`idle`), turns
+ * sideways when the humming stops (`warn`), looks at the window (`look`) and, when the cat gives
+ * herself away, jumps with a "!" (`caught`).
+ */
+const BERET = paint(12, 5, [
+  [5, 0, 2, 1, 'f'],
+  [2, 1, 8, 1, 'e'],
+  [0, 2, 12, 2, 'e'],
+  [1, 4, 10, 1, 'k'],
+  [8, 2, 4, 2, 'k'],
+]);
+const PONYTAIL = paint(4, 9, [
+  [0, 0, 4, 2, 'f'],
+  [0, 2, 4, 5, 'f'],
+  [3, 2, 1, 5, '3'],
+  [1, 7, 2, 2, 'f'],
+]);
+const BOW_TIE = paint(6, 4, [
+  [0, 0, 2, 3, 'f'],
+  [4, 0, 2, 3, 'f'],
+  [2, 1, 2, 1, 'e'],
+]);
+
+const CLERK: HumanVariant = {
+  id: 'clerk',
+  // Warm tan skin, blond hair, a purple smock over slate trousers.
+  swap: { d: 'c', c: 'b', b: 'a', '3': 'f', '2': '3', e: 'i', k: 'o', h: 'r', p: 'o' },
+  overlays: [
+    { name: 'beret', attach: 'head', part: BERET, place: everywhere(1, -3) },
+    {
+      name: 'ponytail',
+      attach: 'head',
+      part: PONYTAIL,
+      place: (animation) => (animation === 'idle' ? [-1, 6] : undefined),
+    },
+    {
+      name: 'bowtie',
+      attach: 'torso',
+      part: BOW_TIE,
+      place: (animation) => (animation === 'idle' ? undefined : [5, -2]),
+    },
+  ],
+};
+
+const CLERK_POSES: Readonly<Record<string, readonly Pose[]>> = {
+  // Back turned, humming: a slow sway.
+  idle: [
+    { stance: 'front', back: true, sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'front', back: true, sink: 1, head: [1, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // Half turned: about to look.
+  warn: [
+    { stance: 'side', sink: 0, head: [1, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'side', sink: 1, head: [1, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // Facing the window.
+  look: [
+    { stance: 'front', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'front', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // She has seen something.
+  caught: [
+    {
+      stance: 'front',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 2,
+      near: 'down',
+      far: 'down',
+      ...STAND,
+    },
+    {
+      stance: 'front',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 1,
+      near: 'down',
+      far: 'down',
+      ...STAND,
+    },
+  ],
+};
+
+function clerkSheet(): SpriteSheet {
+  const animations: Record<string, Animation> = {};
+  for (const [name, poses] of Object.entries(CLERK_POSES)) {
+    const frames = poses.map((pose, index) =>
+      placeOverlays(CLERK, name, index, { ...drawPose(pose), mirrored: false }),
+    );
+    animations[name] = anim(name === 'caught' ? 6 : name === 'idle' ? 2 : 3, true, frames);
+  }
+  return {
+    id: 'clerk',
+    frameW: HUMAN_WIDTH,
+    frameH: HUMAN_HEIGHT,
+    anchor: HUMAN_ANCHOR,
+    animations,
+  };
+}
+
+export const clerk: SpriteSheet = clerkSheet();
+
 // --- The sleeper of Biscuit Making -------------------------------------------------------------
 
 export const SLEEPER_WIDTH = HUMAN_HEIGHT;
@@ -865,7 +995,7 @@ export const concierge: SpriteSheet = variantSheet(CONCIERGE);
 export const neighbour: SpriteSheet = variantSheet(NEIGHBOUR);
 export const courier: SpriteSheet = variantSheet(COURIER);
 
-/** The base human, the three watchers of the lobby, the cook and the librarian. */
+/** The base human, the three watchers of the lobby, the cook, the librarian and the clerk. */
 export const humanSheets: readonly SpriteSheet[] = [
   human,
   concierge,
@@ -873,4 +1003,5 @@ export const humanSheets: readonly SpriteSheet[] = [
   courier,
   cook,
   librarian,
+  clerk,
 ];

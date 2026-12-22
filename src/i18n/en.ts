@@ -107,7 +107,8 @@ export const en = {
   'minigame.rising-water.goal':
     'Climb the pipes and ladders up to the hatch. When the shaft rumbles, get above the dashed line.',
   'minigame.library.goal': 'Reach the warm radiator. Sneak, and watch the hush meter.',
-  'minigame.plush-shop.goal': 'Freeze in the right pose when the clerk looks.',
+  'minigame.plush-shop.goal':
+    'Walk to the stockroom. When the humming stops, freeze in the pose shown: up sits, down lies, action raises a paw.',
   'minigame.cushion-stack.goal': 'Push and stack the cushions to reach the treat.',
   'minigame.moth.goal': 'Catch the moths round the lamp.',
   'minigame.cart-run.goal': 'Ride the trolley down the ramp to the gate.',

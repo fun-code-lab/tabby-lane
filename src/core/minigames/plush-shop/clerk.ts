@@ -86,3 +86,39 @@ export function stepClerk(
     }
   }
 }
+
+/**
+ * One look of the clerk, in steps of the attempt (`state.steps`, the value the step that emits the
+ * event ends with): she hums from `humStart` until `humStop` (the `humStop` event), looks from
+ * `lookStart` (the `look` event) and turns back at `lookEnd` (the `lookEnd` event), when the next
+ * humming begins.
+ */
+export interface LookSlot {
+  readonly look: number;
+  readonly humStart: number;
+  readonly humStop: number;
+  readonly lookStart: number;
+  readonly lookEnd: number;
+}
+
+/**
+ * The clerk's looks until step `untilStep`, from the seed alone: her timer never depends on the cat,
+ * so the music can be written before the attempt is played (`audio/songs/shop.ts`). The last slot is the
+ * one whose humming begins before `untilStep`.
+ */
+export function clerkSchedule(
+  seed: number,
+  tuning: PlushShopBalance,
+  untilStep: number,
+): LookSlot[] {
+  const slots: LookSlot[] = [];
+  let humStart = 0;
+  for (let look = 0; humStart < untilStep; look++) {
+    const humStop = humStart + humLength(seed, look, tuning);
+    const lookStart = humStop + tuning.warningSteps;
+    const lookEnd = lookStart + tuning.lookSteps;
+    slots.push({ look, humStart, humStop, lookStart, lookEnd });
+    humStart = lookEnd;
+  }
+  return slots;
+}

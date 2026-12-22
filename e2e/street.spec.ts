@@ -209,7 +209,7 @@ test('fast travel reaches every unlocked place', async ({ page }) => {
   const listed = await page
     .locator('[data-role="travel"]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-place')));
-  // Six minigames cleared open every gate of the places built so far (the library's is four); a
+  // Six minigames cleared open every gate of the places built so far (the library's and the toy shop's are four); a
   // place whose minigame does not exist yet ("Coming soon") is not listed.
   expect(listed).toEqual(
     expect.arrayContaining([
@@ -220,6 +220,7 @@ test('fast travel reaches every unlocked place', async ({ page }) => {
       'bedroom-window',
       'hallway-cat-flap',
       'library-door',
+      'toy-shop-window',
     ]),
   );
   // The list is grouped by the part of the street.

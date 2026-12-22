@@ -1,6 +1,7 @@
 // What the session talks to: the effects, the music that fits the moment and the gestures that
 // let the browser play them.
 import type { SimEvent } from '../core/framework/events';
+import type { Difficulty } from '../core/balance/difficulty';
 import type { Verb } from '../core/framework/minigame';
 import { NIGHT_MUSIC_X } from '../core/balance/street';
 import type { Chart } from '../core/minigames/kneading';
@@ -14,6 +15,7 @@ import { kneadingTrack, type Track } from './songs/kneading';
 import { platform } from './songs/platform';
 import { puzzle } from './songs/puzzle';
 import { quiet } from './songs/quiet';
+import { shopTrack } from './songs/shop';
 import { stealth } from './songs/stealth';
 import { streetDay } from './songs/street-day';
 import { streetEvening } from './songs/street-evening';
@@ -64,6 +66,13 @@ export type Scene =
   | { readonly kind: 'minigame'; readonly verb: Verb; readonly tension: number }
   /** Music locked to the attempt's beats (FR-13): `step` is the simulation's. */
   | { readonly kind: 'beats'; readonly chart: Chart; readonly step: number }
+  /** Music locked to the clerk's timer (FR-17): her humming stops where her warning begins. */
+  | {
+      readonly kind: 'shop';
+      readonly seed: number;
+      readonly difficulty: Difficulty;
+      readonly step: number;
+    }
   | { readonly kind: 'silence' };
 
 export interface GameAudio {
@@ -90,6 +99,7 @@ export interface GameAudio {
       | 'puzzle'
       | 'climb'
       | 'quiet'
+      | 'shop'
       | null;
   };
   dispose(): void;
@@ -107,6 +117,13 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       tracks.set(chart, track);
     }
     return track;
+  };
+  /** The track of the attempt being played: its clerk's timer comes from its seed alone. */
+  let shop: { readonly key: string; readonly track: Track } | null = null;
+  const shopOf = (seed: number, difficulty: Difficulty): Track => {
+    const key = `${String(seed)}:${difficulty}`;
+    if (shop?.key !== key) shop = { key, track: shopTrack(seed, difficulty) };
+    return shop.track;
   };
   const unlock = (): void => {
     output.unlock();
@@ -145,6 +162,11 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
         beats.update(trackOf(scene.chart), scene.step);
         return;
       }
+      if (scene.kind === 'shop') {
+        music.update(null);
+        beats.update(shopOf(scene.seed, scene.difficulty), scene.step);
+        return;
+      }
       beats.update(null, 0);
       if (scene.kind === 'silence') music.update(null);
       else if (scene.kind === 'street') music.update(streetSong(scene.catX));
@@ -167,7 +189,9 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
         context: output.state,
         song:
           beats.track !== null
-            ? 'kneading'
+            ? shop !== null && beats.track === shop.track
+              ? 'shop'
+              : 'kneading'
             : song === streetDay
               ? 'street-day'
               : song === streetEvening

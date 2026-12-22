@@ -10,6 +10,7 @@ import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
 import type { KneadingEvent } from '../core/minigames/kneading';
 import type { LibraryEvent } from '../core/minigames/library';
+import type { PlushShopEvent } from '../core/minigames/plush-shop';
 import type { RisingWaterEvent } from '../core/minigames/rising-water';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
@@ -529,6 +530,29 @@ export const SOUNDS = {
     noise: 2,
     filter: 1800,
   }),
+  // Strike a Pose: the humming breaks off with a falling "mm?", the clerk's quick glance, the
+  // soft plop of a pose taken and a two-note "uh-oh" for her suspicion.
+  hmStop: zz({ volume: 0.25, frequency: 330, release: 0.12, shape: 0, slide: -6 }),
+  glance: zz({
+    volume: 0.3,
+    frequency: 700,
+    attack: 0.01,
+    release: 0.09,
+    shape: 4,
+    noise: 1,
+    filter: 1800,
+    slide: 4,
+  }),
+  plop: zz({ volume: 0.25, frequency: 260, release: 0.06, shape: 0, slide: 6 }),
+  uhoh: zz({
+    volume: 0.4,
+    frequency: 392,
+    sustain: 0.05,
+    release: 0.1,
+    shape: 1,
+    pitchJump: -90,
+    pitchJumpTime: 0.1,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -552,6 +576,7 @@ export type SoundedEventType =
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
   | LibraryEvent['type']
+  | PlushShopEvent['type']
   | RisingWaterEvent['type']
   | StreetEvent['type']
   | TimeLostEvent['type'];
@@ -647,6 +672,12 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   hushed: 'shh',
   putBack: 'toss',
   radiatorReached: 'purr',
+  humStop: 'hmStop',
+  look: 'glance',
+  lookEnd: 'turn',
+  posed: 'plop',
+  suspicion: 'uhoh',
+  stockroomReached: 'hatch',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

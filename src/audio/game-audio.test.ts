@@ -103,3 +103,18 @@ describe('beat music', () => {
     expect(audio.summary().song).toBe('street-day');
   });
 });
+
+describe('shop music', () => {
+  it("follows the clerk's timer and gives way again", () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    audio.update({ kind: 'street' });
+    audio.update({ kind: 'shop', seed: 1, difficulty: 'normal', step: 0 });
+    expect(audio.summary().song).toBe('shop');
+    audio.update({ kind: 'shop', seed: 1, difficulty: 'normal', step: 30 });
+    expect(audio.summary().song).toBe('shop');
+    audio.update({ kind: 'silence' });
+    expect(audio.summary().song).toBeNull();
+    audio.update({ kind: 'street' });
+    expect(audio.summary().song).toBe('street-day');
+  });
+});
