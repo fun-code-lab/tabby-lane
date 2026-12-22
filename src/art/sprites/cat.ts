@@ -958,6 +958,39 @@ export const catClimb: SpriteSheet = {
 };
 
 // ---------------------------------------------------------------------------------------------
+// Pushing (FR-18): the cat leans into a cushion, a basket or a stool with its head low and its
+// shoulders forward, and the legs dig in one diagonal pair at a time, slowly (a heavy body makes
+// the cat as slow). The first frame is also the lean of a cat that pushes at something that will
+// not move.
+
+/** Which step of the slow sneak cycle each push frame borrows its legs from. */
+const PUSH_STEPS = [0, 1, 3, 4] as const;
+
+function pushFrame(i: number): Frame {
+  const k = PUSH_STEPS[i] ?? 0;
+  const a = SNEAK_A[k] ?? C_PLANT;
+  const b = SNEAK_B[k] ?? C_PLANT;
+  const bob = i % 2;
+  const torsoY = TORSO_AT.y + 2 + bob;
+  return draw({
+    tail: at(TAIL_LOW, 0, torsoY + 1),
+    legs: legs({ nearFront: a, farBack: a, farFront: b, nearBack: b, y: 27 }),
+    torso: at(TORSO, TORSO_AT.x + 1, torsoY),
+    head: at(HEAD, HEAD_AT.x + 1, HEAD_AT.y + 4 + bob),
+  });
+}
+
+export const catPush: SpriteSheet = {
+  id: 'cat-push',
+  frameW: CAT_SIZE,
+  frameH: CAT_SIZE,
+  anchor: CAT_ANCHOR,
+  animations: {
+    push: anim(6, true, range(4, pushFrame)),
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
 // The parts other sheets of the same cat are built from (`./cat-pose.ts`: the three poses of
 // Strike a Pose, FR-17, and the plush cats that copy them).
 

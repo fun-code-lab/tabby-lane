@@ -22,6 +22,8 @@ import type { KittensState } from '../core/minigames/kittens';
 import { judgedCount } from '../core/minigames/kneading';
 import type { KneadingState } from '../core/minigames/kneading';
 import type { LibraryState } from '../core/minigames/library';
+import { layoutOf } from '../core/minigames/cushion-stack';
+import type { CushionStackState } from '../core/minigames/cushion-stack';
 import type { PlushShopState } from '../core/minigames/plush-shop';
 import type { RisingWaterState } from '../core/minigames/rising-water';
 import { catFeetX, catFeetY } from '../core/cat/controller';
@@ -149,6 +151,20 @@ export interface HookState {
     looks: number;
     suspicion: number;
     cans: number;
+    steps: number;
+  } | null;
+  /** The same for a running `cushion-stack`. */
+  cushionStack: {
+    catX: number;
+    catY: number;
+    phase: string;
+    pushes: number;
+    par: number;
+    /** `away`, `footsteps` or `keys`. */
+    owner: string;
+    cans: number;
+    /** Each body: its kind and the feet position. */
+    bodies: { kind: string; x: number; y: number }[];
     steps: number;
   } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
@@ -291,6 +307,24 @@ function libraryDetail(s: LibraryState): NonNullable<HookState['library']> {
   };
 }
 
+function cushionStackDetail(s: CushionStackState): NonNullable<HookState['cushionStack']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    phase: s.phase,
+    pushes: s.pushes,
+    par: layoutOf(s).par,
+    owner: s.owner,
+    cans: s.cans.filter(Boolean).length,
+    bodies: s.bodies.map((b) => ({
+      kind: b.kind,
+      x: b.body.x + b.body.w / 2,
+      y: b.body.y + b.body.h,
+    })),
+    steps: s.steps,
+  };
+}
+
 function plushShopDetail(s: PlushShopState): NonNullable<HookState['plushShop']> {
   return {
     catX: s.cat.x,
@@ -359,6 +393,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         risingWater: null,
         library: null,
         plushShop: null,
+        cushionStack: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -403,6 +438,10 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
               : null,
           library:
             attempt.def.id === 'library' ? libraryDetail(attempt.state as LibraryState) : null,
+          cushionStack:
+            attempt.def.id === 'cushion-stack'
+              ? cushionStackDetail(attempt.state as CushionStackState)
+              : null,
           plushShop:
             attempt.def.id === 'plush-shop'
               ? plushShopDetail(attempt.state as PlushShopState)

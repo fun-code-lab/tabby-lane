@@ -190,6 +190,7 @@ const PLAYABLE_PLACES = [
   'manhole',
   'library-door',
   'toy-shop-window',
+  'living-room-window',
 ] as const;
 
 /** Opens the intro card and the results card of every playable minigame and audits both. */

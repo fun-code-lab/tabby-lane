@@ -10,6 +10,7 @@ import { BAR_KINDS } from '../core/balance/kneading';
 import { RISING_WATER_EVENT_TYPES } from '../core/minigames/rising-water';
 import { KNEADING_EVENT_TYPES } from '../core/minigames/kneading';
 import { LIBRARY_EVENT_TYPES } from '../core/minigames/library';
+import { CUSHION_STACK_EVENT_TYPES } from '../core/minigames/cushion-stack';
 import { PLUSH_SHOP_EVENT_TYPES } from '../core/minigames/plush-shop';
 import { STREET_EVENT_TYPES } from '../core/street/street';
 import type { AudioOutput } from './output';
@@ -130,6 +131,19 @@ describe('sfx', () => {
     // The humming stopping, the clerk's glance and the suspicion sound different.
     const names = ['humStop', 'look', 'suspicion'].map((type) => soundFor({ type }));
     expect(new Set(names).size).toBe(3);
+  });
+
+  it('every cushion-stack event has a sound, the owner coming told in two steps', () => {
+    for (const type of CUSHION_STACK_EVENT_TYPES) {
+      const name = soundFor({ type });
+      expect(name, type).not.toBeNull();
+      expect(SOUNDS[name ?? 'move'], type).toBeDefined();
+    }
+    // A push, a refused push and the footsteps and the keys at the door sound different.
+    const names = ['pushed', 'pushRefused', 'ownerFootsteps', 'ownerKeys'].map((type) =>
+      soundFor({ type }),
+    );
+    expect(new Set(names).size).toBe(4);
   });
 
   it('the simulation hash is the same with sound on or off', () => {

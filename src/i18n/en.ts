@@ -109,7 +109,8 @@ export const en = {
   'minigame.library.goal': 'Reach the warm radiator. Sneak, and watch the hush meter.',
   'minigame.plush-shop.goal':
     'Walk to the stockroom. When the humming stops, freeze in the pose shown: up sits, down lies, action raises a paw.',
-  'minigame.cushion-stack.goal': 'Push and stack the cushions to reach the treat.',
+  'minigame.cushion-stack.goal':
+    'Push the cushions, the basket and the stool along the floor, and over the edges to stack a stair up to the treat. They cannot be pulled. Count the pushes, and be quick: the owner comes home.',
   'minigame.moth.goal': 'Catch the moths round the lamp.',
   'minigame.cart-run.goal': 'Ride the trolley down the ramp to the gate.',
   'minigame.hoist.goal': 'Climb the scaffolding to the top.',

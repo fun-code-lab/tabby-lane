@@ -5,6 +5,7 @@ import { BAR_SOUNDS, ENDED_SOUNDS, EVENT_SOUNDS, HAZARD_SOUNDS } from '../src/au
 import { STREET_CUES } from '../src/render/street-cues';
 import { BOX_TRIP_CUES, cueFor } from '../src/render/views/box-trip';
 import { CAP_GOLF_CUES } from '../src/render/views/cap-golf';
+import { CUSHION_STACK_CUES } from '../src/render/views/cushion-stack';
 import { HAZARD_CUES, KITCHEN_CUES } from '../src/render/views/kitchen';
 import { KITTENS_CUES } from '../src/render/views/kittens';
 import { BAR_CUES, KNEADING_CUES } from '../src/render/views/kneading';
@@ -23,6 +24,7 @@ describe('audio and cues', () => {
       RISING_WATER_CUES,
       LIBRARY_CUES,
       PLUSH_SHOP_CUES,
+      CUSHION_STACK_CUES,
       STREET_CUES,
     ]) {
       for (const [type, cue] of Object.entries(cues)) {

@@ -8,6 +8,7 @@ import type { BoxTripEvent } from '../core/minigames/box-trip';
 import type { CapGolfEvent } from '../core/minigames/cap-golf';
 import type { HazardEvent, KitchenEvent } from '../core/minigames/kitchen';
 import type { KittensEvent } from '../core/minigames/kittens';
+import type { CushionStackEvent } from '../core/minigames/cushion-stack';
 import type { KneadingEvent } from '../core/minigames/kneading';
 import type { LibraryEvent } from '../core/minigames/library';
 import type { PlushShopEvent } from '../core/minigames/plush-shop';
@@ -553,6 +554,38 @@ export const SOUNDS = {
     pitchJump: -90,
     pitchJumpTime: 0.1,
   }),
+  // Cushion Tower: a body dragged along the floor, a refused push, the owner's footsteps and keys.
+  slide: zz({
+    volume: 0.3,
+    frequency: 180,
+    attack: 0.03,
+    sustain: 0.12,
+    release: 0.1,
+    shape: 4,
+    noise: 1,
+    filter: -700,
+  }),
+  nope: zz({ volume: 0.3, frequency: 120, sustain: 0.01, release: 0.07, shape: 1, slide: -4 }),
+  footsteps: zz({
+    volume: 0.3,
+    frequency: 95,
+    sustain: 0.01,
+    release: 0.05,
+    shape: 4,
+    noise: 0.5,
+    filter: -800,
+    repeatTime: 0.2,
+  }),
+  keys: zz({
+    volume: 0.3,
+    frequency: 2200,
+    sustain: 0.02,
+    release: 0.1,
+    shape: 0,
+    pitchJump: 500,
+    pitchJumpTime: 0.03,
+    repeatTime: 0.07,
+  }),
   // The menus.
   move: zz({ volume: 0.25, frequency: 700, release: 0.035, shape: 1 }),
   confirm: zz({
@@ -576,6 +609,7 @@ export type SoundedEventType =
   | KittensEvent['type']
   | Exclude<KneadingEvent['type'], 'barStart'>
   | LibraryEvent['type']
+  | CushionStackEvent['type']
   | PlushShopEvent['type']
   | RisingWaterEvent['type']
   | StreetEvent['type']
@@ -678,6 +712,15 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   posed: 'plop',
   suspicion: 'uhoh',
   stockroomReached: 'hatch',
+  pushed: 'slide',
+  pushRefused: 'nope',
+  bodyFell: 'drop',
+  bodyLanded: 'thud',
+  ballKicked: 'boop',
+  ballBounced: 'tock',
+  ownerFootsteps: 'footsteps',
+  ownerKeys: 'keys',
+  treatGrabbed: 'munch',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

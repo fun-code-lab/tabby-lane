@@ -29,6 +29,7 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   aim: puzzle,
   climb,
   hush: quiet,
+  stack: puzzle,
 };
 
 /** Above this tension the music slows down. */

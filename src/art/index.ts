@@ -6,8 +6,9 @@ import { laundryRig } from './rigs/laundry';
 import { breathingRig } from './rigs/breathing';
 import { bedroomSprites } from './sprites/bedroom';
 import { poseSheets } from './sprites/cat-pose';
+import { cushionStackSprites } from './sprites/cushion-stack';
 import { plushShopSprites } from './sprites/plush-shop';
-import { cat, catCarry, catClimb, catKnead, catParts, catSwat } from './sprites/cat';
+import { cat, catCarry, catClimb, catKnead, catParts, catPush, catSwat } from './sprites/cat';
 import { hallwaySprites } from './sprites/hallway';
 import { humanSheets, sleeper } from './sprites/human';
 import { kitchenSprites } from './sprites/kitchen';
@@ -22,6 +23,7 @@ import { courtyardMap, courtyardTiles } from './tiles/courtyard';
 import { hallwayMaps, hallwayTiles } from './tiles/hallway';
 import { kitchenMap, kitchenTiles } from './tiles/kitchen';
 import { libraryMap, libraryTiles } from './tiles/library';
+import { livingRoomMaps, livingRoomTiles } from './tiles/living-room';
 import { lobbyMap, lobbyTiles } from './tiles/lobby';
 import { shaftMap, shaftTiles } from './tiles/shaft';
 import { shopMap, shopTiles } from './tiles/shop';
@@ -37,6 +39,7 @@ export const artRegistry: ArtRegistry = {
     catKnead,
     catSwat,
     catClimb,
+    catPush,
     ...humanSheets,
     sleeper,
     ...bedroomSprites,
@@ -50,6 +53,7 @@ export const artRegistry: ArtRegistry = {
     ...librarySprites,
     ...poseSheets,
     ...plushShopSprites,
+    ...cushionStackSprites,
   ],
   tilesets: [
     lobbyTiles,
@@ -61,6 +65,7 @@ export const artRegistry: ArtRegistry = {
     shaftTiles,
     libraryTiles,
     shopTiles,
+    livingRoomTiles,
   ],
   tilemaps: [
     lobbyMap,
@@ -72,6 +77,7 @@ export const artRegistry: ArtRegistry = {
     shaftMap,
     libraryMap,
     shopMap,
+    ...livingRoomMaps,
   ],
   rigs: [catIdle, laundryRig, breathingRig],
 };

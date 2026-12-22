@@ -109,7 +109,8 @@ export const es: Readonly<Record<MessageKey, string>> = {
   'minigame.library.goal': 'Llega al radiador caliente. Ve sin ruido y vigila el medidor.',
   'minigame.plush-shop.goal':
     'Ve al almacén. Cuando deje de tararear, quédate quieto en la postura que se muestra: arriba sentado, abajo tumbado, acción pata en alto.',
-  'minigame.cushion-stack.goal': 'Empuja y apila los cojines para llegar al premio.',
+  'minigame.cushion-stack.goal':
+    'Empuja los cojines, la cesta y el taburete por el suelo y por los bordes para apilar una escalera hasta el premio. No se pueden tirar hacia ti. Cuenta los empujones y date prisa: el dueño vuelve a casa.',
   'minigame.moth.goal': 'Atrapa las polillas que rodean la farola.',
   'minigame.cart-run.goal': 'Baja la rampa en el carrito hasta la puerta.',
   'minigame.hoist.goal': 'Trepa por el andamio hasta arriba.',

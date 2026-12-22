@@ -25,16 +25,17 @@ press as a gesture, so with only a pad there is no sound until a key, click or t
 
 ### The minigames
 
-| Place            | Minigame           | One verb | What to do                                                         |
-| ---------------- | ------------------ | -------- | ------------------------------------------------------------------ |
-| Lobby door       | The Travelling Box | sneak    | Reach the lift without being seen: hide, or use a box or a basket. |
-| Kitchen window   | Kitchen Chaos      | jump     | Cross the kitchen; every hazard warns before it strikes.           |
-| Courtyard gate   | Kitten Daycare     | herd     | Carry the kittens, one at a time, to the basket.                   |
-| Bedroom window   | Biscuit Making     | rhythm   | Knead to the beat without waking the owner.                        |
-| Hallway cat flap | Bottle-Cap Golf    | aim      | Flick the cap into the holes in as few strokes as you can.         |
-| Manhole          | Rising Water       | climb    | Climb the shaft before the water reaches you.                      |
-| Library door     | Quiet, Please      | hush     | Cross the bookcases to the radiator; every landing makes noise.    |
-| Toy shop window  | Strike a Pose      | freeze   | Freeze in the pose of the plush cats when the clerk looks.         |
+| Place              | Minigame           | One verb | What to do                                                         |
+| ------------------ | ------------------ | -------- | ------------------------------------------------------------------ |
+| Lobby door         | The Travelling Box | sneak    | Reach the lift without being seen: hide, or use a box or a basket. |
+| Kitchen window     | Kitchen Chaos      | jump     | Cross the kitchen; every hazard warns before it strikes.           |
+| Courtyard gate     | Kitten Daycare     | herd     | Carry the kittens, one at a time, to the basket.                   |
+| Bedroom window     | Biscuit Making     | rhythm   | Knead to the beat without waking the owner.                        |
+| Hallway cat flap   | Bottle-Cap Golf    | aim      | Flick the cap into the holes in as few strokes as you can.         |
+| Manhole            | Rising Water       | climb    | Climb the shaft before the water reaches you.                      |
+| Library door       | Quiet, Please      | hush     | Cross the bookcases to the radiator; every landing makes noise.    |
+| Toy shop window    | Strike a Pose      | freeze   | Freeze in the pose of the plush cats when the clerk looks.         |
+| Living-room window | Cushion Tower      | stack    | Push cushions, a basket and a stool into a stair to the treat.     |
 
 More places open as you clear minigames. Measured clear rates per difficulty are in
 [`docs/difficulty.md`](docs/difficulty.md).
