@@ -4,6 +4,7 @@
 // focus, or a phone is held upright), records results and writes the save after every attempt.
 //
 //   title → street → place card → intro → minigame → results → street (in front of the place)
+//   title → street → the den (the alley box: no place card) → street
 import type Phaser from 'phaser';
 import { createGameAudio, type GameAudio, type Scene } from '../audio/game-audio';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../core/balance/difficulty';
@@ -16,6 +17,8 @@ import {
   type Attempt,
 } from '../core/framework/attempt';
 import type { SimEvent } from '../core/framework/events';
+import { DEN_CATALOGUE, type DenItemId } from '../core/den/catalogue';
+import { buy, isShown, toggleShown } from '../core/den/den';
 import { isMinigameId, type MinigameId } from '../core/framework/minigame';
 import type { KneadingState } from '../core/minigames/kneading';
 import type { PlushShopState } from '../core/minigames/plush-shop';
@@ -23,7 +26,7 @@ import { registry } from '../core/framework/registry';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
 import { bestOf, newSave, recordResult, type SaveV1 } from '../core/progress/progress';
-import { cansEarned } from '../core/progress/wallet';
+import { cansEarned, walletBalance } from '../core/progress/wallet';
 import { placeStatus } from '../core/street/gates';
 import { PLACES, placeById, placesOnStreet, type PlaceId } from '../core/street/places';
 import { createStreet, type StreetState } from '../core/street/street';
@@ -37,6 +40,7 @@ import { createTouch, type TouchControls } from '../input/touch';
 import { loadSave, writeSave, eraseSave } from '../platform/save-store';
 import { loadSettings, saveSettings, type Settings, type SettingsEnv } from '../platform/settings';
 import type { Storage } from '../platform/storage';
+import { DEN_SCENE_KEY, type DenScene } from '../render/den-scene';
 import { MINIGAME_SCENE_KEY, type MinigameScene } from '../render/minigame-scene';
 import { STREET_SCENE_KEY, type StreetScene } from '../render/street-scene';
 import { isPlayable, viewFor } from '../render/views';
@@ -45,6 +49,7 @@ import { attachMenuKeys } from '../ui/menu-keys';
 import { ScreenManager } from '../ui/screen-manager';
 import { createConfirmScreen } from '../ui/screens/confirm';
 import { createCreditsScreen } from '../ui/screens/credits';
+import { createDenScreen } from '../ui/screens/den';
 import { createIntroScreen } from '../ui/screens/intro';
 import { createNoticeScreen, type NoticeKind } from '../ui/screens/notice';
 import { createPauseScreen } from '../ui/screens/pause';
@@ -65,7 +70,7 @@ export const RESULTS_DELAY_MS = 900;
 
 const BOOT_SCENE_KEY = 'boot';
 
-export type Mode = 'title' | 'street' | 'minigame';
+export type Mode = 'title' | 'street' | 'minigame' | 'den';
 
 export interface SessionOptions {
   readonly game: Phaser.Game;
@@ -143,6 +148,7 @@ export class Session {
   private wasInterrupted = false;
   private introSince: number | null = null;
   private ended = false;
+  private denRequested = false;
   private endedAt = 0;
   private noticeShown = false;
   private seedCounter = 0;
@@ -323,6 +329,13 @@ export class Session {
       : null;
   }
 
+  /** The den scene while the den is open. */
+  get denScene(): DenScene | null {
+    return this.game.scene.isActive(DEN_SCENE_KEY)
+      ? (this.game.scene.getScene(DEN_SCENE_KEY) as DenScene | null)
+      : null;
+  }
+
   private get minigameScene(): MinigameScene | null {
     return this.game.scene.isActive(MINIGAME_SCENE_KEY)
       ? (this.game.scene.getScene(MINIGAME_SCENE_KEY) as MinigameScene | null)
@@ -334,6 +347,16 @@ export class Session {
     if (this.mode === 'street') return this.streetScene;
     if (this.mode === 'minigame') return this.minigameScene;
     return null;
+  }
+
+  /** What a tester can see of the den: the save's owned and hidden items, and what is drawn. */
+  denSummary(): { owned: string[]; hidden: string[]; balance: number; drawn: string[] } {
+    return {
+      owned: [...this.save.den.owned],
+      hidden: [...this.save.den.hidden],
+      balance: walletBalance(this.save),
+      drawn: [...(this.denScene?.drawn ?? [])],
+    };
   }
 
   /** What a tester can see of the game's progress. */
@@ -362,6 +385,10 @@ export class Session {
   };
 
   private readonly frame = (): void => {
+    if (this.denRequested) {
+      this.denRequested = false;
+      this.openDen();
+    }
     const now = this.win.performance.now();
     const sample = this.devices.sample();
     const interrupted = this.manager.depth > 0 || this.rotate.visible;
@@ -450,7 +477,8 @@ export class Session {
   // ---- Scenes --------------------------------------------------------------------------------
 
   private startScene(key: string, data?: object): void {
-    for (const other of [BOOT_SCENE_KEY, STREET_SCENE_KEY, MINIGAME_SCENE_KEY]) {
+    this.denRequested = false;
+    for (const other of [BOOT_SCENE_KEY, STREET_SCENE_KEY, MINIGAME_SCENE_KEY, DEN_SCENE_KEY]) {
       this.game.scene.stop(other);
     }
     this.game.scene.start(key, data);
@@ -536,8 +564,15 @@ export class Session {
   }
 
   /** The hook's "write a save": `ids` cleared on the default level, stored like a real result. */
-  writeCleared(ids: readonly MinigameId[]): void {
-    const clear = { cleared: true, cans: 0, cansTotal: 3, mastery: false, steps: 1, score: 0 };
+  writeCleared(ids: readonly MinigameId[], cans = 0): void {
+    const clear = {
+      cleared: true,
+      cans,
+      cansTotal: Math.max(3, cans),
+      mastery: false,
+      steps: 1,
+      score: 0,
+    };
     this.save = ids.reduce(
       (save, id) => recordResult(save, id, DEFAULT_DIFFICULTY, clear),
       newSave(),
@@ -589,7 +624,10 @@ export class Session {
     if (this.manager.depth > 0) return;
     this.place = place;
     this.save = { ...this.save, lastPlace: place };
-    this.manager.push(this.placeCard(place));
+    // The den is a place with no minigame: it opens its own screen, not a place card.
+    // It opens on the next frame: the street scene is in the middle of its own step right now.
+    if (placeById(place).minigame === null) this.denRequested = true;
+    else this.manager.push(this.placeCard(place));
   }
 
   private placeCard(place: PlaceId) {
@@ -607,6 +645,49 @@ export class Session {
         this.startMinigame({ id, difficulty: this.settings.difficulty, intro: true });
       },
     });
+  }
+
+  // ---- The den -------------------------------------------------------------------------------
+
+  /** The alley box: the den scene behind the den screen. Leaving puts the cat back in the street. */
+  openDen(): void {
+    this.manager.clear();
+    this.mode = 'den';
+    this.attempt = null;
+    this.street = null;
+    this.ended = false;
+    this.place = 'alley-box';
+    this.startScene(DEN_SCENE_KEY, {
+      shown: () => DEN_CATALOGUE.filter((item) => isShown(this.save, item.id)).map((i) => i.id),
+      motion: this.motion,
+    });
+    this.manager.push(
+      createDenScreen({
+        i18n: this.i18n,
+        get: () => this.save,
+        onBuy: (id) => {
+          this.buyDenItem(id);
+        },
+        onToggle: (id) => {
+          this.save = toggleShown(this.save, id);
+          this.persist();
+          this.manager.refresh();
+        },
+        onBack: () => {
+          this.backToStreet();
+        },
+      }),
+    );
+    this.syncPause();
+  }
+
+  private buyDenItem(id: DenItemId): void {
+    const result = buy(this.save, id);
+    if (!result.ok) return;
+    this.save = result.save;
+    this.persist();
+    this.audio.play('can');
+    this.manager.refresh();
   }
 
   // ---- Minigames -----------------------------------------------------------------------------

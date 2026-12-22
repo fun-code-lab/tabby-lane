@@ -1,6 +1,7 @@
 // The art registry (SPEC §7.1). Every sprite sheet, tileset, tilemap and rig is registered here;
 // `npm run art:check` and the registry test validate everything listed.
 import type { ArtRegistry } from './format';
+import { catCurlRig } from './rigs/cat-curl';
 import { catIdle } from './rigs/cat-idle';
 import { laundryRig } from './rigs/laundry';
 import { buildingSiteSprites } from './sprites/building-site';
@@ -8,6 +9,7 @@ import { carParkSprites } from './sprites/car-park';
 import { breathingRig } from './rigs/breathing';
 import { bedroomSprites } from './sprites/bedroom';
 import { poseSheets } from './sprites/cat-pose';
+import { denSprites } from './sprites/den';
 import { cushionStackSprites } from './sprites/cushion-stack';
 import { mothSprites } from './sprites/moth';
 import { plushShopSprites } from './sprites/plush-shop';
@@ -23,6 +25,7 @@ import { shaftSprites } from './sprites/shaft';
 import { streetSprites } from './sprites/street';
 import { bedroomMap, bedroomTiles } from './tiles/bedroom';
 import { courtyardMap, courtyardTiles } from './tiles/courtyard';
+import { denMap, denTiles } from './tiles/den';
 import { hallwayMaps, hallwayTiles } from './tiles/hallway';
 import { buildingSiteMap, buildingSiteTiles } from './tiles/building-site';
 import { carParkMap, carParkTiles } from './tiles/car-park';
@@ -63,6 +66,7 @@ export const artRegistry: ArtRegistry = {
     ...mothSprites,
     ...carParkSprites,
     ...buildingSiteSprites,
+    ...denSprites,
   ],
   tilesets: [
     lobbyTiles,
@@ -78,6 +82,7 @@ export const artRegistry: ArtRegistry = {
     nightLampTiles,
     carParkTiles,
     buildingSiteTiles,
+    denTiles,
   ],
   tilemaps: [
     lobbyMap,
@@ -93,6 +98,7 @@ export const artRegistry: ArtRegistry = {
     nightLampMap,
     carParkMap,
     buildingSiteMap,
+    denMap,
   ],
-  rigs: [catIdle, laundryRig, breathingRig],
+  rigs: [catIdle, laundryRig, breathingRig, catCurlRig],
 };

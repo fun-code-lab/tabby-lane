@@ -40,7 +40,7 @@ import type { Session } from './session';
 
 export interface HookState {
   /** `title` until something starts, then what runs behind the screens. */
-  screen: 'title' | 'street' | 'minigame';
+  screen: 'title' | 'street' | 'minigame' | 'den';
   /** The screen over the game (`title`, `place-card`, `intro`, `pause`, `results`…), if any. */
   ui: string | null;
   /** The place last entered. */
@@ -53,6 +53,8 @@ export interface HookState {
   /** Attempts played in this run (1 for the first, +1 for each restart). */
   attempts: number;
   result: FinalResult | null;
+  /** The den: what is owned and hidden in the save, the wallet, and what the scene draws now. */
+  den: { owned: string[]; hidden: string[]; balance: number; drawn: string[] };
   /** The saved progress in short: minigames cleared, cans earned, the place last entered. */
   progress: { cleared: number; cans: number; lastPlace: PlaceId | null };
   settings: Settings;
@@ -268,8 +270,11 @@ export interface E2eHook {
   restart(): void;
   /** Erases the save and goes back to the title screen. */
   resetSave(): void;
-  /** Replaces the save with one that has exactly `cleared` cleared, and stores it. */
-  writeSave(cleared: readonly MinigameId[]): void;
+  /**
+   * Replaces the save with one that has exactly `cleared` cleared, each with `cans` cans collected
+   * (0 by default), and stores it.
+   */
+  writeSave(cleared: readonly MinigameId[], cans?: number): void;
   /** Keeps the intro card open until the player dismisses it (so a test can look at it). */
   holdIntro(hold: boolean): void;
 }
@@ -489,6 +494,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         attempts: 0,
         result: null,
         progress: session.progressSummary(),
+        den: session.denSummary(),
         settings: session.settings,
         audio: session.audioSummary(),
         boxTrip: null,
@@ -595,8 +601,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
     resetSave() {
       session.resetSave();
     },
-    writeSave(cleared) {
-      session.writeCleared(cleared);
+    writeSave(cleared, cans = 0) {
+      session.writeCleared(cleared, cans);
     },
     holdIntro(hold) {
       session.holdIntro = hold;

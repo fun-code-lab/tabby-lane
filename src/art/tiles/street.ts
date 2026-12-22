@@ -811,7 +811,7 @@ export const streetMap: TileMap = {
 export interface StreetFront {
   /** Id of the place (`core/street/places.ts`); the art knows it only as a string. */
   readonly place: string;
-  readonly kind: 'door' | 'window' | 'manhole' | 'ramp' | 'fence' | 'lamp';
+  readonly kind: 'door' | 'window' | 'manhole' | 'ramp' | 'fence' | 'lamp' | 'box';
   /** Centre of the door, window or lid, in street pixels. */
   readonly x: number;
   /** Bottom of the marker sprite: where it floats, above the place. */
@@ -825,6 +825,7 @@ export const STREET_FRONTS: readonly StreetFront[] = [
   { place: 'courtyard-gate', kind: 'door', x: 1120, markerY: 126 },
   { place: 'bedroom-window', kind: 'window', x: 1608, markerY: 126 },
   { place: 'hallway-cat-flap', kind: 'door', x: 544, markerY: 156 },
+  { place: 'alley-box', kind: 'box', x: 320, markerY: 186 },
   { place: 'library-door', kind: 'door', x: 2016, markerY: 138 },
   { place: 'toy-shop-window', kind: 'window', x: 2320, markerY: 140 },
   { place: 'living-room-window', kind: 'window', x: 2536, markerY: 126 },
@@ -876,7 +877,7 @@ export const LAUNDRY_ORIGIN = {
 
 /** Furniture and ambient actors: `x` is the anchor (middle of the bottom row), `y` the feet line. */
 export interface StreetProp {
-  readonly sheet: 'bench' | 'bins';
+  readonly sheet: 'bench' | 'bins' | 'den-box-street';
   readonly x: number;
   readonly y: number;
 }
@@ -884,6 +885,8 @@ export interface StreetProp {
 export const STREET_PROPS: readonly StreetProp[] = [
   { sheet: 'bench', x: 64, y: 222 },
   { sheet: 'bins', x: 232, y: 222 },
+  // The den: the cat's box in the alley with the laundry line (P5.S2).
+  { sheet: 'den-box-street', x: 320, y: 224 },
   { sheet: 'bins', x: 598, y: 222 },
   { sheet: 'bench', x: 648, y: 222 },
   { sheet: 'bench', x: 890, y: 222 },

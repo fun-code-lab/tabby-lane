@@ -33,6 +33,7 @@ describe('places', () => {
   it('MVP places sit in order without overlap and inside 4 screens', () => {
     const inOrder = [
       'lobby-door',
+      'alley-box',
       'kitchen-window',
       'hallway-cat-flap',
       'manhole',
@@ -61,11 +62,10 @@ describe('places', () => {
       'kitchen-window',
       'manhole',
       'hallway-cat-flap',
+      'alley-box',
     ]);
-    // Every place but the den, which P5 builds.
-    expect(placesOnStreet(FULL_STREET_W).map((p) => p.id)).toEqual(
-      PLACES.map((p) => p.id).filter((id) => id !== 'alley-box'),
-    );
+    // Every place, the den's alley box included (P5.S2 built it).
+    expect(placesOnStreet(FULL_STREET_W).map((p) => p.id)).toEqual(PLACES.map((p) => p.id));
     expect(placeById('lobby-door').gate).toBe(0);
     expect(() => placeById('nowhere' as never)).toThrow();
   });
@@ -76,6 +76,7 @@ describe('places', () => {
     // West to east, as the street is drawn (PLAN P4.S1): the vet clinic is at the very end.
     const inOrder: readonly PlaceId[] = [
       'lobby-door',
+      'alley-box',
       'kitchen-window',
       'hallway-cat-flap',
       'manhole',
@@ -104,8 +105,10 @@ describe('places', () => {
       new Set([0, 1, 2, 3, 4, 5, 6]),
     );
     expect(Math.floor(placeById('vet-clinic-door').x / SCREEN_W)).toBe(STREET_SCREENS - 1);
-    // The den is not on the street until P5, and the lamp and the vet are the night places.
-    expect(placesOnStreet(STREET_W).some((p) => p.id === 'alley-box')).toBe(false);
+    // The den's box is in the alley of the first screen, open from the start (FR-23).
+    expect(placeById('alley-box').x).toBeLessThan(SCREEN_W);
+    expect(placeById('alley-box').gate).toBe(0);
+    expect(placesOnStreet(STREET_W).some((p) => p.id === 'alley-box')).toBe(true);
   });
 
   it('every place has an area, and the areas run from west to east', () => {

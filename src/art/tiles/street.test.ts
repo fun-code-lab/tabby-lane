@@ -95,6 +95,7 @@ describe('street background', () => {
       'courtyard-gate',
       'bedroom-window',
       'hallway-cat-flap',
+      'alley-box',
       'library-door',
       'toy-shop-window',
       'living-room-window',
@@ -108,6 +109,12 @@ describe('street background', () => {
       if (front.kind === 'manhole') {
         // The lid lies in the pavement rows, under the cat's feet line.
         expect(at(world, col, STREET_ROWS - 2)).not.toBe(NO_TILE);
+      } else if (front.kind === 'box') {
+        // The den's box stands in the open alley between two buildings, on the pavement.
+        expect(at(world, col, SIDEWALK_ROW), front.place).not.toBe(NO_TILE);
+        expect(at(world, col, Math.floor(front.markerY / TILE_SIZE) + 1), front.place).toBe(
+          NO_TILE,
+        );
       } else if (front.kind === 'lamp') {
         // The marker floats at the lamp post, which is in the foreground layer.
         const row = Math.floor(front.markerY / TILE_SIZE);

@@ -63,6 +63,15 @@ async function auditEveryScreen(page: Page, label: string, names: Names): Promis
   await page.keyboard.press('Escape');
   await waitUi(page, null);
 
+  // The den, in the alley box: always open, a screen of its own instead of a place card.
+  await page.evaluate(() => {
+    window.__tabbylane?.gotoPlace('alley-box');
+  });
+  await page.keyboard.press('KeyE');
+  await at('den', 'den');
+  await page.keyboard.press('Escape');
+  await waitUi(page, null);
+
   // A place that is still locked, with its gate; then the one that can be played.
   await page.evaluate(() => {
     window.__tabbylane?.gotoPlace('manhole');

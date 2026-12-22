@@ -39,7 +39,8 @@ export interface PlaceDef {
   /**
    * Where the place is on the full street of 7 screens (3360 px), in street pixels: the centre of
    * its door, window or lid. A build whose street is shorter has only the places left of its end.
-   * `x` is the 7-screen street of P4.S1 (library door 2016 … vet clinic 3328).
+   * `x` is the 7-screen street of P4.S1 (library door 2016 … vet clinic 3328); the den's box
+   * stands in the alley of the first screen (P5.S2).
    */
   readonly x: number;
 }
@@ -58,11 +59,8 @@ export const PLACES: readonly PlaceDef[] = Object.freeze([
   { id: 'car-park-ramp', area: 'works', minigame: 'cart-run', gate: 6, x: 2832 },
   { id: 'building-site-fence', area: 'works', minigame: 'hoist', gate: 7, x: 2992 },
   { id: 'vet-clinic-door', area: 'night', minigame: 'vet-escape', gate: 10, x: 3328 },
-  { id: 'alley-box', area: 'night', minigame: null, gate: 0, x: 3168 },
+  { id: 'alley-box', area: 'home-block', minigame: null, gate: 0, x: 320 },
 ]);
-
-/** The den (the alley box) is built in P5: until then it is not on the street. */
-export const DEN_BUILT = false as boolean;
 
 /** The place `id`; throws if it is not in the table. */
 export function placeById(id: PlaceId): PlaceDef {
@@ -73,5 +71,5 @@ export function placeById(id: PlaceId): PlaceDef {
 
 /** The places that stand on a street `width` px long: this build only has those (FR-4). */
 export function placesOnStreet(width: number): readonly PlaceDef[] {
-  return PLACES.filter((place) => place.x < width && (DEN_BUILT || place.minigame !== null));
+  return PLACES.filter((place) => place.x < width);
 }

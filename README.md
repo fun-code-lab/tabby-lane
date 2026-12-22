@@ -9,6 +9,11 @@ Walk the cat along the street. A paw above a door or a window means you can go i
 it is still shut. Stand there and press **Action** to open the place's card, then **Play**. Six places are open
 in this version; the others are coming.
 
+The cardboard box in the first alley is the cat's **den**. It is always open: press **Action** there
+to spend the cans you have collected on eight things for it (a blanket, a bowl, a scratching post, a
+lamp, a plant, a cushion, a poster and a toy mouse). They only decorate the den, and each can be
+shown or hidden.
+
 ### Controls
 
 |                     | Keyboard            | Gamepad                   | Touch            |

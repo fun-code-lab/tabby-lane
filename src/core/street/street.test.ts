@@ -43,7 +43,7 @@ describe('street', () => {
     expect(types([stepStreet(state, { ...NO_INPUT, action: true })])).not.toContain('enterPlace');
 
     // Between the doors, nothing.
-    walkTo(state, 300);
+    walkTo(state, 232);
     expect(state.nearPlace).toBeNull();
     expect(types([stepStreet(state, press())])).not.toContain('enterPlace');
 

@@ -4,6 +4,7 @@ import { PRODUCT_NAME } from './app/config';
 import { BootScene } from './render/boot-scene';
 import { createGame } from './render/game';
 import { MinigameScene } from './render/minigame-scene';
+import { DenScene } from './render/den-scene';
 import { StreetScene } from './render/street-scene';
 
 document.title = PRODUCT_NAME;
@@ -12,7 +13,7 @@ const app = document.getElementById('app');
 const ui = document.getElementById('ui');
 if (!app || !ui) throw new Error('Missing #app or #ui element');
 
-const game = createGame(app, [BootScene, StreetScene, MinigameScene]);
+const game = createGame(app, [BootScene, StreetScene, MinigameScene, DenScene]);
 const session = startApp(game, ui);
 
 // The test hook and the no-menus play pages: e2e builds and the dev server only, never `dist/`.
