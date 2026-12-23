@@ -832,3 +832,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** with `CI` set, the Firefox project runs headed and the workflows run `npm run e2e` under `xvfb-run`; the job limit is 60 minutes.
 - **Alternatives:** dropping Firefox from CI (NFR-6 asks for it).
 - **Affects:** `ci.yml`, `pages.yml`, `playwright.config.ts`. The Canvas fallback error stays open.
+
+### #77 — Canvas textures when there is no WebGL
+- **Date:** 2026-12-23 · **Who:** agent (claude-code/claude-sonnet-5-6)
+- **Context:** in a browser without WebGL, Phaser falls back to the Canvas renderer, which threw in `drawImage` on the first frame: the data textures of #28 only work in WebGL.
+- **Decision:** `render/textures.ts` keeps data textures for WebGL and builds 2D canvas textures for the Canvas renderer. The Canvas renderer draws no tints, so the shading of a hidden or knocked cat and of the street at night is missing there.
+- **Alternatives:** requiring WebGL and showing a message (shuts out browsers that can run the game); canvas textures everywhere (brings back the boot cost of #28).
+- **Affects:** every scene; `e2e/no-webgl.spec.ts`.

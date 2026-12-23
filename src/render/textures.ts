@@ -21,6 +21,8 @@ import {
 const BYTES_PER_PIXEL = 4;
 /** Tiles per row in a tileset texture. */
 const TILESET_COLUMNS = 16;
+/** `Phaser.CANVAS`: this module only imports Phaser's types. */
+const CANVAS_RENDERER = 1;
 
 const RGB_BY_CHAR = new Map<string, readonly [number, number, number]>();
 
@@ -218,20 +220,36 @@ export interface TextureReport {
   readonly ms: number;
 }
 
+/**
+ * RGBA bytes as a texture. WebGL takes them as they are: a 2D canvas first would make the GPU
+ * upload wait for a read-back (about 70 ms for the first texture in software GL, DECISIONS #28).
+ * The Canvas renderer (a browser without WebGL) cannot draw a data texture, so it gets a canvas.
+ */
+function addRgbaTexture(
+  textures: Phaser.Textures.TextureManager,
+  key: string,
+  { width, height, data }: PackedImage,
+): Phaser.Textures.Texture {
+  if (textures.game.renderer.type !== CANVAS_RENDERER) {
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    const texture = textures.addUint8Array(key, bytes, width, height);
+    if (!texture) throw new Error(`Texture "${key}" could not be created`);
+    return texture;
+  }
+  const texture = textures.createCanvas(key, width, height);
+  if (!texture) throw new Error(`Texture "${key}" could not be created`);
+  const image = texture.context.createImageData(width, height);
+  image.data.set(data);
+  texture.context.putImageData(image, 0, 0);
+  return texture;
+}
+
 function addAtlas(
   textures: Phaser.Textures.TextureManager,
   key: string,
   atlas: PackedAtlas,
 ): number {
-  // The RGBA bytes go straight to a data texture: a 2D canvas first would make the GPU upload
-  // wait for a read-back (about 70 ms for the first texture in software GL, DECISIONS #28).
-  const texture = textures.addUint8Array(
-    key,
-    new Uint8Array(atlas.data.buffer, atlas.data.byteOffset, atlas.data.byteLength),
-    atlas.width,
-    atlas.height,
-  );
-  if (!texture) throw new Error(`Texture "${key}" could not be created`);
+  const texture = addRgbaTexture(textures, key, atlas);
   for (const cell of atlas.cells) texture.add(cell.name, 0, cell.x, cell.y, cell.w, cell.h);
   return atlas.cells.length;
 }
@@ -280,19 +298,13 @@ export function buildTextures(
   return { textures: built, frames, animations, ms: performance.now() - start };
 }
 
-/** Adds one RGBA image as a data texture with the given key (no 2D canvas, DECISIONS #28). */
+/** Adds one RGBA image as a texture with the given key. */
 export function addImageTexture(
   textures: Phaser.Textures.TextureManager,
   key: string,
   image: PackedImage,
 ): void {
-  const texture = textures.addUint8Array(
-    key,
-    new Uint8Array(image.data.buffer, image.data.byteOffset, image.data.byteLength),
-    image.width,
-    image.height,
-  );
-  if (!texture) throw new Error(`Texture "${key}" could not be created`);
+  addRgbaTexture(textures, key, image);
 }
 
 /**
