@@ -14,7 +14,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +27,7 @@ jobs:
       - run: npm run test:coverage
       - run: npm run test:slow
       - run: npx playwright install --with-deps chromium firefox
-      - run: npm run e2e
+      - run: xvfb-run --auto-servernum npm run e2e
       - run: npm run build
       - run: npm run check:release
       - uses: actions/upload-pages-artifact@v3

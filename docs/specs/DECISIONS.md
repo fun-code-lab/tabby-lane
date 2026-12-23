@@ -825,3 +825,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** `testTimeout: 300_000` for slow tests. No seed, assertion or budget changes.
 - **Alternatives:** fewer seeds (weaker test); a timeout on that test only (the next long ladder would need it again).
 - **Affects:** `npm run test:slow` in `ci.yml` and `pages.yml`.
+
+### #76 — Firefox E2E under a virtual display in CI
+- **Date:** 2026-12-23 · **Who:** agent (claude-code/claude-sonnet-5-6)
+- **Context:** in GitHub Actions the Firefox E2E tests failed one after another and the job hit its 30 minute limit. Disabling WebGL in Firefox locally gives the same pattern: Phaser falls back to Canvas and throws in `drawImage`. Headless Firefox on the Linux runner most likely has no WebGL.
+- **Decision:** with `CI` set, the Firefox project runs headed and the workflows run `npm run e2e` under `xvfb-run`; the job limit is 60 minutes.
+- **Alternatives:** dropping Firefox from CI (NFR-6 asks for it).
+- **Affects:** `ci.yml`, `pages.yml`, `playwright.config.ts`. The Canvas fallback error stays open.

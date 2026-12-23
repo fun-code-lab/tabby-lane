@@ -40,6 +40,8 @@ export default defineConfig({
       testIgnore: /touch\.spec\.ts|box-trip-fps\.spec\.ts|performance\.spec\.ts/,
       use: {
         ...devices['Desktop Firefox'],
+        // Headless Firefox on the Linux runners has no WebGL: CI runs it headed, under xvfb.
+        headless: !process.env.CI,
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
       },
     },
