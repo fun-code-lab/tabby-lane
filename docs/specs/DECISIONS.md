@@ -818,3 +818,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** when the last card closes, `Session` samples the devices right then (using up the latched press that closed it), clears the held input and pending presses, and does not discard the next frame. For this, the keyboard source listens in the capture phase and is created before `attachMenuKeys` (also capture). So a key that closes a menu (Escape, E, Z) is latched before the menu acts on it. Enter and Space on buttons activate as default actions after dispatch, so they are latched already too. Gamepad presses are sampled in the frame before the menu handles them. A card that opens still discards the press in flight, as before.
 - **Tests:** `src/input/keyboard.test.ts › latches a press before the menu keys see it` and `e2e/minigame-frame.spec.ts › a press right after a card closes reaches the game, and the press that closed it does not`. It closes the title card and dispatches Escape in the same task, then checks that the Escape that closes the pause menu does not reopen it. Both tests fail without the fix. The original test passed 30 of 30 repeated runs in Firefox with it.
 - **Alternatives:** adding a frame wait to the test (that only hides a real lost-input bug, and the test must not be weakened); remembering event timestamps per press (more state for the same result).
+
+### #75 — Longer timeout for slow simulations
+- **Date:** 2026-12-23 · **Who:** agent (claude-code/claude-sonnet-5-6)
+- **Context:** in GitHub Actions the `vet-escape` difficulty ladder took 129 s and hit the 120 s timeout of `vitest.slow.config.ts`; it passes locally (61 s).
+- **Decision:** `testTimeout: 300_000` for slow tests. No seed, assertion or budget changes.
+- **Alternatives:** fewer seeds (weaker test); a timeout on that test only (the next long ladder would need it again).
+- **Affects:** `npm run test:slow` in `ci.yml` and `pages.yml`.
