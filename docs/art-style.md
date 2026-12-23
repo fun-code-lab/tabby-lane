@@ -133,3 +133,40 @@ Using the roles:
   a floor tile must include the floor under it.
 - A hiding spot (cardboard box, plant, laundry basket, pram) has a clear dark opening, at least
   20 px wide and 10 px high, so that it reads as a place the cat fits in.
+
+## Tilemaps, rigs and sheets that grew with the game
+
+- A **tilemap** is cut from a larger painted piece into 16×16 tiles of one tileset per place
+  (`src/art/tiles/<place>.ts`). Rooms are 480×270 (one screen) or 960×270 (the lobby, the library, the
+  toy shop, the vet's waiting room); the street is 3360 px wide in several layers; the shaft and the
+  building site are 480×832 and 480×976 and scroll vertically. Layers are `back`, `middle` and
+  `front`; `front` may be transparent and passes in front of the cat. Backgrounds that repeat
+  (the car park) must join at their edges.
+- The **rules and the drawing agree**: every ledge, wall, hiding spot and hazard of a minigame is
+  also in its tilemap at the same place, and a geometry test (`tests/*-geometry.test.ts`) compares
+  them. When you move one, move the other.
+- Cat variants are **separate sheets with the same body** (`cat-carry`, `cat-knead`, `cat-swat`,
+  `cat-climb`, `cat-push`, `cat-ride`, `cat-pose`, `cat-curl`): same palette, same outline, same
+  feet line. Build them from the shared parts in `catKit` (`src/art/sprites/cat.ts`) so that the cat
+  is the same cat everywhere.
+- **Rigs** (`src/art/rigs/`) move parts of a sprite by integer offsets for loops that would be
+  tedious to draw by hand (the cat's idle and curl-up, laundry, breathing). Offsets are 1 px steps;
+  no sub-pixel movement.
+- Humans stay on the base 32×48 body: the neighbour, courier, cook, librarian, clerk, builder,
+  receptionist and vet are palette swaps and overlays, not new bodies. Each must be told apart from
+  the others by **silhouette**, not only by colour (a test compares them).
+
+## Readable cues
+
+- Anything the player must react to is drawn with **shape as well as colour**: a warning triangle, a
+  hatched lane, a bracket, an arrow, a number of pips. Colour alone fails for colour-blind players.
+- A warning appears before the hazard can hit and stays for at least its warning time; the view
+  draws it from the same state the rules use, never from a timer of its own.
+- Furniture that is only scenery is **dim and has no outline**; things the cat can push, climb or be
+  hurt by are **bright and outlined**.
+- Text is never part of a sprite: visible words come from `src/i18n/en.ts` and `es.ts`.
+- Flashes, shakes and flicker respect the limits in `src/render/effects.ts` and are off with
+  reduced motion (NFR-7).
+- Check at **×1** (the smallest size a phone shows) and look at the screenshot: a green suite does
+  not prove that something is visible.
+

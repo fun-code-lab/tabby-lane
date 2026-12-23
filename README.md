@@ -6,8 +6,9 @@ short minigame. TypeScript, Phaser 4 (drawing only), Vite. No backend.
 ## How to play
 
 Walk the cat along the street. A paw above a door or a window means you can go in; a padlock means
-it is still shut. Stand there and press **Action** to open the place's card, then **Play**. Six places are open
-in this version; the others are coming.
+it is still shut. Stand there and press **Action** to open the place's card, then **Play**. Each place
+opens when you have cleared enough minigames; the vet clinic at the far end of the street opens
+last. Clear Vet Escape for the first time to see how the story ends.
 
 The cardboard box in the first alley is the cat's **den**. It is always open: press **Action** there
 to spend the cans you have collected on eight things for it (a blanket, a bowl, a scratching post, a
@@ -71,5 +72,21 @@ Needs Node 22.12 or newer.
   [`docs/art-style.md`](docs/art-style.md)
 - Art preview: `npm run dev`, then `/tabby-lane/art.html` (`?scene=lobby` for the lobby demo); the
   review guide is [`docs/art-review.md`](docs/art-review.md) (in Spanish)
+
+Layers: `src/core` (rules and balance, pure and deterministic), `src/art` (pixel art as data),
+`src/render` (Phaser, drawing only), `src/audio`, `src/ui` (menus in plain HTML), `src/i18n`,
+`src/app` (the session that joins them). To add a minigame, art or a golden run, read
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Publishing
+
+The game is a static site: `npm run build` writes `dist/`, which any static host can serve from any
+folder (the build uses relative paths). The GitHub Pages workflow
+(`.github/workflows/pages.yml`) is started by hand (**Actions › Publish to GitHub Pages › Run
+workflow**): it runs lint, type check, tests with coverage, the slow simulations, the end-to-end
+tests and `npm run check:release` (bundle size, no e2e hook, art preview or media files in the build, licences) and deploys `dist/`
+only when all pass. Enable Pages with the source set to "GitHub Actions" in the repository
+settings first. Nothing is sent anywhere: no backend, no analytics, no external fonts; saves stay
+in the browser's local storage.
 
 Specification and plan: `docs/specs/`. Agent protocol: `AGENTS.md`. Code is MIT licensed.

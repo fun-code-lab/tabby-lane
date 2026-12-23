@@ -32,12 +32,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /touch\.spec\.ts/, // DECISIONS #20: touch runs in mobile Chromium only
+      testIgnore: /touch\.spec\.ts|performance\.spec\.ts/, // DECISIONS #20: touch runs in mobile Chromium only; the throttled frame rate runs there too
       use: { ...devices['Desktop Chrome'], launchOptions: { args: chromiumArgs } },
     },
     {
       name: 'firefox',
-      testIgnore: /touch\.spec\.ts|box-trip-fps\.spec\.ts/,
+      testIgnore: /touch\.spec\.ts|box-trip-fps\.spec\.ts|performance\.spec\.ts/,
       use: {
         ...devices['Desktop Firefox'],
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
