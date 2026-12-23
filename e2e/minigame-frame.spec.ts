@@ -135,6 +135,28 @@ test('pause from the minigame goes back to the street without recording the atte
   expect(await page.evaluate(() => localStorage.getItem('tabbylane.save'))).toBeNull();
 });
 
+test('a press right after a card closes reaches the game, and the press that closed it does not', async ({
+  page,
+}) => {
+  await openGame(page);
+  // The title card closes and Escape comes in the same task: no frame runs in between.
+  await page.evaluate(() => {
+    window.__tabbylane?.startMinigame({ id: 'box-trip', seed: 2, live: true });
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Escape', key: 'Escape' }));
+  });
+  await waitUi(page, 'pause');
+
+  // Escape closes the pause menu; that same press must not open it again on a later frame.
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Escape', key: 'Escape' }));
+  });
+  await frames(page, 6);
+  expect((await hookState(page)).ui).toBeNull();
+  expect((await hookState(page)).status).toBe('running');
+});
+
 test('losing focus pauses the game', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => {

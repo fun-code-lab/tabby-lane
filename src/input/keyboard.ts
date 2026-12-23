@@ -67,8 +67,10 @@ export function createKeyboard(win: Window = window): DeviceSource {
     if (win.document.visibilityState === 'hidden') releaseAll();
   };
 
-  win.addEventListener('keydown', onKeyDown);
-  win.addEventListener('keyup', onKeyUp);
+  // Capture phase: a press is latched before any menu that listens later acts on it (a menu that
+  // closes on that key lets the session use the press up as the card closes).
+  win.addEventListener('keydown', onKeyDown, true);
+  win.addEventListener('keyup', onKeyUp, true);
   win.addEventListener('blur', releaseAll);
   win.document.addEventListener('visibilitychange', onVisibility);
 
@@ -85,8 +87,8 @@ export function createKeyboard(win: Window = window): DeviceSource {
     },
     releaseAll,
     dispose() {
-      win.removeEventListener('keydown', onKeyDown);
-      win.removeEventListener('keyup', onKeyUp);
+      win.removeEventListener('keydown', onKeyDown, true);
+      win.removeEventListener('keyup', onKeyUp, true);
       win.removeEventListener('blur', releaseAll);
       win.document.removeEventListener('visibilitychange', onVisibility);
       heldCodes.clear();

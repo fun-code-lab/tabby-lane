@@ -113,6 +113,23 @@ describe('keyboard', () => {
     expect(key('keydown', 'KeyQ').defaultPrevented).toBe(false);
   });
 
+  it('latches a press before the menu keys see it (both listen in the capture phase)', () => {
+    keyboard = createKeyboard(window);
+    const source = keyboard;
+    let latchedFirst: boolean | null = null;
+    // Like `attachMenuKeys`, attached after the keyboard: a menu that closes on Escape.
+    const menu = (): void => {
+      latchedFirst = source.poll().pressed.pause;
+    };
+    window.addEventListener('keydown', menu, true);
+    try {
+      key('keydown', 'Escape');
+    } finally {
+      window.removeEventListener('keydown', menu, true);
+    }
+    expect(latchedFirst).toBe(true);
+  });
+
   it('releases everything on blur and when the page is hidden', () => {
     keyboard = createKeyboard(window);
     key('keydown', 'ArrowRight');

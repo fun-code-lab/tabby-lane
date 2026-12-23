@@ -187,10 +187,23 @@ export class Session {
 
     this.doc.documentElement.lang = this.i18n.language;
     this.manager.onChange = (top) => {
-      // A card that opens takes the press in flight, even if no frame ran while it was up.
-      if (top !== null) this.wasInterrupted = true;
+      if (top !== null) {
+        // A card that opens takes the press in flight, even if no frame ran while it was up.
+        this.wasInterrupted = true;
+      } else {
+        // The last card closed: the press that closed it is latched already (the devices listen
+        // before the menus), so it is used up here. Discarding the whole next frame instead would
+        // also lose a new press made before that frame runs (DECISIONS #74).
+        this.devices.sample();
+        this.held = NO_INPUT;
+        this.pendingJump = false;
+        this.pendingAction = false;
+        this.wasInterrupted = false;
+      }
       this.syncPause();
     };
+    // After `createKeyboard`: both listen in the capture phase, so the keyboard latches a press
+    // before the menu that closes on it (see `onChange`).
     this.cleanup.push(attachMenuKeys(this.manager, this.win));
 
     const onBlur = (): void => {
