@@ -23,6 +23,7 @@ import { kittenSheets } from './sprites/kitten';
 import { lobbyProps } from './sprites/props';
 import { shaftSprites } from './sprites/shaft';
 import { streetSprites } from './sprites/street';
+import { vetClinicSprites } from './sprites/vet-clinic';
 import { bedroomMap, bedroomTiles } from './tiles/bedroom';
 import { courtyardMap, courtyardTiles } from './tiles/courtyard';
 import { denMap, denTiles } from './tiles/den';
@@ -37,6 +38,7 @@ import { nightLampMap, nightLampTiles } from './tiles/night-lamp';
 import { shaftMap, shaftTiles } from './tiles/shaft';
 import { shopMap, shopTiles } from './tiles/shop';
 import { streetMap, streetTiles } from './tiles/street';
+import { vetClinicMaps, vetClinicTiles } from './tiles/vet-clinic';
 
 export * from './format';
 
@@ -67,6 +69,7 @@ export const artRegistry: ArtRegistry = {
     ...carParkSprites,
     ...buildingSiteSprites,
     ...denSprites,
+    ...vetClinicSprites,
   ],
   tilesets: [
     lobbyTiles,
@@ -83,6 +86,7 @@ export const artRegistry: ArtRegistry = {
     carParkTiles,
     buildingSiteTiles,
     denTiles,
+    vetClinicTiles,
   ],
   tilemaps: [
     lobbyMap,
@@ -99,6 +103,7 @@ export const artRegistry: ArtRegistry = {
     carParkMap,
     buildingSiteMap,
     denMap,
+    ...vetClinicMaps,
   ],
   rigs: [catIdle, laundryRig, breathingRig, catCurlRig],
 };

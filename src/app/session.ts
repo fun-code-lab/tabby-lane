@@ -5,6 +5,7 @@
 //
 //   title → street → place card → intro → minigame → results → street (in front of the place)
 //   title → street → the den (the alley box: no place card) → street
+//   the first clear of Vet Escape → the ending → credits → street (instead of the results card)
 import type Phaser from 'phaser';
 import { createGameAudio, type GameAudio, type Scene } from '../audio/game-audio';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../core/balance/difficulty';
@@ -41,6 +42,7 @@ import { loadSave, writeSave, eraseSave } from '../platform/save-store';
 import { loadSettings, saveSettings, type Settings, type SettingsEnv } from '../platform/settings';
 import type { Storage } from '../platform/storage';
 import { DEN_SCENE_KEY, type DenScene } from '../render/den-scene';
+import { ENDING_SCENE_KEY, type EndingScene } from '../render/ending-scene';
 import { MINIGAME_SCENE_KEY, type MinigameScene } from '../render/minigame-scene';
 import { STREET_SCENE_KEY, type StreetScene } from '../render/street-scene';
 import { isPlayable, viewFor } from '../render/views';
@@ -50,6 +52,7 @@ import { ScreenManager } from '../ui/screen-manager';
 import { createConfirmScreen } from '../ui/screens/confirm';
 import { createCreditsScreen } from '../ui/screens/credits';
 import { createDenScreen } from '../ui/screens/den';
+import { createEndingScreen } from '../ui/screens/ending';
 import { createIntroScreen } from '../ui/screens/intro';
 import { createNoticeScreen, type NoticeKind } from '../ui/screens/notice';
 import { createPauseScreen } from '../ui/screens/pause';
@@ -70,7 +73,7 @@ export const RESULTS_DELAY_MS = 900;
 
 const BOOT_SCENE_KEY = 'boot';
 
-export type Mode = 'title' | 'street' | 'minigame' | 'den';
+export type Mode = 'title' | 'street' | 'minigame' | 'den' | 'ending';
 
 export interface SessionOptions {
   readonly game: Phaser.Game;
@@ -298,6 +301,7 @@ export class Session {
   /** The music that fits now: none once an attempt has ended, so its jingle is heard. */
   private musicScene(): Scene {
     const attempt = this.attempt;
+    if (this.mode === 'ending') return { kind: 'ending' };
     if (this.mode !== 'minigame' || attempt === null) {
       return { kind: 'street', catX: this.street === null ? undefined : catFeetX(this.street.cat) };
     }
@@ -336,6 +340,13 @@ export class Session {
       : null;
   }
 
+  /** The ending scene while the ending plays. */
+  get endingScene(): EndingScene | null {
+    return this.game.scene.isActive(ENDING_SCENE_KEY)
+      ? (this.game.scene.getScene(ENDING_SCENE_KEY) as EndingScene | null)
+      : null;
+  }
+
   private get minigameScene(): MinigameScene | null {
     return this.game.scene.isActive(MINIGAME_SCENE_KEY)
       ? (this.game.scene.getScene(MINIGAME_SCENE_KEY) as MinigameScene | null)
@@ -357,6 +368,17 @@ export class Session {
       balance: walletBalance(this.save),
       drawn: [...(this.denScene?.drawn ?? [])],
     };
+  }
+
+  /** Whether the saved game has played the ending. */
+  get endingSeen(): boolean {
+    return this.save.endingSeen;
+  }
+
+  /** What a tester can see of the ending scene (`null` when it is not playing). */
+  endingSummary(): { drawn: string[]; asleep: boolean } | null {
+    const scene = this.endingScene;
+    return scene === null ? null : { drawn: [...scene.drawn], asleep: scene.sleeping };
   }
 
   /** What a tester can see of the game's progress. */
@@ -443,7 +465,10 @@ export class Session {
         this.recordAttempt(attempt);
       }
       if (this.ended && attempt.status !== 'quit' && now - this.endedAt >= RESULTS_DELAY_MS) {
-        if (this.manager.current?.id !== 'results' && this.manager.depth === 0) this.showResults();
+        if (this.manager.current?.id !== 'results' && this.manager.depth === 0) {
+          if (this.endingDue(attempt)) this.startEnding();
+          else this.showResults();
+        }
       }
     }
 
@@ -451,6 +476,7 @@ export class Session {
 
     this.touch.setVisible(
       this.mode !== 'title' &&
+        this.mode !== 'ending' &&
         this.manager.depth === 0 &&
         !this.rotate.visible &&
         touchVisible(this.settings.touch, this.devices.lastKind),
@@ -478,7 +504,13 @@ export class Session {
 
   private startScene(key: string, data?: object): void {
     this.denRequested = false;
-    for (const other of [BOOT_SCENE_KEY, STREET_SCENE_KEY, MINIGAME_SCENE_KEY, DEN_SCENE_KEY]) {
+    for (const other of [
+      BOOT_SCENE_KEY,
+      STREET_SCENE_KEY,
+      MINIGAME_SCENE_KEY,
+      DEN_SCENE_KEY,
+      ENDING_SCENE_KEY,
+    ]) {
       this.game.scene.stop(other);
     }
     this.game.scene.start(key, data);
@@ -564,7 +596,7 @@ export class Session {
   }
 
   /** The hook's "write a save": `ids` cleared on the default level, stored like a real result. */
-  writeCleared(ids: readonly MinigameId[], cans = 0): void {
+  writeCleared(ids: readonly MinigameId[], cans = 0, endingSeen = false): void {
     const clear = {
       cleared: true,
       cans,
@@ -577,6 +609,7 @@ export class Session {
       (save, id) => recordResult(save, id, DEFAULT_DIFFICULTY, clear),
       newSave(),
     );
+    if (endingSeen) this.save = { ...this.save, endingSeen };
     this.persist();
   }
 
@@ -688,6 +721,52 @@ export class Session {
     this.persist();
     this.audio.play('can');
     this.manager.refresh();
+  }
+
+  // ---- The ending ----------------------------------------------------------------------------
+
+  /** The first clear of Vet Escape plays the ending instead of the results card (FR-22). */
+  private endingDue(attempt: Attempt<unknown>): boolean {
+    return attempt.def.id === 'vet-escape' && attempt.status === 'cleared' && !this.save.endingSeen;
+  }
+
+  /**
+   * The alley at sunset with the cat asleep in its box and the street waving, then the credits.
+   * It is marked as seen when it starts, so that it plays once even if the page is closed in it.
+   */
+  startEnding(): void {
+    this.manager.clear();
+    this.mode = 'ending';
+    this.attempt = null;
+    this.street = null;
+    this.ended = false;
+    this.save = { ...this.save, endingSeen: true };
+    this.persist();
+    this.startScene(ENDING_SCENE_KEY, {
+      shown: () => DEN_CATALOGUE.filter((item) => isShown(this.save, item.id)).map((i) => i.id),
+      motion: this.motion,
+    });
+    this.manager.push(
+      createEndingScreen({
+        i18n: this.i18n,
+        onContinue: () => {
+          this.showEndingCredits();
+        },
+      }),
+    );
+    this.syncPause();
+  }
+
+  private showEndingCredits(): void {
+    this.manager.push(
+      createCreditsScreen({
+        i18n: this.i18n,
+        afterEnding: true,
+        onBack: () => {
+          this.backToStreet();
+        },
+      }),
+    );
   }
 
   // ---- Minigames -----------------------------------------------------------------------------

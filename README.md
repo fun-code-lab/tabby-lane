@@ -44,6 +44,7 @@ press as a gesture, so with only a pad there is no sound until a key, click or t
 | Street lamp         | Moth and Lamp      | chase    | Jump from the street furniture to catch the moths round the lamp.  |
 | Car park ramp       | Trolley Dash       | dash     | Ride the trolley down the ramp: hop, duck, brake for cars.         |
 | Building site fence | The Hoist          | ride     | Climb the scaffold by ladder or hoist; duck planks, dodge buckets. |
+| Vet clinic door     | Vet Escape         | all      | Sneak, jump and ride out of the clinic; a catch restarts the room. |
 
 More places open as you clear minigames. Measured clear rates per difficulty are in
 [`docs/difficulty.md`](docs/difficulty.md).

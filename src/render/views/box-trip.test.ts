@@ -146,8 +146,10 @@ describe('box-trip view', () => {
 
   it('only uses sheets that exist and has a view registered', () => {
     expect(hasView('box-trip')).toBe(true);
-    expect(hasView('vet-escape')).toBe(false);
-    expect(() => viewFor('vet-escape')).toThrow(/no view/);
+    // Every minigame has its view since P5.S4 (vet-escape was the last): an unknown id has none.
+    expect(hasView('vet-escape')).toBe(true);
+    expect(hasView('not-a-minigame' as never)).toBe(false);
+    expect(() => viewFor('not-a-minigame' as never)).toThrow(/no view/);
     const sheets = new Map(artRegistry.sheets.map((sheet) => [sheet.id, sheet]));
     const required: [string, string[]][] = [
       [

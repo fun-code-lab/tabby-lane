@@ -16,6 +16,7 @@ import type { LibraryEvent } from '../core/minigames/library';
 import type { MothEvent } from '../core/minigames/moth';
 import type { PlushShopEvent } from '../core/minigames/plush-shop';
 import type { RisingWaterEvent } from '../core/minigames/rising-water';
+import type { VetEscapeEvent } from '../core/minigames/vet-escape';
 import type { StreetEvent } from '../core/street/street';
 import type { AudioOutput } from './output';
 import { zz, type ZzfxParams } from './params';
@@ -723,7 +724,8 @@ export type SoundedEventType =
   | PlushShopEvent['type']
   | RisingWaterEvent['type']
   | StreetEvent['type']
-  | TimeLostEvent['type'];
+  | TimeLostEvent['type']
+  | VetEscapeEvent['type'];
 
 /** The kitchen's hazard events sound by the kind of hazard. */
 export const HAZARD_SOUNDS: Readonly<
@@ -854,6 +856,17 @@ export const EVENT_SOUNDS: Readonly<Record<SoundedEventType, SoundName>> = {
   bucketFall: 'whoosh',
   bucketLanded: 'clang',
   topReached: 'goalChime',
+  dozed: 'sigh',
+  stirred: 'sniff',
+  woke: 'glance',
+  boxWobble: 'rattle',
+  boxFall: 'whoosh',
+  boxLanded: 'clang',
+  doorReached: 'door',
+  sectionFailed: 'uhoh',
+  sectionRestart: 'settle',
+  sectionCleared: 'lift',
+  escaped: 'goalChime',
 };
 
 export const ENDED_SOUNDS: Readonly<Record<AttemptEndedEvent['status'], SoundName>> = {

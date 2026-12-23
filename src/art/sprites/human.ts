@@ -977,6 +977,203 @@ function builderSheet(): SpriteSheet {
 
 export const builder: SpriteSheet = builderSheet();
 
+// --- The receptionist, the vet and the street's wavers (Vet Escape and the ending) ---------------
+
+/**
+ * Receptionist: dark hair, a grey headset with a microphone, a teal blouse and a badge. She sits
+ * behind the counter in the waiting room (the counter hides her legs): she types (`idle`, side on),
+ * is half turned while she is about to look the other way (`turn`) and jumps with a "!" when the
+ * cat gives herself away (`caught`).
+ */
+const HEADSET = paint(14, 11, [
+  [3, 0, 8, 1, '8'],
+  [2, 1, 1, 3, '8'],
+  [11, 1, 1, 2, '8'],
+  [0, 4, 4, 4, '7'],
+  [1, 4, 2, 4, '9'],
+  [3, 8, 6, 1, '7'],
+  [9, 8, 3, 1, '7'],
+  [11, 9, 2, 1, '7'],
+  [12, 10, 1, 1, '9'],
+]);
+const BADGE = paint(4, 4, [
+  [0, 0, 4, 4, 'u'],
+  [0, 3, 4, 1, '9'],
+  [1, 1, 2, 1, 'h'],
+]);
+
+const RECEPTIONIST: HumanVariant = {
+  id: 'receptionist',
+  // Fair skin, near-black hair, a teal blouse over a dusk-blue skirt.
+  swap: { ...FAIR, '3': '2', e: 'g', k: 'r', h: 'p', p: 'o' },
+  overlays: [
+    { name: 'headset', attach: 'head', part: HEADSET, place: everywhere(-1, -1) },
+    { name: 'badge', attach: 'torso', part: BADGE, place: everywhere(6, 2) },
+  ],
+};
+
+const RECEPTIONIST_POSES: Readonly<Record<string, readonly Pose[]>> = {
+  // Typing: both forearms out in front, the head nodding.
+  idle: [
+    { stance: 'side', sink: 0, head: [1, 0], near: 'carry', far: 'carry', ...STAND },
+    { stance: 'side', sink: 1, head: [1, 0], near: 'carry', far: 'carry', ...STAND },
+  ],
+  // Square on: she is turning round (the old look still counts until it ends).
+  turn: [
+    { stance: 'front', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'front', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  caught: [
+    {
+      stance: 'front',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 2,
+      near: 'up',
+      far: 'down',
+      ...STAND,
+    },
+    {
+      stance: 'front',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 1,
+      near: 'up',
+      far: 'up',
+      ...STAND,
+    },
+  ],
+};
+
+/**
+ * Vet: a white coat over a green shirt, a round head mirror on a band and a stethoscope round the
+ * neck. She stands in the door of the exam room (`idle`) and points when the cat is caught
+ * (`caught`).
+ */
+const HEAD_MIRROR = paint(12, 6, [
+  [1, 0, 9, 1, 'u'],
+  [0, 1, 1, 2, 'u'],
+  [10, 1, 1, 1, 'u'],
+  [5, 1, 3, 3, '9'],
+  [6, 2, 1, 1, 'u'],
+]);
+const STETHOSCOPE = paint(6, 10, [
+  [0, 0, 1, 7, '7'],
+  [5, 0, 1, 7, '7'],
+  [1, 7, 4, 1, '7'],
+  [2, 8, 2, 2, '9'],
+]);
+const COAT = paint(4, 14, [
+  [0, 0, 4, 14, 'u'],
+  [3, 0, 1, 14, '9'],
+  [0, 13, 4, 1, '9'],
+]);
+
+const VET: HumanVariant = {
+  id: 'vet',
+  // Deep skin, dark hair, a white coat over a green shirt.
+  swap: { ...DEEP, '3': 'k', e: 'j', k: 'r', h: 'm', p: 'l' },
+  overlays: [
+    { name: 'mirror', attach: 'head', part: HEAD_MIRROR, place: everywhere(1, -3) },
+    { name: 'stethoscope', attach: 'torso', part: STETHOSCOPE, place: everywhere(1, -1) },
+    { name: 'coat', attach: 'torso', part: COAT, place: everywhere(8, 0) },
+  ],
+};
+
+const VET_POSES: Readonly<Record<string, readonly Pose[]>> = {
+  idle: [
+    { stance: 'side', sink: 0, head: [0, 0], near: 'down', far: 'down', ...STAND },
+    { stance: 'side', sink: 1, head: [0, 0], near: 'down', far: 'down', ...STAND },
+  ],
+  // Pointing at the cat with a "!" over her head.
+  caught: [
+    {
+      stance: 'side',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 2,
+      near: 'up',
+      far: 'down',
+      ...STAND,
+    },
+    {
+      stance: 'side',
+      sink: 0,
+      head: [0, 0],
+      open: true,
+      mark: 1,
+      near: 'up',
+      far: 'down',
+      ...STAND,
+    },
+  ],
+};
+
+/** Waving at the cat: one arm up, swinging between two heights. */
+const WAVE_POSES: readonly Pose[] = [
+  { stance: 'side', sink: 0, head: [0, 0], open: true, near: 'up', far: 'down', ...STAND },
+  { stance: 'side', sink: 1, head: [0, 0], open: true, near: 'forward', far: 'down', ...STAND },
+];
+
+function posedSheet(
+  variant: HumanVariant,
+  poses: Readonly<Record<string, readonly Pose[]>>,
+  fps: (name: string) => number,
+): SpriteSheet {
+  const animations: Record<string, Animation> = {};
+  for (const [name, list] of Object.entries(poses)) {
+    const frames = list.map((pose, index) =>
+      placeOverlays(variant, name, index, { ...drawPose(pose), mirrored: false }),
+    );
+    animations[name] = anim(fps(name), true, frames);
+  }
+  return {
+    id: variant.id,
+    frameW: HUMAN_WIDTH,
+    frameH: HUMAN_HEIGHT,
+    anchor: HUMAN_ANCHOR,
+    animations,
+  };
+}
+
+export const receptionist: SpriteSheet = posedSheet(RECEPTIONIST, RECEPTIONIST_POSES, (name) =>
+  name === 'caught' ? 6 : name === 'turn' ? 4 : 3,
+);
+export const vet: SpriteSheet = posedSheet(VET, VET_POSES, (name) => (name === 'caught' ? 6 : 2));
+
+/**
+ * The street's people at the ending: the lobby's three and the cook wave, with what they carry
+ * left out (a courier waves with the parcel under his arm).
+ */
+const waver = (variant: HumanVariant, id: string): SpriteSheet =>
+  posedSheet(
+    {
+      ...variant,
+      id,
+      overlays: variant.overlays.filter((o) => o.name !== 'parcel'),
+    },
+    { wave: WAVE_POSES },
+    () => 3,
+  );
+
+export const waveConcierge: SpriteSheet = waver(CONCIERGE, 'wave-concierge');
+export const waveNeighbour: SpriteSheet = waver(NEIGHBOUR, 'wave-neighbour');
+export const waveCourier: SpriteSheet = waver(COURIER, 'wave-courier');
+export const waveCook: SpriteSheet = waver(COOK, 'wave-cook');
+
+/** The people of the clinic and the ones who wave in the ending, one sheet each. */
+export const clinicHumans: readonly SpriteSheet[] = [
+  receptionist,
+  vet,
+  waveConcierge,
+  waveNeighbour,
+  waveCourier,
+  waveCook,
+];
+
 // --- The sleeper of Biscuit Making -------------------------------------------------------------
 
 export const SLEEPER_WIDTH = HUMAN_HEIGHT;

@@ -73,10 +73,19 @@ describe('minigame music', () => {
       ['chase', 'night-chase'],
       ['dash', 'dash'],
       ['ride', 'climb'],
+      ['all', 'finale'],
     ] as const) {
       audio.update({ kind: 'minigame', verb, tension: 0 });
       expect(audio.summary().song).toBe(song);
     }
+  });
+
+  it('plays the ending tune in the ending scene, and stops it after', () => {
+    const audio = createGameAudio(win as unknown as Window, output);
+    audio.update({ kind: 'ending' });
+    expect(audio.summary().song).toBe('ending');
+    audio.update({ kind: 'silence' });
+    expect(audio.summary().song).toBeNull();
   });
 });
 

@@ -591,3 +591,35 @@ h1.screen-title {
 .hud-badge[data-difficulty='challenge']::before {
   content: '▲ ';
 }
+
+/* The ending: the picture of the alley at sunset stays whole behind a short card at the bottom. */
+.screen.ending {
+  align-items: flex-end;
+  background: transparent;
+}
+
+.screen.ending .card {
+  width: min(100%, 460px);
+  padding: 8px 14px;
+}
+
+.screen.ending .screen-title {
+  margin-bottom: 2px;
+  font-size: 22px;
+}
+
+.screen.ending p {
+  margin: 2px 0;
+}
+
+.screen.ending .menu {
+  margin-top: 6px;
+}
+
+.credits-generated {
+  color: var(--dim);
+}
+
+.credits-thanks {
+  color: var(--accent);
+}

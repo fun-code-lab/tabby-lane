@@ -29,6 +29,7 @@ import { floorOf } from '../core/minigames/hoist';
 import type { HoistState } from '../core/minigames/hoist';
 import type { MothState } from '../core/minigames/moth';
 import type { PlushShopState } from '../core/minigames/plush-shop';
+import type { VetEscapeState } from '../core/minigames/vet-escape';
 import type { RisingWaterState } from '../core/minigames/rising-water';
 import { catFeetX, catFeetY } from '../core/cat/controller';
 import type { PlaceId } from '../core/street/places';
@@ -40,7 +41,7 @@ import type { Session } from './session';
 
 export interface HookState {
   /** `title` until something starts, then what runs behind the screens. */
-  screen: 'title' | 'street' | 'minigame' | 'den';
+  screen: 'title' | 'street' | 'minigame' | 'den' | 'ending';
   /** The screen over the game (`title`, `place-card`, `intro`, `pause`, `results`…), if any. */
   ui: string | null;
   /** The place last entered. */
@@ -57,6 +58,10 @@ export interface HookState {
   den: { owned: string[]; hidden: string[]; balance: number; drawn: string[] };
   /** The saved progress in short: minigames cleared, cans earned, the place last entered. */
   progress: { cleared: number; cans: number; lastPlace: PlaceId | null };
+  /** Whether the saved game has played the ending (the first clear of Vet Escape). */
+  endingSeen: boolean;
+  /** The ending scene while it plays: the den items drawn and whether the cat sleeps. */
+  ending: { drawn: string[]; asleep: boolean } | null;
   settings: Settings;
   /** The audio context (`none` before the first gesture) and the music playing. */
   audio: ReturnType<Session['audioSummary']>;
@@ -222,6 +227,20 @@ export interface HookState {
     buckets: string[];
     steps: number;
   } | null;
+  /** The same for a running `vet-escape`. */
+  vetEscape: {
+    catX: number;
+    catY: number;
+    /** `waiting`, `storeroom` or `corridor`. */
+    room: string;
+    section: number;
+    phase: string;
+    /** Times caught in this attempt, and how often each section was started. */
+    catches: number;
+    tries: number[];
+    cans: number;
+    steps: number;
+  } | null;
   /** What a test may want to know about the street (cat, nearest place, entered places). */
   street: {
     catX: number;
@@ -274,7 +293,7 @@ export interface E2eHook {
    * Replaces the save with one that has exactly `cleared` cleared, each with `cans` cans collected
    * (0 by default), and stores it.
    */
-  writeSave(cleared: readonly MinigameId[], cans?: number): void;
+  writeSave(cleared: readonly MinigameId[], cans?: number, endingSeen?: boolean): void;
   /** Keeps the intro card open until the player dismisses it (so a test can look at it). */
   holdIntro(hold: boolean): void;
 }
@@ -418,6 +437,20 @@ function cartRunDetail(s: CartRunState): NonNullable<HookState['cartRun']> {
   };
 }
 
+function vetEscapeDetail(s: VetEscapeState): NonNullable<HookState['vetEscape']> {
+  return {
+    catX: catFeetX(s.cat),
+    catY: catFeetY(s.cat),
+    room: s.room.kind,
+    section: s.section,
+    phase: s.phase,
+    catches: s.catches,
+    tries: [...s.tries],
+    cans: s.cans.filter(Boolean).length,
+    steps: s.steps,
+  };
+}
+
 function hoistDetail(s: HoistState): NonNullable<HookState['hoist']> {
   return {
     catX: catFeetX(s.cat),
@@ -495,6 +528,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         result: null,
         progress: session.progressSummary(),
         den: session.denSummary(),
+        ending: session.endingSummary(),
+        endingSeen: session.endingSeen,
         settings: session.settings,
         audio: session.audioSummary(),
         boxTrip: null,
@@ -509,6 +544,7 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
         moth: null,
         cartRun: null,
         hoist: null,
+        vetEscape: null,
         street: null,
       };
       if (session.mode === 'street' && street !== null) {
@@ -561,6 +597,10 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
           cartRun:
             attempt.def.id === 'cart-run' ? cartRunDetail(attempt.state as CartRunState) : null,
           hoist: attempt.def.id === 'hoist' ? hoistDetail(attempt.state as HoistState) : null,
+          vetEscape:
+            attempt.def.id === 'vet-escape'
+              ? vetEscapeDetail(attempt.state as VetEscapeState)
+              : null,
           plushShop:
             attempt.def.id === 'plush-shop'
               ? plushShopDetail(attempt.state as PlushShopState)
@@ -601,8 +641,8 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
     resetSave() {
       session.resetSave();
     },
-    writeSave(cleared, cans = 0) {
-      session.writeCleared(cleared, cans);
+    writeSave(cleared, cans = 0, endingSeen = false) {
+      session.writeCleared(cleared, cans, endingSeen);
     },
     holdIntro(hold) {
       session.holdIntro = hold;

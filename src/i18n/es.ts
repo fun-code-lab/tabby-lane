@@ -184,5 +184,13 @@ export const es: Readonly<Record<MessageKey, string>> = {
   'credits.title': 'Créditos',
   'credits.free': 'Software libre y de código abierto con licencia MIT.',
   'credits.art': 'Todo el arte en píxeles y la música están escritos como código para este juego.',
+  'credits.generated':
+    'El arte, la música y los sonidos fueron generados por agentes de programación con IA y escritos como código en este repositorio: no hay archivos de imagen ni de sonido, y no se copió nada de otro juego.',
   'credits.tech': 'Hecho con TypeScript, Phaser y ZzFX.',
+  'credits.thanks': 'Gracias por jugar y por ayudar al gato a volver a casa.',
+
+  'ending.title': 'Por fin en casa',
+  'ending.text':
+    'El gato ha salido de la clínica y vuelve al callejón, con el sol poniéndose. Toda la calle viene a despedirse. Hora de una siesta larga y calentita.',
+  'ending.continue': 'Continuar',
 };

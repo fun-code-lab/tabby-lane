@@ -11,6 +11,8 @@ import type { Song } from './sequencer';
 import { createSfxPlayer, type SoundName } from './sfx';
 import { climb } from './songs/climb';
 import { dash } from './songs/dash';
+import { ending } from './songs/ending';
+import { finale } from './songs/finale';
 import { herding } from './songs/herding';
 import { kneadingTrack, type Track } from './songs/kneading';
 import { nightChase } from './songs/night-chase';
@@ -35,6 +37,7 @@ const VERB_SONGS: Readonly<Partial<Record<Verb, Song>>> = {
   chase: nightChase,
   dash,
   ride: climb,
+  all: finale,
 };
 
 /** Above this tension the music slows down. */
@@ -79,6 +82,8 @@ export type Scene =
       readonly difficulty: Difficulty;
       readonly step: number;
     }
+  /** The ending scene's tune. */
+  | { readonly kind: 'ending' }
   | { readonly kind: 'silence' };
 
 export interface GameAudio {
@@ -107,6 +112,8 @@ export interface GameAudio {
       | 'quiet'
       | 'night-chase'
       | 'dash'
+      | 'finale'
+      | 'ending'
       | 'shop'
       | null;
   };
@@ -177,6 +184,7 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
       }
       beats.update(null, 0);
       if (scene.kind === 'silence') music.update(null);
+      else if (scene.kind === 'ending') music.update(ending);
       else if (scene.kind === 'street') music.update(streetSong(scene.catX));
       else {
         music.update(VERB_SONGS[scene.verb] ?? null, tempoFor(scene.verb, scene.tension));
@@ -222,7 +230,11 @@ export function createGameAudio(win: Window, output = createAudioOutput()): Game
                                 ? 'night-chase'
                                 : song === dash
                                   ? 'dash'
-                                  : null,
+                                  : song === finale
+                                    ? 'finale'
+                                    : song === ending
+                                      ? 'ending'
+                                      : null,
       };
     },
     dispose() {

@@ -15,6 +15,7 @@ import { MOTH_CUES } from '../src/render/views/moth';
 import { CART_RUN_CUES } from '../src/render/views/cart-run';
 import { PLUSH_SHOP_CUES } from '../src/render/views/plush-shop';
 import { RISING_WATER_CUES } from '../src/render/views/rising-water';
+import { VET_ESCAPE_CUES } from '../src/render/views/vet-escape';
 
 describe('audio and cues', () => {
   it('every cue names the sound its event plays', () => {
@@ -31,6 +32,7 @@ describe('audio and cues', () => {
       MOTH_CUES,
       CART_RUN_CUES,
       HOIST_CUES,
+      VET_ESCAPE_CUES,
       STREET_CUES,
     ]) {
       for (const [type, cue] of Object.entries(cues)) {

@@ -15,6 +15,7 @@ import { createLibraryView } from './library';
 import { createMothView } from './moth';
 import { createPlushShopView } from './plush-shop';
 import { createRisingWaterView } from './rising-water';
+import { createVetEscapeView } from './vet-escape';
 
 /** A view factory that reads the state as `unknown` (the registry stores minigames that way). */
 const erase = <S>(factory: ViewFactory<S>): ViewFactory<unknown> =>
@@ -33,6 +34,7 @@ const VIEWS: Readonly<Partial<Record<MinigameId, ViewFactory<unknown>>>> = {
   moth: erase(createMothView),
   'cart-run': erase(createCartRunView),
   hoist: erase(createHoistView),
+  'vet-escape': erase(createVetEscapeView),
 };
 
 export function hasView(id: MinigameId): boolean {
