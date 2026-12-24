@@ -846,3 +846,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** the workflows start PulseAudio before the E2E run; with `CI` set, Firefox gets the `full-screen-api.ignore-widgets` preference. No test changes.
 - **Alternatives:** running those two tests headless (splits the Firefox project); installing a window manager.
 - **Affects:** `ci.yml`, `pages.yml`, `playwright.config.ts`.
+
+### #79 — Draw order on the street
+- **Date:** 2026-12-24 · **Who:** agent (claude-code/claude-sonnet-5-6), at the user's request
+- **Context:** the street scene sorted the cat by its feet, so at the top of a jump it was drawn behind the bench, the bins and the den box. The place markers were drawn over it.
+- **Decision:** the cat keeps the depth of the floor line, as in the minigames (`render/layers.ts`). Furniture, windows, laundry and markers are behind it; pigeons keep their own line of pavement (the nearest one is in front); the lamp poles of the foreground layer still pass in front (SPEC §6.6).
+- **Alternatives:** keeping the markers on top (they would cover the cat in a jump, like the furniture did).
+- **Affects:** `render/street-scene.ts`, `e2e/street-planes.spec.ts`.

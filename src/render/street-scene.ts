@@ -23,7 +23,7 @@ import {
   STREET_WINDOWS,
 } from '../art/tiles/street';
 import { catFeetX, catFeetY } from '../core/cat/controller';
-import { LAMP_GLOW, NIGHT_DARKNESS } from '../core/balance/street';
+import { GROUND_Y, LAMP_GLOW, NIGHT_DARKNESS, PIGEON_LINE_MIN } from '../core/balance/street';
 import type { GameInput } from '../core/game-input';
 import { NO_INPUT } from '../core/game-input';
 import { createFixedStep, type FixedStep } from '../core/math/fixed-step';
@@ -70,7 +70,12 @@ export interface StreetSceneData {
   readonly time?: 'day' | 'night';
 }
 
-/** Draw depths: the cat and the pigeons sort by their feet; the rest sit around them. */
+/**
+ * Draw depths. The furniture sorts by its feet and the pigeons by their line of pavement, also in
+ * flight. The cat keeps the depth of the floor it walks on, not that of its feet, so a jump never
+ * takes it behind them. The poles of the foreground layer pass in front of everyone.
+ */
+const DEPTH_CAT = GROUND_Y + 1;
 const DEPTH_WINDOW = DEPTH.middle + 1;
 const DEPTH_LAUNDRY = DEPTH.middle + 2;
 const DEPTH_GLOW = DEPTH.floor;
@@ -78,7 +83,8 @@ const DEPTH_GLOW = DEPTH.floor;
 const DEPTH_SKY_NIGHT = DEPTH.far + 0.5;
 const DEPTH_DIM = DEPTH.middle + 0.5;
 const DEPTH_LIGHT = DEPTH.middle + 3;
-const DEPTH_MARKER = DEPTH.overlay;
+/** Markers: over the furniture, behind the cat and the pigeons. */
+const DEPTH_MARKER = PIGEON_LINE_MIN - 1;
 
 /** Steps (in px) beyond which two positions are a jump, not a move: drawn without interpolation. */
 const TELEPORT = 12;
@@ -297,7 +303,7 @@ export class StreetScene extends SceneBase {
     const catY = lerpPx(this.beforeCat.y, catFeetY(cat), alpha);
     this.cat.play(cat.anim);
     this.cat.face(cat.facing);
-    this.cat.place(catX, catY, catY + 1);
+    this.cat.place(catX, catY, DEPTH_CAT);
 
     // Pigeons: on the pavement, or in the air over it.
     street.pigeons.forEach((pigeon, index) => {
