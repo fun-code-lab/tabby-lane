@@ -27,6 +27,11 @@ jobs:
       - run: npm run test:coverage
       - run: npm run test:slow
       - run: npx playwright install --with-deps chromium firefox
+      # Headed Firefox needs a sound device for its AudioContext: PulseAudio adds a silent one.
+      - run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl list short sinks
       - run: xvfb-run --auto-servernum npm run e2e
       - run: npm run build
       - run: npm run check:release

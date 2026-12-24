@@ -42,7 +42,13 @@ export default defineConfig({
         ...devices['Desktop Firefox'],
         // Headless Firefox on the Linux runners has no WebGL: CI runs it headed, under xvfb.
         headless: !process.env.CI,
-        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+        launchOptions: {
+          firefoxUserPrefs: {
+            'webgl.force-enabled': true,
+            // xvfb has no window manager to confirm full screen: do not wait for the window.
+            ...(process.env.CI ? { 'full-screen-api.ignore-widgets': true } : {}),
+          },
+        },
       },
     },
     {

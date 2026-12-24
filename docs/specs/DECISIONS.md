@@ -839,3 +839,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** `render/textures.ts` keeps data textures for WebGL and builds 2D canvas textures for the Canvas renderer. The Canvas renderer draws no tints, so the shading of a hidden or knocked cat and of the street at night is missing there.
 - **Alternatives:** requiring WebGL and showing a message (shuts out browsers that can run the game); canvas textures everywhere (brings back the boot cost of #28).
 - **Affects:** every scene; `e2e/no-webgl.spec.ts`.
+
+### #78 — Sound and full screen for headed Firefox in CI
+- **Date:** 2026-12-24 · **Who:** agent (claude-code/claude-sonnet-5-6)
+- **Context:** with Firefox headed under xvfb, two tests timed out in GitHub Actions: the audio context never reached `running` and full screen was never entered. The most likely causes are that the runner has no sound device and xvfb has no window manager.
+- **Decision:** the workflows start PulseAudio before the E2E run; with `CI` set, Firefox gets the `full-screen-api.ignore-widgets` preference. No test changes.
+- **Alternatives:** running those two tests headless (splits the Firefox project); installing a window manager.
+- **Affects:** `ci.yml`, `pages.yml`, `playwright.config.ts`.
