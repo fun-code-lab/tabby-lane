@@ -43,6 +43,7 @@ import { loadSettings, saveSettings, type Settings, type SettingsEnv } from '../
 import type { Storage } from '../platform/storage';
 import { DEN_SCENE_KEY, type DenScene } from '../render/den-scene';
 import { ENDING_SCENE_KEY, type EndingScene } from '../render/ending-scene';
+import { backdropFor, type BackdropKind } from '../render/menu-backdrop';
 import { MINIGAME_SCENE_KEY, type MinigameScene } from '../render/minigame-scene';
 import { STREET_SCENE_KEY, type StreetScene } from '../render/street-scene';
 import { isPlayable, viewFor } from '../render/views';
@@ -121,6 +122,8 @@ export class Session {
   readonly i18n: I18n;
   readonly manager: ScreenManager;
   mode: Mode = 'title';
+  /** The picture the boot scene is showing behind the menus. */
+  private backdrop: BackdropKind = 'title';
   save: SaveV1;
   settings: Settings;
   attempt: Attempt<unknown> | null = null;
@@ -188,6 +191,7 @@ export class Session {
     this.doc.documentElement.lang = this.i18n.language;
     this.manager.onChange = (top) => {
       if (top !== null) {
+        this.showBackdrop();
         // A card that opens takes the press in flight, even if no frame ran while it was up.
         this.wasInterrupted = true;
       } else {
@@ -541,7 +545,8 @@ export class Session {
     this.attempt = null;
     this.street = null;
     // The boot scene starts by itself with the game; later it is started again.
-    if (this.game.isBooted) this.startScene(BOOT_SCENE_KEY);
+    this.backdrop = 'title';
+    if (this.game.isBooted) this.startScene(BOOT_SCENE_KEY, { kind: this.backdrop });
     const hasProgress = this.hasProgress();
     this.manager.push(
       createTitleScreen({
@@ -572,6 +577,15 @@ export class Session {
       }),
     );
     this.syncPause();
+  }
+
+  /** At the title, the menu on top has its own picture behind it. */
+  private showBackdrop(): void {
+    if (this.mode !== 'title' || !this.game.isBooted) return;
+    const kind = backdropFor(this.manager.ids);
+    if (kind === this.backdrop) return;
+    this.backdrop = kind;
+    this.startScene(BOOT_SCENE_KEY, { kind });
   }
 
   private hasProgress(): boolean {

@@ -853,3 +853,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** the cat keeps the depth of the floor line, as in the minigames (`render/layers.ts`). Furniture, windows, laundry and markers are behind it; pigeons keep their own line of pavement (the nearest one is in front); the lamp poles of the foreground layer still pass in front (SPEC §6.6).
 - **Alternatives:** keeping the markers on top (they would cover the cat in a jump, like the furniture did).
 - **Affects:** `render/street-scene.ts`, `e2e/street-planes.spec.ts`.
+
+### #80 — Pictures behind the menus
+- **Date:** 2026-12-24 · **Who:** agent (claude-code/claude-sonnet-5-6), at the user's request
+- **Context:** the menus at the title stood on the placeholder of the first scene (flat colour and a checkerboard). The user asked for background pictures with the cat, and without views of the places.
+- **Decision:** the boot scene draws a stretch of the street with the cat: by day for the title, at evening for the settings, at night for the credits. The cat sits under the short title card and beside the tall ones. Nothing moves. The layout is data in `render/menu-backdrop.ts`; the session changes the picture with the menu on top. Menus opened during play (pause, place card, intro, results, settings from the pause) keep the game behind them. The one-pixel frame and the blue at the edge of the field stay.
+- **Alternatives:** image files (not allowed: art is data); animated scenes (more to keep out of the way under reduced motion).
+- **Affects:** `render/boot-scene.ts`, `app/session.ts`.

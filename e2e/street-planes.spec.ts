@@ -1,9 +1,9 @@
 // The cat walks in front of everything on the pavement, also at the top of a jump, when its feet
 // are higher on the screen than the feet of the furniture.
-import { hexToRgb, paletteEntry, TRANSPARENT } from '../src/art/format';
 import { cat } from '../src/art/sprites/cat';
 import { followScroll } from '../src/render/camera';
-import { decodePng, pixelAt, type Raster } from './support/png';
+import { decodePng, type Raster } from './support/png';
+import { shownShare } from './support/sprite';
 import { expect, openGame, test } from './support/page';
 
 // A whole zoom on every project: the pixels of the cat are compared one by one.
@@ -14,31 +14,10 @@ test.use({
   viewport: { width: 960, height: 540 },
 });
 
-/**
- * The share of the cat's opaque pixels that are on screen, for the frame of its air animations that
- * matches best. `feet` is in canvas pixels; the screenshot is `zoom` times the canvas.
- */
+/** How much of the cat is on screen, for the frame of its air animations that matches best. */
 function catShown(shot: Raster, zoom: number, feet: { x: number; y: number }): number {
   const frames = [...(cat.animations.jumpUp?.frames ?? []), ...(cat.animations.fall?.frames ?? [])];
-  return Math.max(
-    ...frames.map((frame) => {
-      let total = 0;
-      let shown = 0;
-      frame.forEach((row, y) => {
-        for (let x = 0; x < row.length; x++) {
-          const char = row.charAt(x);
-          if (char === TRANSPARENT) continue;
-          const expected = hexToRgb(paletteEntry(char)?.hex ?? '#000000').join(',');
-          const sx = Math.round(feet.x) - cat.anchor.x + x;
-          const sy = Math.round(feet.y) - cat.anchor.y + y;
-          total += 1;
-          const found = pixelAt(shot, Math.floor((sx + 0.5) * zoom), Math.floor((sy + 0.5) * zoom));
-          if (found.join(',') === expected) shown += 1;
-        }
-      });
-      return shown / total;
-    }),
-  );
+  return Math.max(...frames.map((frame) => shownShare(shot, zoom, frame, cat.anchor, feet)));
 }
 
 for (const { name, at, jumpSteps } of [

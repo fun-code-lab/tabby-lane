@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('the street and a minigame are drawn without WebGL', async ({ page }) => {
+test('the title, the street and a minigame are drawn without WebGL', async ({ page }) => {
   await openGame(page);
   // A 2D context is only handed out by a canvas that is not using WebGL.
   const drawn = () =>
@@ -28,6 +28,9 @@ test('the street and a minigame are drawn without WebGL', async ({ page }) => {
       for (let at = 0; at < data.length; at += 4) colours.add(data.subarray(at, at + 3).join(','));
       return colours.size;
     });
+
+  // The picture behind the title screen.
+  await expect.poll(drawn).toBeGreaterThan(8);
 
   await page.evaluate(() => {
     window.__tabbylane?.startStreet({ seed: 1 });
