@@ -121,6 +121,7 @@ export const es: Readonly<Record<MessageKey, string>> = {
 
   'intro.inputs': 'Usas',
   'intro.go': '¡Vamos!',
+  'intro.anyKey': 'Pulsa una tecla o un botón para empezar',
 
   'hud.label': 'Estado de la partida',
   'hud.time': 'Tiempo',

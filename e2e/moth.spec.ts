@@ -150,9 +150,6 @@ test('the street lamp opens after three cleared minigames and plays the night ch
   await waitUi(page, 'place-card');
   await expect(page.getByRole('heading', { name: 'Street lamp' })).toBeVisible();
   await expect(page.locator('.soon')).toHaveCount(0);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await expect(page.getByRole('heading', { name: 'Moth and Lamp' })).toBeVisible();

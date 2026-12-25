@@ -44,7 +44,7 @@ export const LIBRARY_BALANCE: DifficultyTable<LibraryBalance> = {
   },
   normal: {
     timeLimitSteps: 60 * 60,
-    noise: { carpet: 0.15, wood: 0.45, metal: 0.54, paper: 0.96, pile: 1.26 },
+    noise: { carpet: 0.14, wood: 0.41, metal: 0.5, paper: 0.88, pile: 1.16 },
     drain: 0.0018,
     paperStacks: 4,
     wobblyPiles: 1,

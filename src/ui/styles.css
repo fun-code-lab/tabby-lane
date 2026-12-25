@@ -183,7 +183,8 @@ h1.screen-title {
 
 .screen .tagline,
 .screen .hint,
-.screen .inputs-title {
+.screen .inputs-title,
+.screen .intro-hint {
   color: var(--dim);
 }
 

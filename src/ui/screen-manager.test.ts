@@ -207,6 +207,64 @@ describe('menu keys', () => {
   });
 });
 
+describe('an "any key" screen', () => {
+  const key = (type: 'keydown' | 'keyup', code: string, init: KeyboardEventInit = {}): boolean => {
+    const event = new KeyboardEvent(type, { code, bubbles: true, cancelable: true, ...init });
+    document.body.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it('is answered by letting go of any key pressed while it is open', () => {
+    const log: string[] = [];
+    const stop = attachMenuKeys(manager, window);
+    manager.push(screenOf('intro', ['Go'], log, { anyKey: true }));
+    for (const code of ['KeyQ', 'Space', 'Enter', 'ArrowRight', 'Escape', 'KeyR']) {
+      expect(key('keydown', code), code).toBe(true);
+      expect(log, code).toEqual([]);
+      key('keyup', code);
+      expect(log.splice(0), code).toEqual(['intro:Go']);
+    }
+    stop();
+  });
+
+  it('ignores the key that opened it, modifiers, Tab, function keys and shortcuts', () => {
+    const log: string[] = [];
+    const stop = attachMenuKeys(manager, window);
+    // The key that opened the card: its press came before, only its repeat and release follow.
+    manager.push(screenOf('intro', ['Go'], log, { anyKey: true }));
+    key('keydown', 'Enter', { repeat: true });
+    key('keyup', 'Enter');
+    for (const code of ['ShiftLeft', 'ControlRight', 'AltLeft', 'MetaLeft', 'Tab', 'F5']) {
+      expect(key('keydown', code), code).toBe(false);
+      key('keyup', code);
+    }
+    key('keydown', 'KeyR', { ctrlKey: true });
+    key('keyup', 'KeyR');
+    expect(log).toEqual([]);
+    stop();
+  });
+
+  it('forgets a key pressed on an earlier card', () => {
+    const log: string[] = [];
+    const stop = attachMenuKeys(manager, window);
+    manager.push(screenOf('intro', ['Go'], log, { anyKey: true }));
+    key('keydown', 'KeyQ');
+    manager.replace(screenOf('again', ['Go'], log, { anyKey: true }));
+    key('keyup', 'KeyQ');
+    expect(log).toEqual([]);
+    stop();
+  });
+
+  it('is answered by any gamepad button', () => {
+    const log: string[] = [];
+    manager.push(screenOf('intro', ['Go'], log, { anyKey: true }));
+    for (const button of ['up', 'down', 'left', 'right', 'action', 'pause', 'restart'] as const) {
+      expect(manager.handle(button), button).toBe(true);
+      expect(log.splice(0), button).toEqual(['intro:Go']);
+    }
+  });
+});
+
 describe('nextFocus', () => {
   it('follows the layout where there is one: below, above, beside', () => {
     const grid = el('div', {}, [

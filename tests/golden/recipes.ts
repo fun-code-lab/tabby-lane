@@ -237,7 +237,7 @@ export const RECIPES: readonly Recipe[] = [
     skill: 'perfect',
   },
   {
-    // The reasonable bot, on a seed where the librarian goes "shh!" twice (back to the checkpoint
+    // The reasonable bot, on a seed where the librarian goes "shh!" three times (back to the checkpoint
     // each time) and it still clears: covers the full meter, the put-back and the checkpoints.
     name: 'library-normal',
     kind: 'minigame',
@@ -322,7 +322,7 @@ export const RECIPES: readonly Recipe[] = [
     kind: 'minigame',
     minigame: 'moth',
     difficulty: 'normal',
-    seed: 3,
+    seed: 7,
     skill: 'reasonable',
   },
   {

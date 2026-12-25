@@ -141,6 +141,7 @@ describe('intro card', () => {
     // The glyph is decoration; the name is real text.
     expect(items[0]?.querySelector('[aria-hidden="true"]')?.textContent).toBe('◀');
     expect(document.activeElement?.textContent).toBe('Go!');
+    expect(root.querySelector('.intro-hint')?.textContent).toBe('Press any key or button to start');
   });
 
   it('knows the inputs of every minigame of the spec', () => {

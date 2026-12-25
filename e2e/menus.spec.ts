@@ -40,9 +40,6 @@ test('every screen is reachable with keyboard only and with a gamepad only', asy
 
   // ---- Keyboard only -------------------------------------------------------------------------
   expect((await hookState(page)).ui).toBe('title');
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
 
   // Settings: arrows change a value, Escape goes back to the title.
   await focusWithArrows(page, 'Settings');

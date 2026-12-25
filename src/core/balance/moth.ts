@@ -63,11 +63,11 @@ export const MOTH_BALANCE: DifficultyTable<MothBalance> = {
     timeLimitSteps: 45 * SECONDS,
     catchTarget: 8,
     moths: 2,
-    mothSpeed: 1.2,
+    mothSpeed: 1,
     jitter: 6,
     laps: [0.75, 1.75],
     respawnSteps: [40, 80],
-    leafEvery: [30, 60],
+    leafEvery: [40, 80],
     leafFall: 0.6,
   },
   challenge: {

@@ -72,7 +72,7 @@ export const KITTENS_BALANCE: DifficultyTable<KittensBalance> = {
     timeLimitSteps: 45 * SECONDS,
     kittens: 3,
     lostAllowed: 1,
-    kittenSpeed: 0.65,
+    kittenSpeed: 0.56,
     curiosity: 3,
     sniff: [60, 180],
     basket: [240, 360],

@@ -12,6 +12,8 @@ export interface Screen {
   initialFocus?(root: HTMLElement): HTMLElement | null;
   /** Escape, Start, or the like. Without it the screen cannot be dismissed that way. */
   back?(): void;
+  /** Any key or gamepad button presses the focused control (a card that only waits to be read). */
+  readonly anyKey?: boolean;
   /** Left or right while `focused` has the focus; return true when the screen used it. */
   horizontal?(direction: -1 | 1, focused: HTMLElement): boolean;
 }
@@ -122,6 +124,7 @@ export class ScreenManager {
   /**
    * One menu press from a gamepad or the menu keys: up/down/left/right move the focus (or change
    * a value, for a screen that says so), action presses the focused control, pause goes back.
+   * On an `anyKey` screen every button presses the focused control.
    * Returns true when a screen was open and took it.
    */
   handle(button: ButtonId): boolean {
@@ -132,7 +135,9 @@ export class ScreenManager {
       entry.element.contains(document.activeElement)
         ? document.activeElement
         : null;
-    if (button === 'pause') {
+    if (entry.screen.anyKey === true) {
+      (focused ?? focusables(entry.element)[0])?.click();
+    } else if (button === 'pause') {
       entry.screen.back?.();
     } else if (button === 'action') {
       focused?.click();

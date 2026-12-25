@@ -121,6 +121,7 @@ export const en = {
 
   'intro.inputs': 'You use',
   'intro.go': 'Go!',
+  'intro.anyKey': 'Press any key or button to start',
 
   'hud.label': 'Game status',
   'hud.time': 'Time',

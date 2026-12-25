@@ -202,9 +202,6 @@ test('in auto mode the buttons appear at the first touch and give way to the key
 test('plays the slice with touch only, and asks to rotate in portrait', async ({ page }) => {
   test.setTimeout(120_000);
   await openGame(page);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
 
   // Title → New game, by tapping. The first touch shows the on-screen buttons in the street.
   await expect(page.locator('.touch-controls')).toBeHidden();
@@ -268,7 +265,9 @@ test('plays the slice with touch only, and asks to rotate in portrait', async ({
   await expect.poll(async () => (await hookState(page)).street?.steps ?? 0).toBeGreaterThan(held);
 });
 
-test('the intro card closes by itself, but not while the phone is upright', async ({ page }) => {
+test('the intro card waits for a press, and takes none while the phone is upright', async ({
+  page,
+}) => {
   await openGame(page);
   await page.evaluate(() => {
     window.__tabbylane?.gotoPlace('lobby-door');
@@ -283,13 +282,20 @@ test('the intro card closes by itself, but not while the phone is upright', asyn
   await page.setViewportSize({ width: viewport.height, height: viewport.width });
   await expect(page.getByRole('alert')).toBeVisible();
 
-  // Longer than the two seconds of the card (FR-5).
+  // The card is behind the notice: a key must not take it away unseen.
+  await page.keyboard.press('KeyQ');
+  await frames(page, 4);
+  expect((await hookState(page)).ui).toBe('intro');
+
+  await page.setViewportSize(viewport);
+  await expect(page.getByRole('alert')).toBeHidden();
+  // Longer than the two seconds it used to last: it is still there to be read.
   const since = await page.evaluate(() => performance.now());
   await page.waitForFunction((from) => performance.now() - from > 2500, since);
   expect((await hookState(page)).ui).toBe('intro');
 
-  await page.setViewportSize(viewport);
-  await waitUi(page, null); // and now it goes by itself
+  await page.keyboard.press('KeyQ');
+  await waitUi(page, null);
 });
 
 test('the rotate notice covers the title screen', async ({ page }) => {

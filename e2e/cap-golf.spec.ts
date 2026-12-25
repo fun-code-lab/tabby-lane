@@ -185,9 +185,6 @@ test('the hallway cat flap opens after three cleared minigames and plays', async
   await waitUi(page, 'place-card');
   await expect(page.getByRole('heading', { name: 'Hallway cat flap' })).toBeVisible();
   await expect(page.locator('.soon')).toHaveCount(0);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await expect(page.getByRole('heading', { name: 'Bottle-Cap Golf' })).toBeVisible();

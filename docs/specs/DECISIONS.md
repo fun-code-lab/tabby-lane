@@ -860,3 +860,18 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** the boot scene draws a stretch of the street with the cat: by day for the title, at evening for the settings, at night for the credits. The cat sits under the short title card and beside the tall ones. Nothing moves. The layout is data in `render/menu-backdrop.ts`; the session changes the picture with the menu on top. Menus opened during play (pause, place card, intro, results, settings from the pause) keep the game behind them. The one-pixel frame and the blue at the edge of the field stay.
 - **Alternatives:** image files (not allowed: art is data); animated scenes (more to keep out of the way under reduced motion).
 - **Affects:** `render/boot-scene.ts`, `app/session.ts`.
+
+### #81 — The intro card waits to be read
+- **Date:** 2026-12-25 · **Who:** agent (claude-code/claude-sonnet-5-6), at the user's request
+- **Context:** FR-5 gives the intro card at most 2 s. The user found it was gone before the goal could be read, and asked for it to stay until a key is pressed. This replaces that limit; `SPEC.md` is unchanged.
+- **Decision:** the card stays until the player presses a key, a gamepad button or Go, and says so. A key counts when it is let go after being pressed with the card open: the key that opened the card does not count, and nothing is still held when the minigame starts. Modifiers, Tab, function keys and browser shortcuts do not count, and no press closes the card while the rotate notice covers it (before, its two seconds did not run then). A screen asks for this with `anyKey`. The `holdIntro` test hook is gone.
+- **Alternatives:** a longer timer (still a race for a slow reader, or a wait for everyone else); closing on key down (the key stayed held into the first steps).
+- **Affects:** `ui/screens/intro.ts`, `ui/menu-keys.ts`, `ui/screen-manager.ts`, `app/session.ts`, `app/e2e-hook.ts`, i18n, e2e. The e2e case "closes by itself, but not while the phone is upright" now checks that it waits for a press.
+
+### #82 — Four minigames are easier on Normal
+- **Date:** 2026-12-25 · **Who:** agent (claude-code/claude-sonnet-5-6), at the user's request
+- **Context:** the user found the courtyard gate, the bedroom window, the library door and the street lamp too hard on Normal; two kittens heading opposite ways felt impossible to save.
+- **Decision:** only Normal changes. Kittens: speed 0.65 → 0.56. Kneading: tempo 38–52 → 42–54 steps per beat, minimum gap 18 → 20. Library: noise of every surface about 8 % lower. Moth: speed 1.2 → 1.0, a leaf every 40–80 steps instead of 30–60. The catch target of FR-19 (8) stays.
+- **Rates (40 seeds, reasonable bot, before → after):** kittens 55 → 70 %, kneading 68 → 70 %, library 63 → 75 %, moth 57 → 73 %. The perfect bot clears every seed, and the other levels are unchanged. The Normal band (35–75 %) stops any further easing without changing the thresholds. The kneading bot's timing spread is fixed in steps, so it hardly measures a slower tempo, which a person does notice; a lower stir per miss or a wider window would take the bot past the band.
+- **Golden runs:** `kittens-normal`, `kneading-normal`, `library-normal` and `moth-normal` were recorded again because these numbers change what happens in them. Each still covers what its recipe says; the library run now has three "shh!" instead of two. `moth-normal` moved from seed 3 (no longer cleared) to seed 7, and so did the matching case in `moth.int.test.ts`.
+- **Affects:** `core/balance/{kittens,kneading,library,moth}.ts`, `tests/golden/`, `moth.int.test.ts`.

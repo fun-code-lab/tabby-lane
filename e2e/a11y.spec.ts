@@ -35,9 +35,6 @@ async function audit(page: Page, where: string, problems: string[]): Promise<voi
 async function auditEveryScreen(page: Page, label: string, names: Names): Promise<string[]> {
   const problems: string[] = [];
   await openGame(page);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   const at = async (ui: string | null, where: string): Promise<void> => {
     await waitUi(page, ui);
     await audit(page, `${label} › ${where}`, problems);
@@ -209,9 +206,6 @@ const PLAYABLE_PLACES = [
 async function auditEveryMinigameCard(page: Page, label: string): Promise<string[]> {
   const problems: string[] = [];
   await openGame(page);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   for (const place of PLAYABLE_PLACES) {
     const where = `${label} › ${place}`;
     await page.evaluate((target) => {

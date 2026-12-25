@@ -67,8 +67,6 @@ import { createRotateNotice, type RotateNotice } from '../ui/screens/rotate';
 import { createSettingsScreen } from '../ui/screens/settings';
 import { createTitleScreen } from '../ui/screens/title';
 
-/** The intro card closes by itself after this long (FR-5: at most two seconds). */
-export const INTRO_MS = 2000;
 /** After an attempt ends, the comic reaction plays this long before the results card opens. */
 export const RESULTS_DELAY_MS = 900;
 
@@ -132,8 +130,6 @@ export class Session {
   place: PlaceId | null = null;
   /** `enterPlace` events of the street run in progress, oldest first. */
   entered: PlaceId[] = [];
-  /** Keep the intro card open until it is dismissed (tests that look at it). */
-  holdIntro = false;
 
   private readonly game: Phaser.Game;
   private readonly root: HTMLElement;
@@ -152,7 +148,6 @@ export class Session {
   private pendingJump = false;
   private pendingAction = false;
   private wasInterrupted = false;
-  private introSince: number | null = null;
   private ended = false;
   private denRequested = false;
   private endedAt = 0;
@@ -457,15 +452,6 @@ export class Session {
   };
 
   private tick(now: number): void {
-    // The intro card closes by itself; its time does not run while the phone is held upright.
-    const top = this.manager.current;
-    if (top?.id === 'intro' && !this.rotate.visible) {
-      this.introSince ??= now;
-      if (!this.holdIntro && now - this.introSince >= INTRO_MS) this.finishIntro();
-    } else {
-      this.introSince = null;
-    }
-
     const attempt = this.attempt;
     if (this.mode === 'minigame' && attempt !== null) {
       const own = attempt.def.result(attempt.state);
@@ -834,6 +820,8 @@ export class Session {
   }
 
   private finishIntro(): void {
+    // Held upright, the card is behind the rotate notice: no press may take it away unseen.
+    if (this.rotate.visible) return;
     if (this.manager.current?.id === 'intro') this.manager.pop();
   }
 

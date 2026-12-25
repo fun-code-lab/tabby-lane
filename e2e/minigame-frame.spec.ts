@@ -24,7 +24,6 @@ test('intro, HUD, pause, restart and results work with the keyboard', async ({ p
 
   // Fast travel to the lobby door, then the action key opens the place card.
   await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
     window.__tabbylane?.gotoPlace('lobby-door');
   });
   await page.keyboard.press('KeyE');
@@ -166,10 +165,32 @@ test('losing focus pauses the game', async ({ page }) => {
   await waitUi(page, 'pause');
 });
 
+test('the intro card waits to be read, and any key starts the minigame', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__tabbylane?.gotoPlace('lobby-door');
+  });
+  await frames(page);
+  await page.keyboard.press('KeyE');
+  await waitUi(page, 'place-card');
+  await page.keyboard.press('Enter');
+  await waitUi(page, 'intro');
+  await expect(page.locator('.intro-hint')).toBeVisible();
+
+  // Far longer than the two seconds it used to last.
+  await page.waitForTimeout(3500);
+  await waitUi(page, 'intro');
+  expect((await hookState(page)).boxTrip?.steps).toBe(0);
+
+  // A key with no use in the game starts it too.
+  await page.keyboard.press('KeyQ');
+  await waitUi(page, null);
+  await expect.poll(async () => (await hookState(page)).boxTrip?.steps ?? 0).toBeGreaterThan(0);
+});
+
 test('losing focus during the intro card keeps the game paused', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
     window.__tabbylane?.gotoPlace('lobby-door');
   });
   await frames(page);
@@ -178,7 +199,7 @@ test('losing focus during the intro card keeps the game paused', async ({ page }
   await page.keyboard.press('Enter');
   await waitUi(page, 'intro');
 
-  // The pause menu goes over the intro card, so its two seconds cannot run out unseen.
+  // The pause menu goes over the intro card, and Resume comes back to it.
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await waitUi(page, 'pause');
   await page.keyboard.press('Escape');

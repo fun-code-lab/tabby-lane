@@ -174,9 +174,6 @@ test('the toy shop window opens after four cleared minigames and plays', async (
   await waitUi(page, 'place-card');
   await expect(page.getByRole('heading', { name: 'Toy shop window' })).toBeVisible();
   await expect(page.locator('.soon')).toHaveCount(0);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await expect(page.getByRole('heading', { name: 'Strike a Pose' })).toBeVisible();

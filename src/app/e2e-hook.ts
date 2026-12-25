@@ -294,8 +294,6 @@ export interface E2eHook {
    * (0 by default), and stores it.
    */
   writeSave(cleared: readonly MinigameId[], cans?: number, endingSeen?: boolean): void;
-  /** Keeps the intro card open until the player dismisses it (so a test can look at it). */
-  holdIntro(hold: boolean): void;
 }
 
 declare global {
@@ -643,9 +641,6 @@ export function installE2eHook(game: Phaser.Game, session: Session): void {
     },
     writeSave(cleared, cans = 0, endingSeen = false) {
       session.writeCleared(cleared, cans, endingSeen);
-    },
-    holdIntro(hold) {
-      session.holdIntro = hold;
     },
   };
   window.__tabbylane = hook;

@@ -179,9 +179,6 @@ test('the building site fence opens after seven cleared minigames and plays the 
   await waitUi(page, 'place-card');
   await expect(page.getByRole('heading', { name: 'Building site fence' })).toBeVisible();
   await expect(page.locator('.soon')).toHaveCount(0);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await expect(page.getByRole('heading', { name: 'The Hoist' })).toBeVisible();

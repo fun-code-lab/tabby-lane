@@ -1,5 +1,5 @@
-// The intro card (FR-5): the goal in one line and the inputs the minigame uses, as icons. The
-// session closes it after two seconds, or at once when the player presses Go.
+// The intro card (FR-5): the goal in one line and the inputs the minigame uses, as icons. It stays
+// until the player presses a key, a gamepad button or Go (DECISIONS #81).
 import type { MinigameId } from '../../core/framework/minigame';
 import { BUTTON_GLYPHS } from '../../input/touch';
 import type { ButtonId } from '../../input/buttons';
@@ -54,11 +54,13 @@ export function createIntroScreen(o: IntroOptions): Screen {
           el('p', { className: 'goal', text: t(`minigame.${o.minigame}.goal`) }),
           el('p', { className: 'inputs-title', text: t('intro.inputs') }),
           el('ul', { className: 'inputs' }, icons),
+          el('p', { className: 'intro-hint', text: t('intro.anyKey') }),
           menu([button(t('intro.go'), o.onGo, { className: 'primary' })]),
         ],
       );
       return root;
     },
     back: o.onGo,
+    anyKey: true,
   };
 }

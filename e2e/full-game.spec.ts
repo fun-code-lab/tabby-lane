@@ -60,9 +60,6 @@ test('from title to ending with the hook', async ({ page }) => {
   await frames(page);
   await openCard(page);
   await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(1);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await page.getByRole('button', { name: 'Go!' }).click();

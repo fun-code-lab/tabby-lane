@@ -200,9 +200,6 @@ test('the manhole opens after two cleared minigames and plays', async ({ page },
   await waitUi(page, 'place-card');
   await expect(page.getByRole('heading', { name: 'Manhole' })).toBeVisible();
   await expect(page.locator('.soon')).toHaveCount(0);
-  await page.evaluate(() => {
-    window.__tabbylane?.holdIntro(true);
-  });
   await page.getByRole('button', { name: 'Play' }).click();
   await waitUi(page, 'intro');
   await expect(page.getByRole('heading', { name: 'Rising Water' })).toBeVisible();

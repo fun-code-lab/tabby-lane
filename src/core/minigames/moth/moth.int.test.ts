@@ -56,8 +56,8 @@ describe('moth attempts', () => {
     const fair = runAttempt(
       moth,
       'normal',
-      3,
-      playBot(moth, mothBot, 'reasonable', 'normal', 3).inputs,
+      7,
+      playBot(moth, mothBot, 'reasonable', 'normal', 7).inputs,
     );
     const fairState: MothState = fair.attempt.state;
     expect(fair.result.cleared).toBe(true);
