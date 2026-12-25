@@ -348,6 +348,11 @@ h1.screen-title {
   .stars-list {
     margin: 4px auto;
   }
+
+  /* The goal takes fewer lines and the inputs one row, so the card fits with any system font. */
+  .screen.intro .card {
+    width: min(100%, 600px);
+  }
 }
 
 /* Settings is the tallest card: two columns as soon as one column of seven rows would not fit

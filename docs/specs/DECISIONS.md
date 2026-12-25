@@ -875,3 +875,10 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Rates (40 seeds, reasonable bot, before → after):** kittens 55 → 70 %, kneading 68 → 70 %, library 63 → 75 %, moth 57 → 73 %. The perfect bot clears every seed, and the other levels are unchanged. The Normal band (35–75 %) stops any further easing without changing the thresholds. The kneading bot's timing spread is fixed in steps, so it hardly measures a slower tempo, which a person does notice; a lower stir per miss or a wider window would take the bot past the band.
 - **Golden runs:** `kittens-normal`, `kneading-normal`, `library-normal` and `moth-normal` were recorded again because these numbers change what happens in them. Each still covers what its recipe says; the library run now has three "shh!" instead of two. `moth-normal` moved from seed 3 (no longer cleared) to seed 7, and so did the matching case in `moth.int.test.ts`.
 - **Affects:** `core/balance/{kittens,kneading,library,moth}.ts`, `tests/golden/`, `moth.int.test.ts`.
+
+### #83 — The intro card is wider on short screens
+- **Date:** 2026-12-25 · **Who:** agent (claude-code/claude-sonnet-5-6)
+- **Context:** the hint of #81 added a line to the intro card. At 640x360 with Linux's font the two longest Spanish cards were 370 px tall (CI).
+- **Decision:** on short screens the card takes up to 600 px, as the settings do: fewer lines of goal and one row of inputs (tallest 308 px). A new a11y case opens every intro card with a wide font, so the same fault shows on any system.
+- **Alternatives:** dropping the hint on short screens (phones in landscape would lose it); smaller type.
+- **Affects:** `ui/styles.css`, `e2e/a11y.spec.ts`.

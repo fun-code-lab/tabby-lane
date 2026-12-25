@@ -202,29 +202,34 @@ const PLAYABLE_PLACES = [
   'building-site-fence',
 ] as const;
 
+/** Opens the intro card of the minigame at `place`, from the street. */
+async function openIntro(page: Page, place: (typeof PLAYABLE_PLACES)[number]): Promise<void> {
+  await page.evaluate((target) => {
+    window.__tabbylane?.writeSave([
+      'box-trip',
+      'kitchen',
+      'kittens',
+      'kneading',
+      'cap-golf',
+      'rising-water',
+      'library',
+    ]);
+    window.__tabbylane?.startStreet({ seed: 1, at: target, live: true });
+  }, place);
+  await waitUi(page, null);
+  await page.keyboard.press('KeyE');
+  await waitUi(page, 'place-card');
+  await page.keyboard.press('Enter');
+  await waitUi(page, 'intro');
+}
+
 /** Opens the intro card and the results card of every playable minigame and audits both. */
 async function auditEveryMinigameCard(page: Page, label: string): Promise<string[]> {
   const problems: string[] = [];
   await openGame(page);
   for (const place of PLAYABLE_PLACES) {
     const where = `${label} › ${place}`;
-    await page.evaluate((target) => {
-      window.__tabbylane?.writeSave([
-        'box-trip',
-        'kitchen',
-        'kittens',
-        'kneading',
-        'cap-golf',
-        'rising-water',
-        'library',
-      ]);
-      window.__tabbylane?.startStreet({ seed: 1, at: target, live: true });
-    }, place);
-    await waitUi(page, null);
-    await page.keyboard.press('KeyE');
-    await waitUi(page, 'place-card');
-    await page.keyboard.press('Enter');
-    await waitUi(page, 'intro');
+    await openIntro(page, place);
     await audit(page, `${where} › intro`, problems);
     await checkFits(page, `${where} › intro`, problems);
     await page.keyboard.press('Enter');
@@ -236,6 +241,29 @@ async function auditEveryMinigameCard(page: Page, label: string): Promise<string
   }
   return problems;
 }
+
+test('intro cards fit with the wider fonts of other systems', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const problems: string[] = [];
+  await inLanguage(browser, 'es-ES', async (page) => {
+    await openGame(page);
+    // The system font differs by machine and decides where the lines wrap: Linux's DejaVu Sans is
+    // about as wide as Verdana, and wider than the Windows one. Set through the CSSOM, which the
+    // CSP allows.
+    await page.evaluate(() => {
+      const ui = document.querySelector<HTMLElement>('#ui');
+      if (ui) ui.style.fontFamily = "Verdana, 'DejaVu Sans', sans-serif";
+    });
+    for (const place of PLAYABLE_PLACES) {
+      await openIntro(page, place);
+      await checkFits(page, `${place} › intro`, problems);
+      await page.keyboard.press('Enter');
+      await waitUi(page, null);
+    }
+    return problems;
+  });
+  expect(problems).toEqual([]);
+});
 
 test('intro and results cards of every minigame', async ({ browser }) => {
   test.setTimeout(300_000);
