@@ -181,6 +181,44 @@ test('on-screen buttons move the cat and are 44 px or larger', async ({ page, co
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 });
 
+test('the pad walks and jumps with one thumb', async ({ page, context }) => {
+  await openTouchPage(page);
+  const pad = await box(page, '.touch-pad');
+  const up = await box(page, '[data-pad="up"]');
+  expect(up.width).toBeGreaterThanOrEqual(44);
+  expect(up.height).toBeGreaterThanOrEqual(44);
+  const middle = centreOf(pad);
+  const catY = (): Promise<number> => page.evaluate(() => window.__touchTest?.cat().y ?? NaN);
+  const floorY = await catY();
+
+  const cdp = await context.newCDPSession(page);
+  const finger = new Finger(cdp, 1);
+
+  // The up arrow jumps.
+  await finger.down(centreOf(up));
+  await waitSteps(page, 8);
+  expect(await catY()).toBeLessThan(floorY - 10);
+  await finger.up();
+  await page.waitForFunction(() => window.__touchTest?.cat().grounded === true);
+
+  // Walking right, the thumb slides between right and up without lifting: a jump forwards.
+  await finger.down(centreOf(await buttonBox(page, 'right')));
+  await waitSteps(page, 10);
+  const from = await catX(page);
+  await finger.move({ x: middle.x + pad.width / 3, y: middle.y - pad.height / 3 });
+  await waitSteps(page, 8);
+  expect(await catY()).toBeLessThan(floorY - 10);
+  expect(await catX(page)).toBeGreaterThan(from + 5);
+
+  // Off the disc the thumb still steers.
+  await finger.move({ x: middle.x + pad.width, y: middle.y });
+  await page.waitForFunction(() => window.__touchTest?.cat().grounded === true);
+  const outside = await catX(page);
+  await waitSteps(page, 15);
+  expect(await catX(page)).toBeGreaterThan(outside);
+  await finger.up();
+});
+
 test('in auto mode the buttons appear at the first touch and give way to the keyboard', async ({
   page,
 }) => {

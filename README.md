@@ -19,9 +19,9 @@ shown or hidden.
 
 |                     | Keyboard            | Gamepad                   | Touch            |
 | ------------------- | ------------------- | ------------------------- | ---------------- |
-| Walk                | `←` `→` or `A` `D`  | D-pad or left stick       | on-screen arrows |
-| Jump                | `Space`, `↑` or `W` | bottom face button, or up | Jump button      |
-| Sneak, duck         | `↓` or `S`          | down                      | Down button      |
+| Walk                | `←` `→` or `A` `D`  | D-pad or left stick       | pad: left, right |
+| Jump                | `Space`, `↑` or `W` | bottom face button, or up | pad up, or Jump  |
+| Sneak, duck         | `↓` or `S`          | down                      | pad: down        |
 | Action              | `E`, `Z` or `Enter` | left or right face button | Action button    |
 | Pause               | `Esc`               | Start                     | Pause button     |
 | Restart the attempt | `R`                 | Select / Back             | Restart button   |

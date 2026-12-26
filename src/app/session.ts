@@ -965,9 +965,7 @@ export class Session {
       this.doc.documentElement.lang = next.language;
       this.hud.refresh();
       this.rotate.refresh();
-      for (const id of BUTTONS) {
-        this.touch.buttons[id].setAttribute('aria-label', this.i18n.t(`button.${id}`));
-      }
+      this.touch.setLabels(this.touchLabels());
     }
     if (next.fullscreen !== before.fullscreen) {
       if (next.fullscreen) {

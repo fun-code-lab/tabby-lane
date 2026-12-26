@@ -50,14 +50,88 @@ body {
   gap: 0;
 }
 
+/* The pad's zone: the corner itself, so that a thumb that lands just off the disc still steers. */
 .touch-move {
-  left: max(var(--touch-margin), env(safe-area-inset-left));
-  bottom: max(var(--touch-margin), env(safe-area-inset-bottom));
-  grid-template-columns: repeat(2, var(--touch-size));
+  left: 0;
+  bottom: 0;
+  padding: var(--touch-margin) var(--touch-margin)
+    max(var(--touch-margin), env(safe-area-inset-bottom))
+    max(var(--touch-margin), env(safe-area-inset-left));
+  pointer-events: auto;
+  touch-action: none;
 }
 
-.touch-move .touch-down {
-  grid-column: 1 / span 2;
+/* At most 160px, and small enough at 640x360 to stay off the middle of the field (FR-2). Each
+   arrow is a third of it, so never under 44px. */
+.touch-pad {
+  --pad-size: clamp(138px, 42vh, 160px);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  box-sizing: border-box;
+  width: var(--pad-size);
+  height: var(--pad-size);
+  border: 2px solid #f4f1ea;
+  border-radius: 50%;
+  background: rgb(27 20 32 / 0.2); /* the field shows through, the cat included */
+}
+
+.touch-arrow {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f1ea;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-pad-up {
+  grid-area: 1 / 2;
+}
+
+.touch-pad .touch-left {
+  grid-area: 2 / 1;
+}
+
+.touch-pad .touch-right {
+  grid-area: 2 / 3;
+}
+
+.touch-pad .touch-down {
+  grid-area: 3 / 2;
+}
+
+/* A triangle pointing outwards: a shape, not a word (NFR-7). */
+.touch-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  background: currentcolor;
+  clip-path: polygon(50% 12%, 92% 82%, 8% 82%);
+}
+
+.touch-left::before {
+  transform: rotate(-90deg);
+}
+
+.touch-right::before {
+  transform: rotate(90deg);
+}
+
+.touch-down::before {
+  transform: rotate(180deg);
+}
+
+.touch-arrow.is-down {
+  background: #f4f1ea;
+  color: #1b1420;
+}
+
+.touch-arrow:focus-visible {
+  outline: 3px solid #ffd75a;
+  outline-offset: -3px;
 }
 
 .touch-act {

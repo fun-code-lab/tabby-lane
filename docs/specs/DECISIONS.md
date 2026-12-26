@@ -882,3 +882,11 @@ Append-only. Each entry records the date, the decision, why, the alternatives co
 - **Decision:** on short screens the card takes up to 600 px, as the settings do: fewer lines of goal and one row of inputs (tallest 308 px). A new a11y case opens every intro card with a wide font, so the same fault shows on any system.
 - **Alternatives:** dropping the hint on short screens (phones in landscape would lose it); smaller type.
 - **Affects:** `ui/styles.css`, `e2e/a11y.spec.ts`.
+
+### #84 — A direction pad for touch
+- **Date:** 2026-12-27 · **Who:** agent (claude-code/claude-sonnet-5-6), at the user's request
+- **Context:** the left, right and down buttons left jump to the right thumb. The user asked for the pad of their tank game instead, so that one thumb can also jump.
+- **Decision:** a round pad bottom-left with four arrows. A finger that lands on it, or in the corner around it, steers until lifted, wherever it slides to; the direction is where it is from the middle. Unlike the tank game's pad, between two arrows it holds both: with one direction at a time the cat lets go of right to jump and cannot jump forwards. The jump and action buttons on the right stay. FR-2's inputs do not change; the pad's up arrow is a second jump.
+- **Numbers:** 138–160 px (151 at 360 px tall), dead zone 15 % of the half side, diagonal when the lesser axis is at least half the greater. At 640x360 it covers 79 px of the field's left edge (the old buttons covered 32), so its disc is nearly clear; on wider phones it sits beside the field.
+- **Alternatives:** the four-way pad as it was (no forward jump with one thumb); bigger buttons with jump among them (no sliding between walk and jump).
+- **Affects:** `input/touch.ts`, `ui/styles.css`, `app/session.ts`, `touch.test.ts`, `e2e/touch.spec.ts`.
